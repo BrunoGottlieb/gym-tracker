@@ -52,10 +52,11 @@ export function isSnapshot(value: unknown): value is CloudSnapshot {
 }
 
 // A single shared sequence: any member's completion covers the calendar date.
-// A day is a group rest day only when nobody is scheduled to train.
+// Shared weekends are protected even when a member's personal plan includes
+// Saturday. Extra weekend training still counts, but never becomes obligatory.
 export function sharedStreak(days: StreakDay[], schedules: Record<RoutinePlan, number[]>, today = streakDate()) {
   const dates = [...new Set(days.map(day => day.date))];
-  const trainingDays = [...new Set(streakPeople.flatMap(person => schedules[person]))];
+  const trainingDays = [...new Set(streakPeople.flatMap(person => schedules[person]))].filter(day => day !== 0 && day !== 6);
   const peopleToday = streakPeople.filter(person => days.some(day => day.person === person && day.date === today));
   return { ...streakSummary(dates, trainingDays, today), dates, trainingDays, peopleToday, today };
 }

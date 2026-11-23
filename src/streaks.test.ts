@@ -22,11 +22,18 @@ describe('shared streaks', () => {
     expect(result.current).toBe(3);
     expect(result.peopleToday).toEqual(['original','ivan']);
   });
-  it('preserves days when everybody rests, but requires Saturday because Ivan trains', () => {
-    expect(sharedStreak([{person:'original',date:'2026-10-30'}],defaultTrainingDays,'2026-11-01').current).toBe(0);
+  it('protects shared weekends even when Ivan has Saturday in his personal schedule', () => {
+    expect(sharedStreak([{person:'original',date:'2026-10-30'}],defaultTrainingDays,'2026-11-01')).toMatchObject({current:1,restToday:true});
     const result=sharedStreak([{person:'ivan',date:'2026-10-31'},{person:'sheet',date:'2026-11-02'}],defaultTrainingDays,'2026-11-02');
     expect(result.current).toBe(2);
     expect(sharedStreak([{person:'ivan',date:'2026-10-31'}],defaultTrainingDays,'2026-11-01')).toMatchObject({current:1,restToday:true});
+  });
+  it('keeps the November holiday/weekend streak and credits Sunday training without inventing Saturday activity', () => {
+    const dates = [{person:'original' as const,date:'2026-11-19'},{person:'sheet' as const,date:'2026-11-20'},{person:'ivan' as const,date:'2026-11-22'}];
+    expect(sharedStreak(dates,defaultTrainingDays,'2026-11-22')).toMatchObject({current:3,peopleToday:['ivan'],restToday:true,totalDays:3});
+    expect(sharedStreak([dates[0],dates[2]],defaultTrainingDays,'2026-11-22').current).toBe(2);
+    expect(sharedStreak(dates,defaultTrainingDays,'2026-11-24')).toMatchObject({current:0,best:3});
+    expect(streakSummary(['2026-11-20'],defaultTrainingDays.ivan,'2026-11-22').current).toBe(0);
   });
   it('preserves weekends without adding free training days', () => {
     expect(streakSummary(['2026-10-23', '2026-10-26'], [1,2,3,4,5], '2026-10-26')).toMatchObject({current:2,best:2});
