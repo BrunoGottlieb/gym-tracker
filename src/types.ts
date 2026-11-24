@@ -66,6 +66,7 @@ export interface Preferences {
   restDuration: number;
 }
 export interface AppState {
+  ivanMachineAbsRevision?: 1;
   avatarChangedAt?: Partial<Record<RoutinePlan, number>>;
   avatarWallets?: Partial<Record<RoutinePlan, import('./avatars').AvatarWallet>>;
   avatars?: Partial<Record<RoutinePlan, import('./avatars').AvatarConfig>>;

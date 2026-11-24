@@ -1,5 +1,6 @@
 import { getMuscle } from './catalog';
 import { avatarWallet } from './avatars';
+import { machineAbCrunch } from './abdominalExercises';
 import { firstBrunoAssessment, secondBrunoAssessment } from './assessments';
 import type { AppState, Exercise, ExerciseLog } from './types';
 import { articulatedChestPress, declineSitup, militarySitup, parallelBarDips, horizontalLegPress, leverSquat, preacherCurl, initialWorkouts, optionalHomeWorkout, hipAbduction, ropeCurl, machineShoulderPress } from './data';
@@ -276,6 +277,16 @@ export function migrateState(original: AppState): AppState {
       }
     }
     state.brunoShoulderPressRevision = 1;
+  }
+  if (state.ivanMachineAbsRevision !== 1) {
+    const plans = [...(state.selectedPlan === 'ivan' ? [state.workouts] : []), ...(state.planSnapshots?.ivan ? [state.planSnapshots.ivan] : [])];
+    for (const plan of plans) {
+      const legs = plan.find(workout => workout.id === 'c');
+      if (!legs || legs.exercises.some(exercise => exercise.id === machineAbCrunch.id)) continue;
+      const before = legs.exercises.findIndex(exercise => exercise.id === 'roman-chair-extension');
+      legs.exercises.splice(before < 0 ? legs.exercises.length : before, 0, { ...machineAbCrunch, sets: 4 });
+    }
+    state.ivanMachineAbsRevision = 1;
   }
   state.avatarWallets = Object.fromEntries((['original', 'sheet', 'ivan'] as const).map(person => [person, avatarWallet(state, person)]));
   return state;

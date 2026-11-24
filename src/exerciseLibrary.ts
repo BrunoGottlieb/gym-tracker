@@ -1,11 +1,14 @@
 import { articulatedChestPress, declineSitup, machineShoulderPress, militarySitup, initialWorkouts, legacyWorkouts } from './data';
 import { canonicalExerciseId, muscleLabels } from './catalog';
 import type { Exercise, MuscleGroup } from './types';
+import { machineAbCrunch, abWheelRollout } from './abdominalExercises';
 
 export interface ExercisePreset extends Exercise { aliases?: string[] }
 const preset = (id: string, name: string, image: number, muscle: MuscleGroup, aliases: string[] = [], target = '8–12', kind: Exercise['kind'] = 'reps'): ExercisePreset =>
   ({ id, name, image, muscle, aliases, target, kind, sets: 3, rest: 90 });
 const additions: ExercisePreset[] = [
+  { ...machineAbCrunch, aliases: ['Crunch na máquina', 'Abdominal sentado na máquina'] },
+  { ...abWheelRollout, aliases: ['Roda abdominal', 'Ab wheel', 'Rollout'] },
   preset('incline-curl', 'Rosca inclinada com halteres', 28, 'biceps'),
   { ...declineSitup }, { ...militarySitup },
   preset('machine-chest-press', 'Supino na máquina', 1, 'chest'),

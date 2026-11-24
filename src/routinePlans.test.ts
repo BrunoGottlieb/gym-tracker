@@ -34,10 +34,10 @@ describe('local routine choice', () => {
     const nickWorkouts = structuredClone(nick.workouts);
     const ivan = selectRoutinePlan(nick, 'ivan');
     expect(ivan.workouts.map(w => w.day)).toEqual([1, 2, 3, 5, 6]);
-    expect(ivan.workouts.map(w => w.exercises.reduce((total, e) => total + e.sets, 0))).toEqual([19, 19, 18, 21, 21]);
-    expect(ivan.workouts.map(w => w.exercises.length)).toEqual([5, 6, 6, 7, 7]);
+    expect(ivan.workouts.map(w => w.exercises.reduce((total, e) => total + e.sets, 0))).toEqual([19, 19, 22, 21, 21]);
+    expect(ivan.workouts.map(w => w.exercises.length)).toEqual([5, 6, 7, 7, 7]);
     expect(ivan.workouts[0].exercises.find(e => e.id === 'lateral-raise')?.sets).toBe(5);
-    expect(ivan.workouts.flatMap(w => w.exercises).filter(e => e.kind === 'reps').every(e => e.target === '12')).toBe(true);
+    expect(ivan.workouts.flatMap(w => w.exercises).filter(e => e.kind === 'reps' && e.id !== 'machine-ab-crunch').every(e => e.target === '12')).toBe(true);
     expect(ivan.workouts[2].exercises.find(e => e.id === 'leg-curl')?.instructions).toContain('Alternativa: stiff');
     expect(parseBackup(createBackup(ivan))).toEqual(ivan);
     expect(selectRoutinePlan(ivan, 'sheet').workouts).toEqual(nickWorkouts);

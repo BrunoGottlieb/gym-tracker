@@ -1,0 +1,19 @@
+{
+  "tool": "built-in image_gen",
+  "references": [
+    "public/images/motion/shoulder-press-1.webp",
+    "public/images/motion/military-situp-1.webp"
+  ],
+  "jobs": [
+    {
+      "id": "machine-ab-crunch",
+      "prompt": "Create a production exercise animation sprite sheet, landscape exactly 2:1 ratio, two equal square panels side by side, no borders, divider, text, numbers, arrows or labels. References are STYLE and CHARACTER ONLY, not the requested movement. Match this same adult athletic man, short brown hair, sage green tank top, dark forest green shorts, white trainers, clean outlined semi-realistic fitness illustration, subtle cel shading. Uniform pale blue background #e3edff covering every pixel edge to edge, very soft ground shadow. Each square must be independently complete, same fixed camera, scale and framing, synchronized exact stationary object placement and body anchor between frames for a two-frame loop, ample margin no cropped equipment. Subject: seated abdominal crunch machine, weighted selectorized equipment, black padded seat and shoulder/chest crunch lever handles, dark gray steel frame and weight stack. Side-three-quarter view, character facing right. Feet stay planted in same position, pelvis stays seated, machine base stays pixel-aligned in both panels. LEFT panel: start position, sitting upright with spine neutral, hands lightly holding handles beside shoulders, upper padded lever in raised position. RIGHT panel: contract abs by flexing trunk forward toward knees, chest and shoulder lever move downward, shoulders curve forward, elbows follow trunk, pelvis and feet exactly unchanged. Clearly show abdominal spinal flexion rather than arms doing a triceps press, not a leg raise. Same complete machine in both panels, full body, dark weights. Center the machine base consistently.",
+      "source": "C:\\Users\\bruno\\.codex\\generated_images\\01a15cae-f8c3-7cf1-a06b-89dea6ad5374\\exec-ca59fecc-c23b-467b-ae96-b3630bc2bb10.png"
+    },
+    {
+      "id": "ab-wheel-rollout",
+      "prompt": "Create a production exercise animation sprite sheet, landscape exactly 2:1 ratio, two equal square panels side by side, no borders, divider, text, numbers, arrows or labels. References are STYLE and CHARACTER ONLY, not the requested movement. Match this same adult athletic man, short brown hair, sage green tank top, dark forest green shorts, white trainers, clean outlined semi-realistic fitness illustration, subtle cel shading. Uniform pale blue background #e3edff covering every pixel edge to edge, very soft ground shadow. Each square must be independently complete, same fixed camera, scale and framing, synchronized exact stationary object placement and body anchor between frames for a two-frame loop, ample margin no cropped equipment. Subject: kneeling ab wheel rollout on a thin dark blue floor mat, adult athlete in side profile facing right, holding the two side handles of one small black abdominal exercise roller with blue hub. LEFT panel: start position kneeling, knees anchored at lower-left quadrant, hips above knees, both straight arms reaching downward to wheel directly below shoulders near center. RIGHT panel: wheel rolls well forward to right, both straight arms reach overhead in line with inclined straight torso, body extending from knees toward wheel, neutral lumbar spine, no sagging lower back, knees remain on exactly same pixels as first panel. Feet remain relaxed behind with toes above mat, same knee mat position same camera no panning. Show clear large difference in distance between knees and wheel. Entire body and roller visible with margins in both square frames. No duplicate person within each panel.",
+      "source": "C:\\Users\\bruno\\.codex\\generated_images\\01a15cae-f8c3-7cf1-a06b-89dea6ad5374\\exec-74bfaf70-ca76-419a-8c0b-76c0bbd09ab3.png"
+    }
+  ]
+}

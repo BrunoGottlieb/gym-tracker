@@ -1,6 +1,7 @@
 import { exerciseLibrary, copyPreset } from './exerciseLibrary';
 import { initialWorkouts } from './data';
 import type { AppState, Exercise, RoutinePlan, Workout } from './types';
+import { machineAbCrunch } from './abdominalExercises';
 
 export const planLabels: Record<RoutinePlan, string> = { original: 'Bruno', sheet: 'Nick', ivan: 'Ivan' };
 const pyramid = '12–10–8–6';
@@ -67,7 +68,7 @@ export function createIvanWorkouts(): Workout[] {
       entry('lat-pulldown', 4), entry('machine-row', 3), entry('reverse-fly', 4), entry('alternating-curl', 3), entry('hammer-curl', 2), entry('cable-lateral-raise', 3),
     ] },
     { id: 'c', name: 'Legs · Pernas + abdômen', day: 3, image: 12, exercises: [
-      entry('leg-press', 4), entry('calf-raise', 3), entry('hip-thrust', 3), flexor(), plank(), entry('roman-chair-extension', 2),
+      entry('leg-press', 4), entry('calf-raise', 3), entry('hip-thrust', 3), flexor(), plank(), { ...machineAbCrunch, sets: 4 }, entry('roman-chair-extension', 2),
     ] },
     { id: 'd', name: 'Upper · Superior completo', day: 5, image: 30, exercises: [
       entry('incline-machine', 3), entry('lat-pulldown', 3), entry('cable-row', 3), entry('lateral-raise', 3), entry('cable-lateral-raise', 3), entry('alternating-curl', 3), entry('bar-pushdown', 3),
