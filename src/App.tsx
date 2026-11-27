@@ -10,6 +10,7 @@ import { planLabels, selectRoutinePlan } from './routinePlans';
 import { copyPreset } from './exerciseLibrary';
 import { BodyAssessments } from './BodyAssessments';
 import { HoldRecorder } from './HoldRecorder';
+import { SquatGame } from './SquatGame';
 import { CloudBackupPanel } from './CloudBackup';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseMotion, exerciseMotionId, sharedExerciseMotionId, workoutCoverUrl } from './ExerciseMotion';
@@ -154,6 +155,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const timerEnd = useRef<number | null>(null);
+  const [squatRest, setSquatRest] = useState({ round: 0, earnedAt: 0, available: false });
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
 
   useEffect(() => { let mounted = true; loadState().then(value => { if (!mounted) return; stateRef.current = value; setState(value); }).catch(() => { if (mounted) setLoadError('Não foi possível abrir os dados do aparelho. Verifique se o armazenamento do navegador está disponível. Seus dados não foram apagados.'); }); return () => { mounted = false; }; }, []);
@@ -165,10 +167,24 @@ export default function App() {
 
   const commit = useCallback((transform: (current: AppState) => AppState, promptCompletion = false) => {
     if (!stateRef.current) return;
-    const previous = stateRef.current.active;
-    const next = transform(stateRef.current);
+    const before = stateRef.current;
+    const previous = before.active;
+    const next = transform(before);
     stateRef.current = next;
     setState(next);
+    const sameSession = !!next.active && previous?.id === next.active.id;
+    const changedAt = Date.now();
+    const completedSet = promptCompletion && next.active &&
+      getProgress(next.active).done > (sameSession && previous ? getProgress(previous).done : 0);
+    if (completedSet) {
+      setSquatRest(game => ({ round: game.round + 1, earnedAt: changedAt, available: true }));
+    } else if (!sameSession || before.timer !== next.timer) {
+      setSquatRest(game => {
+        const expired = before.timer.endAt !== null && before.timer.endAt > game.earnedAt && before.timer.endAt <= changedAt;
+        const stopped = before.timer.started && !next.timer.started && timerSeconds(before.timer, changedAt) > 0;
+        return game.available && (!sameSession || expired || stopped) ? { ...game, available: false } : game;
+      });
+    }
     if (promptCompletion && next.active) {
       const previousSession = previous?.id === next.active.id ? previous : null;
       const previousXP = previousSession ? sessionXP(previousSession, false).xp : 0;
@@ -418,7 +434,9 @@ export default function App() {
     {dialog?.type === 'muscle' && <Modal title={`${muscleLabels[dialog.muscle]} na sua semana`} onClose={() => setDialog(null)}><div className="muscle-exercise-list">{state.workouts.filter(workout => workout.exercises.some(exercise => getMuscle(exercise) === dialog.muscle)).map(workout => <section key={workout.id}><h3>{days[workout.day]} · {workout.name}</h3>{workout.exercises.filter(exercise => getMuscle(exercise) === dialog.muscle).map(exercise => <button key={exercise.id} onClick={() => openWorkout(workout)} aria-label={`Ver ${exercise.name} em ${days[workout.day]}`}><img src={imageUrl(exercise.image, exercise.id)} alt="" /><span><strong>{exercise.name}</strong><small>{exercise.sets} séries · {exercise.target}{exercise.kind === 'seconds' ? ' s' : ' repetições'}</small></span><ChevronRight size={16} /></button>)}</section>)}{!state.workouts.some(workout => workout.exercises.some(exercise => getMuscle(exercise) === dialog.muscle)) && <p className="subtle">Nenhum exercício deste grupo na ficha atual.</p>}</div><p className="subtle">Grupo muscular principal de cada exercício.</p></Modal>}
     {dialog?.type === 'streak' && <Modal title="Nosso acampamento." className="camp-modal" onClose={() => setDialog(null)}><TeamCamp cloud={cloudStreak} team={team} state={state} /></Modal>}
     {dialog?.type === 'plan' && <Modal title={`Usar ${planLabels[dialog.plan]}?`} onClose={() => setDialog(null)}><p className="subtle">A escolha vale apenas para este aparelho. A configuração da ficha atual ficará guardada para quando você voltar. Suas cargas e seu histórico serão mantidos neste aparelho; eles não são enviados para outro celular.</p><div className="modal-actions"><button className="secondary" onClick={() => setDialog(null)}>Cancelar</button><button className="primary" disabled={!!active} onClick={() => { const plan = dialog.plan; commit(current => selectRoutinePlan(current, plan)); setViewedWorkoutId(null); navigate('home'); setNotice(`Ficha selecionada: ${planLabels[plan]}.`); }}>Usar esta ficha</button></div></Modal>}
-    {dialog?.type === 'timer' && <Modal title="Um respiro entre as séries" onClose={() => setDialog(null)}>{restPanel(true)}<label className="toggle-row"><span><strong>Começar automaticamente</strong><small>Ao marcar uma série como concluída.</small></span><input role="switch" type="checkbox" checked={state.preferences.autoRest} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, autoRest: e.target.checked } }))} /></label></Modal>}
+    {dialog?.type === 'timer' && <Modal title="Um respiro entre as séries" onClose={() => setDialog(null)}>{restPanel(true)}
+      <SquatGame key={squatRest.round} available={squatRest.available} endAt={isRunning ? state.timer.endAt : null} />
+      <label className="toggle-row"><span><strong>Começar automaticamente</strong><small>Ao marcar uma série como concluída.</small></span><input role="switch" type="checkbox" checked={state.preferences.autoRest} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, autoRest: e.target.checked } }))} /></label></Modal>}
     {dialog?.type === 'weekly-volume' && <Modal className="weekly-volume-modal" title={`${muscleLabels[dialog.muscle]} nesta semana`} onClose={() => setDialog(null)}><WeeklyMuscleVolumeDetails workouts={state.workouts} history={state.history} person={person} now={now} muscle={dialog.muscle} /></Modal>}
     {dialog?.type === 'workout-result' && <Modal title="Treino registrado!" className="result-modal" onClose={() => setDialog(null)}><WorkoutResults key={dialog.result.session.id} result={dialog.result} avatar={avatarSandbox.avatar ?? profileAvatar(state)} equipped={activeAura.id} onEquip={equipReward} onClose={() => setDialog(null)} /></Modal>}
     {dialog?.type === 'finish' && active && <Modal title={progress.done === progress.total ? 'Treino completo. Mandou bem!' : 'Finalizar treino?'} onClose={() => { if (!finishing) setDialog(null); }}>
