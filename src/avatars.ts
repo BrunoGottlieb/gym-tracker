@@ -75,7 +75,7 @@ export const avatarEquipment = {
     { id: 'plaid-shirt', name: 'Camisa xadrez aberta', level: 10, price: 100, color: '#BF4C4B' },
     { id: 'varsity-jacket', name: 'Jaqueta universitária', level: 16, price: 100, color: '#364767' },
     { id: 'hawaiian-shirt', name: 'Camisa havaiana', level: 12, price: 100, color: '#24858C' },
-    { id: 'formal-suit', name: 'Terno', level: 18, price: 130, color: '#353744' },
+    { id: 'formal-suit', name: 'Terno', level: 18, price: 160, color: '#353744' },
     { id: 'explorer-vest', name: 'Colete de explorador', level: 12, price: 95, color: '#AF8B59' },
     { id: 'retro-tee', name: 'Camiseta retrô', level: 8, price: 65, color: '#AB565D' },
   ],
@@ -87,7 +87,7 @@ export const avatarEquipment = {
     { id: 'watch', name: 'Relógio esportivo', level: 11, price: 55, color: '#5377DC' },
     { id: 'necktie', name: 'Gravata tradicional', level: 8, price: 25, color: '#304467' },
     { id: 'bow-tie', name: 'Gravata borboleta', level: 14, price: 45, color: '#EC796B' },
-    { id: 'silver-chain', name: 'Corrente prateada', level: 8, price: 55, color: '#A5ABBC' },
+    { id: 'silver-chain', name: 'Corrente prateada', level: 8, price: 40, color: '#A5ABBC' },
     { id: 'shoulder-towel', name: 'Toalha no ombro', level: 4, price: 25, color: '#EEE8DD' },
   ],
 } as const;
