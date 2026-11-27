@@ -5,7 +5,7 @@ import './squatGame.css';
 
 const roundLimit = 60_000;
 const halfWindow = (score: number) => Math.max(.024, .073 - score * .004);
-const descentTime = (score: number) => Math.max(555, 1250 - score * 57);
+const traverseTime = (score: number) => Math.max(555, 1250 - score * 57);
 
 function nextTarget(previous?: number) {
   const start = .50;
@@ -15,8 +15,25 @@ function nextTarget(previous?: number) {
     : start + (previous - start + .12 + Math.random() * .16) % span;
 }
 
-type Attempt = { started: number; phaseAt: number; score: number; rising: boolean; target: number };
+type Attempt = {
+  started: number;
+  speedChangedAt: number;
+  distance: number;
+  score: number;
+  level: number;
+  target: number;
+  feedbackAt: number;
+
+};
 type View = { status: 'ready' | 'playing' | 'over'; score: number; message: string };
+
+function markerDistance(attempt: Attempt, now: number) {
+  return attempt.distance + (now - attempt.speedChangedAt) / traverseTime(attempt.level);
+}
+
+function markerPosition(distance: number) {
+  return 1 - Math.abs(1 - distance % 2);
+}
 
 const spriteUrl = `${import.meta.env.BASE_URL}images/squat-arcade.webp`;
 const frameSize = 192;
@@ -57,12 +74,14 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
   const sprite = useRef<HTMLImageElement>(null);
   const [artStatus, setArtStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const marker = useRef<HTMLSpanElement>(null);
-  const arena = useRef<HTMLButtonElement>(null);
+
   const attempt = useRef<Attempt | null>(null);
   const deadline = useRef(endAt);
   deadline.current = endAt;
   const [view, setView] = useState<View>({ status: 'ready', score: 0, message: '' });
   const [target, setTarget] = useState(() => nextTarget());
+  const [level, setLevel] = useState(0);
+  const [feedback, setFeedback] = useState<{ at: number; hit: boolean }>();
   const canPlay = APP_SANDBOX || (available && endAt !== null);
   const restExpired = () => !APP_SANDBOX && (deadline.current === null || Date.now() >= deadline.current);
 
@@ -98,18 +117,10 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
       if (!current) return;
       if (restExpired()) { finish('Descanso encerrado'); return; }
       if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
-      const elapsed = now - current.phaseAt;
-      if (current.rising && elapsed >= 330) {
-        current.rising = false;
-        current.phaseAt = now;
-        current.target = nextTarget(current.target);
-        setTarget(current.target);
-        arena.current?.removeAttribute('data-hit');
-      }
-      const progress = current.rising ? current.target : Math.max(0, (now - current.phaseAt) / descentTime(current.score));
-      if (!current.rising && progress > current.target + halfWindow(current.score)) { finish('Passou do ponto!'); return; }
-      const onTarget = !current.rising && Math.abs(progress - current.target) <= halfWindow(current.score);
-      const depth = current.rising ? Math.max(0, 1 - elapsed / 300) : Math.min(1, progress / current.target);
+      const progress = markerPosition(markerDistance(current, now));
+      const onTarget = Math.abs(progress - current.target) <= halfWindow(current.level);
+      const sinceFeedback = now - current.feedbackAt;
+      const depth = sinceFeedback < 300 ? Math.max(0, 1 - sinceFeedback / 300) : Math.min(1, progress / current.target);
       if (canvas.current) drawSquat(canvas.current, sprite.current, reducedMotion ? (onTarget ? 1 : 0) : depth, onTarget);
       if (marker.current) marker.current.style.left = `${Math.min(1, progress) * 100}%`;
       frame = requestAnimationFrame(tick);
@@ -124,42 +135,50 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
     const current = attempt.current;
     if (!current) {
       const firstTarget = nextTarget(target);
-      attempt.current = { started: now, phaseAt: now, score: 0, rising: false, target: firstTarget };
+      attempt.current = { started: now, speedChangedAt: now, distance: 0, score: 0, level: 0, target: firstTarget, feedbackAt: -Infinity };
       setTarget(firstTarget);
+      setLevel(0);
+      setFeedback(undefined);
       if (marker.current) marker.current.style.left = '0%';
       if (canvas.current) drawSquat(canvas.current, sprite.current, 0);
-      arena.current?.removeAttribute('data-hit');
       setView({ status: 'playing', score: 0, message: '' });
       return;
     }
     if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
-    if (current.rising) return;
-    const progress = (now - current.phaseAt) / descentTime(current.score);
-    if (Math.abs(progress - current.target) > halfWindow(current.score)) {
-      finish(progress < current.target ? 'Foi cedo!' : 'Passou do ponto!');
-      return;
+    const distance = markerDistance(current, now);
+    const hit = Math.abs(markerPosition(distance) - current.target) <= halfWindow(current.level);
+    const previousScore = current.score;
+    current.score = Math.max(0, current.score + (hit ? 1 : -1));
+    if (hit) {
+      if (current.score > current.level) {
+        current.distance = distance;
+        current.speedChangedAt = now;
+        current.level = current.score;
+        setLevel(current.level);
+      }
+      current.target = nextTarget(current.target);
+      setTarget(current.target);
+      current.feedbackAt = now;
+
     }
-    current.score++;
-    current.rising = true;
-    current.phaseAt = now;
-    arena.current?.setAttribute('data-hit', String(current.score));
-    setView({ status: 'playing', score: current.score, message: '' });
+    if (hit || previousScore > 0) setFeedback({ at: now, hit });
+    setView({ status: 'playing', score: current.score, message: hit ? '' : 'Fora da faixa!' });
   }
 
-  const windowSize = halfWindow(view.score);
+  const windowSize = halfWindow(level);
   const caption = artStatus === 'failed' ? 'Reabra o descanso para carregar o jogo' : artStatus === 'loading' ? 'Carregando personagem…' : !canPlay ? (available ? 'Inicie ou retome o descanso' : 'Conclua outra série para jogar') : view.status === 'playing'
     ? 'Toque quando o marcador entrar no verde' : view.status === 'over' ? 'Tentar de novo' : 'Toque para jogar';
 
   return <section className="squat-game" aria-label="Mini jogo Ponto de virada">
     <header><span><Crosshair size={17} /> Ponto de virada</span><b aria-label={`${view.score} pontos`}><Zap size={14} /> {view.score}</b></header>
-    <button ref={arena} type="button" className="squat-arena" disabled={!canPlay || artStatus !== 'ready'} onClick={tap} onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
+    <button type="button" className="squat-arena" disabled={!canPlay || artStatus !== 'ready'} onClick={tap} onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
       <canvas ref={canvas} width="640" height="312" aria-hidden="true" />
       <span className="squat-meter" aria-hidden="true">
         <span className="squat-target" style={{ left: `${(target - windowSize) * 100}%`, width: `${windowSize * 200}%` }} />
         <span ref={marker} className="squat-marker" />
       </span>
       <span className="squat-caption">{caption}</span>
-      <span className="squat-hit" aria-hidden="true">+1</span>
+      {feedback && <span key={feedback.at} className={`squat-hit ${feedback.hit ? '' : 'squat-miss'}`} aria-hidden="true">{feedback.hit ? '+1' : '−1'}</span>}
     </button>
     <p className="squat-message" aria-live="polite">{view.message || (view.status === 'ready' ? 'Acerte o ponto mais baixo para subir. Cada acerto vale 1.' : '')}</p>
   </section>;

@@ -56,7 +56,7 @@
 .squat-caption, .squat-message { font-size: .76rem; line-height: 1.4; }
 .squat-caption { margin-top: 4px; font-weight: 650; }
 .squat-message { min-height: 1.2em; margin: 9px 2px 0; color: #c9d5ff; }
-.squat-hit { display: none; position: absolute; right: 12%; top: 20%; color: #8dffe1; font-size: 1.7rem; font-weight: 850; }
-.squat-arena[data-hit] .squat-hit { display: block; animation: squat-hit .32s ease-out both; }
+.squat-hit { position: absolute; right: 12%; top: 20%; color: #8dffe1; font-size: 1.7rem; font-weight: 850; animation: squat-hit .32s ease-out both; }
+.squat-hit.squat-miss { color: #ffb2ad; }
 @keyframes squat-hit { 0% { opacity: 0; transform: translateY(10px) scale(.8); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px) scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .squat-arena[data-hit] .squat-hit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .squat-hit { display: none; } }
