@@ -8,6 +8,9 @@ export const hairstyles = [
   { id: 'afro', name: 'Afro' }, { id: 'bob', name: 'Chanel' },
   { id: 'long', name: 'Comprido' }, { id: 'bun', name: 'Coque' },
   { id: 'ponytail', name: 'Rabo de cavalo' }, { id: 'bald', name: 'Sem cabelo' },
+  { id: 'cornrows', name: 'Tranças nagô' },
+  { id: 'long-straight', name: 'Longo liso' },
+  { id: 'long-curly', name: 'Longo cacheado' },
 ] as const;
 export const hairColors = [
   { id: 'brown', name: 'Castanho', color: '#4A3029' }, { id: 'black', name: 'Preto', color: '#24232B' },
@@ -33,6 +36,9 @@ export const avatarEquipment = {
     { id: 'beanie', name: 'Gorro de lã', level: 5, price: 70, color: '#247F85' },
     { id: 'wizard-hat', name: 'Chapéu de mago', level: 18, price: 120, color: '#8756BD' },
     { id: 'knight-helmet', name: 'Capacete de cavaleiro', level: 22, price: 145, color: '#B8C4D3' },
+    { id: 'trail-bandana', name: 'Bandana de trilha', level: 5, price: 35, color: '#697B51' },
+    { id: 'astronaut-helmet', name: 'Capacete de astronauta', level: 22, price: 165, color: '#E7E9EA' },
+    { id: 'snow-pom-hat', name: 'Gorro de neve com pompons', level: 12, price: 90, color: '#E8EDF4' },
   ],
   face: [
     { id: 'none', name: 'Sem acessório no rosto', level: 1, price: 0, color: '#DCE3F4' },
@@ -69,6 +75,9 @@ export const avatarEquipment = {
     { id: 'plaid-shirt', name: 'Camisa xadrez aberta', level: 10, price: 100, color: '#BF4C4B' },
     { id: 'varsity-jacket', name: 'Jaqueta universitária', level: 16, price: 100, color: '#364767' },
     { id: 'hawaiian-shirt', name: 'Camisa havaiana', level: 12, price: 100, color: '#24858C' },
+    { id: 'formal-suit', name: 'Terno', level: 18, price: 130, color: '#353744' },
+    { id: 'explorer-vest', name: 'Colete de explorador', level: 12, price: 95, color: '#AF8B59' },
+    { id: 'retro-tee', name: 'Camiseta retrô', level: 8, price: 65, color: '#AB565D' },
   ],
   extra: [
     { id: 'none', name: 'Sem extra', level: 1, price: 0, color: '#DCE3F4' },
@@ -78,6 +87,8 @@ export const avatarEquipment = {
     { id: 'watch', name: 'Relógio esportivo', level: 11, price: 55, color: '#5377DC' },
     { id: 'necktie', name: 'Gravata tradicional', level: 8, price: 25, color: '#304467' },
     { id: 'bow-tie', name: 'Gravata borboleta', level: 14, price: 45, color: '#EC796B' },
+    { id: 'silver-chain', name: 'Corrente prateada', level: 8, price: 55, color: '#A5ABBC' },
+    { id: 'shoulder-towel', name: 'Toalha no ombro', level: 4, price: 25, color: '#EEE8DD' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;

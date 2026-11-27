@@ -14,6 +14,7 @@ export function weekStart(timestamp: number) {
 export function shiftWeek(timestamp: number, weeks: number) {
   const date = new Date(timestamp);
   date.setDate(date.getDate() + weeks * 7);
+  date.setHours(0, 0, 0, 0);
   return date.getTime();
 }
 export function weeklyReview(state: AppState, selected: number, now: number) {

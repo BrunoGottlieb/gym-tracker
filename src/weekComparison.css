@@ -1,0 +1,16 @@
+.week-comparison {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #e2e9fb;
+  border-radius: 16px;
+  background: white;
+  font-size: .8rem;
+}
+.week-comparison label { display: block; font-weight: 650; margin-bottom: 6px; }
+.week-comparison select { width: 100%; min-height: 44px; font-size: 1rem; }
+.week-comparison p { margin: 12px 0; color: #586582; line-height: 1.5; }
+.week-comparison table { width: 100%; text-align: right; border-collapse: collapse; }
+.week-comparison th:first-child { text-align: left; }
+.week-comparison th, .week-comparison td { padding: 9px 2px; border-bottom: 1px solid #e6eaf5; }
+.week-comparison h3 { margin: 16px 0 0; font-size: .9rem; }
+.week-comparison .review-muscle summary > strong { margin-left: auto; white-space: nowrap; }

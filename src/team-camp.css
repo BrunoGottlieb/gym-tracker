@@ -10,3 +10,16 @@
 @keyframes camp-glow{0%,100%{opacity:.65;transform:scale(.94)}45%{opacity:1;transform:scale(1.07)}70%{opacity:.8;transform:scale(.99)}}
 @media(max-width:370px){.modal.camp-modal{padding:18px 16px 10px}.camp-modal .modal-heading h2{font-size:21px}.camp-scene{height:290px}.camp-person{height:210px}.camp-sheet{height:190px;bottom:80px}.camp-fire{width:145px;height:120px}.camp-name{font-size:10px;padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){.camp-light,.camp-fire .minimal-flames,.camp-fire .minimal-flame-main,.camp-fire .minimal-flame-left,.camp-fire .minimal-flame-core,.camp-fire .minimal-fire-glow,.camp-fire .minimal-ember{animation:none}}
+
+.camp-received-reaction { margin-left: 4px; }
+.camp-member > .camp-reaction-buttons { display: flex; flex: none; gap: 4px; }
+.camp-reaction-buttons button {
+  background: #f1f4ff;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  width: 40px;
+  min-height: 44px;
+}
+.camp-reaction-buttons button[aria-pressed="true"] { background: #fff0d9; border-color: #eab96c; }
+.camp-reaction-buttons button:disabled { opacity: .55; }
+.camp-reaction-error { margin-top: 12px; color: #82461c; font-size: .8rem; }
