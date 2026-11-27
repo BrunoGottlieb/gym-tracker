@@ -1,23 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Zap } from 'lucide-react';
+import { APP_SANDBOX } from './appSandbox';
 import './squatGame.css';
 
 const roundLimit = 60_000;
-const target = .83;
-const halfWindow = (score: number) => Math.max(.037, .07 - score * .003);
-const descentTime = (score: number) => Math.max(610, 1170 - score * 54);
+const halfWindow = (score: number) => Math.max(.024, .073 - score * .004);
+const descentTime = (score: number) => Math.max(555, 1250 - score * 57);
 
-type Attempt = { started: number; phaseAt: number; score: number; rising: boolean };
+function nextTarget(previous?: number) {
+  const start = .50;
+  const span = .40;
+  return previous === undefined
+    ? start + Math.random() * span
+    : start + (previous - start + .12 + Math.random() * .16) % span;
+}
+
+type Attempt = { started: number; phaseAt: number; score: number; rising: boolean; target: number };
 type View = { status: 'ready' | 'playing' | 'over'; score: number; message: string };
 
 function drawSquat(canvas: HTMLCanvasElement, depth: number, charged = false) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  ctx.setTransform(canvas.width / 320, 0, 0, canvas.height / 156, 0, 0);
   ctx.clearRect(0, 0, 320, 156);
-  const hip = { x: 152 - depth * 21, y: 91 + depth * 29 };
+  const hip = { x: 152 - depth * 24, y: 94 + depth * 23 };
   const shoulder = { x: 156 + depth * 7, y: hip.y - 44 + depth * 8 };
   const head = { x: shoulder.x + 4, y: shoulder.y - 17 };
-  const line = (points: [number, number][], color: string, width: number) => {
+  const line = (points: [number, number][], color: string | CanvasGradient, width: number) => {
     ctx.beginPath();
     points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
     ctx.strokeStyle = color;
@@ -26,12 +35,17 @@ function drawSquat(canvas: HTMLCanvasElement, depth: number, charged = false) {
     ctx.lineJoin = 'round';
     ctx.stroke();
   };
-  const circle = (x: number, y: number, radius: number, color: string) => {
+  const circle = (x: number, y: number, radius: number, color: string | CanvasGradient) => {
     ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fillStyle = color; ctx.fill();
   };
-  ctx.fillStyle = '#0e215a';
-  ctx.beginPath(); ctx.ellipse(156, 143, 79, 7, 0, 0, Math.PI * 2); ctx.fill();
+  const shade = (x1: number, y1: number, x2: number, y2: number, light: string, dark: string) => {
+    const fill = ctx.createLinearGradient(x1, y1, x2, y2);
+    fill.addColorStop(0, light); fill.addColorStop(1, dark);
+    return fill;
+  };
+  ctx.fillStyle = '#0b153d';
+  ctx.beginPath(); ctx.ellipse(156, 143, 76, 7, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = charged ? '#63f5ca' : '#536fde';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(77, 140); ctx.lineTo(243, 140); ctx.stroke();
@@ -41,24 +55,35 @@ function drawSquat(canvas: HTMLCanvasElement, depth: number, charged = false) {
       circle(157 + Math.cos(angle) * 92, 83 + Math.sin(angle) * 46, i % 2 ? 2 : 3, '#8dffe1');
     }
   }
-  line([[hip.x, hip.y], [146 + depth * 15, 109 + depth * 14], [138, 133]], '#243c8a', 15);
-  line([[hip.x + 9, hip.y], [162 + depth * 20, 111 + depth * 9], [157, 133]], '#344caf', 17);
-  line([[132, 137], [147, 137]], '#a7aff7', 8);
-  line([[152, 138], [170, 138]], '#fff', 8);
-  line([[hip.x + 5, hip.y - 5], [shoulder.x, shoulder.y]], '#778bff', 31);
-  line([[shoulder.x - 10, shoulder.y], [shoulder.x - 25, shoulder.y + 18], [shoulder.x - 32, shoulder.y + 4]], '#dc927d', 9);
-  line([[shoulder.x + 10, shoulder.y], [shoulder.x + 33, shoulder.y + 15], [shoulder.x + 37, shoulder.y + 2]], '#f4b39a', 10);
-  line([[shoulder.x - 60, shoulder.y + 3], [shoulder.x + 65, shoulder.y + 3]], '#c8d7ff', 4);
+  const farKnee: [number, number] = [148 + depth * 18, 108 + depth * 5];
+  const nearKnee: [number, number] = [167 + depth * 20, 109 + depth * 5];
+  const skin = shade(151, shoulder.y, 199, shoulder.y + 34, '#ffe2c5', '#c87668');
+  const jersey = shade(shoulder.x - 18, shoulder.y - 8, hip.x + 25, hip.y, '#9cbdff', '#3d5ce0');
+  line([farKnee, [139, 132]], '#cc826f', 10);
+  line([nearKnee, [158, 132]], skin, 12);
+  line([[hip.x - 4, hip.y], farKnee], '#222b5c', 17);
+  line([[hip.x + 8, hip.y + 1], nearKnee], shade(hip.x, hip.y, nearKnee[0], nearKnee[1], '#4b5899', '#1e2a64'), 20);
+  line([[131, 137], [147, 137]], '#8497d6', 10);
+  line([[151, 137], [171, 137]], '#f1f5ff', 11);
+  line([[151, 141], [172, 141]], '#a5b8ec', 2);
+  line([[hip.x + 3, hip.y - 9], [shoulder.x, shoulder.y + 3]], jersey, 32);
+  line([[hip.x - 8, hip.y - 7], [shoulder.x - 11, shoulder.y + 10]], '#a8caff', 2);
+  line([[shoulder.x - 10, shoulder.y], [shoulder.x - 24, shoulder.y + 15], [shoulder.x - 31, shoulder.y + 4]], '#ce8a73', 10);
+  line([[shoulder.x + 11, shoulder.y], [shoulder.x + 30, shoulder.y + 16], [shoulder.x + 37, shoulder.y + 3]], skin, 12);
+  line([[shoulder.x - 61, shoulder.y + 3], [shoulder.x + 65, shoulder.y + 3]], '#c8d7ff', 4);
   for (const offset of [-52, 56]) {
     line([[shoulder.x + offset, shoulder.y - 8], [shoulder.x + offset, shoulder.y + 15]], '#91a8ff', 12);
     line([[shoulder.x + offset, shoulder.y - 6], [shoulder.x + offset, shoulder.y + 12]], '#536ad4', 6);
   }
-  circle(head.x, head.y, 19, '#28366f');
-  circle(head.x + 2, head.y + 4, 16, '#ffc4a5');
-  circle(head.x - 3, head.y + 4, 2, '#232f58');
-  circle(head.x + 9, head.y + 3, 2, '#232f58');
-  line([[head.x + 1, head.y + 11], [head.x + 5, head.y + 11]], '#974e55', 1.5);
-  circle(head.x - 10, head.y - 9, 7, '#28366f');
+  circle(shoulder.x - 30, shoulder.y + 3, 5, '#eaa489');
+  circle(shoulder.x + 37, shoulder.y + 3, 5, '#ffc5a1');
+  circle(head.x, head.y, 20, '#282748');
+  circle(head.x + 2, head.y + 4, 17, shade(head.x, head.y - 12, head.x + 14, head.y + 19, '#ffe2be', '#e59a83'));
+  circle(head.x - 14, head.y + 6, 5, '#eba68c');
+  line([[head.x - 14, head.y - 2], [head.x - 8, head.y - 8], [head.x + 3, head.y - 8], [head.x + 13, head.y - 13]], shade(head.x, head.y - 18, head.x, head.y, '#665177', '#24213e'), 12);
+  circle(head.x - 2, head.y + 4, 2.2, '#2a233b');
+  circle(head.x + 10, head.y + 3, 2.2, '#2a233b');
+  line([[head.x + 3, head.y + 12], [head.x + 6, head.y + 13], [head.x + 10, head.y + 10]], '#974e55', 1.7);
 }
 
 export function SquatGame({ available, endAt }: { available: boolean; endAt: number | null }) {
@@ -69,7 +94,9 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
   const deadline = useRef(endAt);
   deadline.current = endAt;
   const [view, setView] = useState<View>({ status: 'ready', score: 0, message: '' });
-  const canPlay = available && endAt !== null;
+  const [target, setTarget] = useState(() => nextTarget());
+  const canPlay = APP_SANDBOX || (available && endAt !== null);
+  const restExpired = () => !APP_SANDBOX && (deadline.current === null || Date.now() >= deadline.current);
 
   function finish(message: string) {
     const score = attempt.current?.score ?? 0;
@@ -89,18 +116,20 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
     const tick = (now: number) => {
       const current = attempt.current;
       if (!current) return;
-      if (deadline.current === null || Date.now() >= deadline.current) { finish('Descanso encerrado'); return; }
+      if (restExpired()) { finish('Descanso encerrado'); return; }
       if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
       const elapsed = now - current.phaseAt;
       if (current.rising && elapsed >= 330) {
         current.rising = false;
         current.phaseAt = now;
+        current.target = nextTarget(current.target);
+        setTarget(current.target);
         arena.current?.removeAttribute('data-hit');
       }
-      const progress = current.rising ? target : Math.max(0, (now - current.phaseAt) / descentTime(current.score));
-      if (!current.rising && progress > target + halfWindow(current.score)) { finish('Passou do ponto!'); return; }
-      const onTarget = !current.rising && Math.abs(progress - target) <= halfWindow(current.score);
-      const depth = current.rising ? Math.max(0, 1 - elapsed / 300) : Math.min(1, progress / target);
+      const progress = current.rising ? current.target : Math.max(0, (now - current.phaseAt) / descentTime(current.score));
+      if (!current.rising && progress > current.target + halfWindow(current.score)) { finish('Passou do ponto!'); return; }
+      const onTarget = !current.rising && Math.abs(progress - current.target) <= halfWindow(current.score);
+      const depth = current.rising ? Math.max(0, 1 - elapsed / 300) : Math.min(1, progress / current.target);
       if (canvas.current) drawSquat(canvas.current, reducedMotion ? (onTarget ? 1 : 0) : depth, onTarget);
       if (marker.current) marker.current.style.left = `${Math.min(1, progress) * 100}%`;
       frame = requestAnimationFrame(tick);
@@ -110,11 +139,13 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
   }, [canPlay, view.status]);
 
   function tap() {
-    if (!canPlay || endAt === null || Date.now() >= endAt) return;
+    if (!canPlay || restExpired()) return;
     const now = performance.now();
     const current = attempt.current;
     if (!current) {
-      attempt.current = { started: now, phaseAt: now, score: 0, rising: false };
+      const firstTarget = nextTarget(target);
+      attempt.current = { started: now, phaseAt: now, score: 0, rising: false, target: firstTarget };
+      setTarget(firstTarget);
       arena.current?.removeAttribute('data-hit');
       setView({ status: 'playing', score: 0, message: '' });
       return;
@@ -122,8 +153,8 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
     if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
     if (current.rising) return;
     const progress = (now - current.phaseAt) / descentTime(current.score);
-    if (Math.abs(progress - target) > halfWindow(current.score)) {
-      finish(progress < target ? 'Foi cedo!' : 'Passou do ponto!');
+    if (Math.abs(progress - current.target) > halfWindow(current.score)) {
+      finish(progress < current.target ? 'Foi cedo!' : 'Passou do ponto!');
       return;
     }
     current.score++;
@@ -134,13 +165,13 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
   }
 
   const windowSize = halfWindow(view.score);
-  const caption = !available ? 'Conclua outra série para jogar' : !canPlay ? 'Inicie ou retome o descanso' : view.status === 'playing'
+  const caption = !canPlay ? (available ? 'Inicie ou retome o descanso' : 'Conclua outra série para jogar') : view.status === 'playing'
     ? 'Toque quando o marcador entrar no verde' : view.status === 'over' ? 'Tentar de novo' : 'Toque para jogar';
 
   return <section className="squat-game" aria-label="Mini jogo Ponto de virada">
     <header><span><Crosshair size={17} /> Ponto de virada</span><b aria-label={`${view.score} pontos`}><Zap size={14} /> {view.score}</b></header>
     <button ref={arena} type="button" className="squat-arena" disabled={!canPlay} onClick={tap} onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
-      <canvas ref={canvas} width="320" height="156" aria-hidden="true" />
+      <canvas ref={canvas} width="640" height="312" aria-hidden="true" />
       <span className="squat-meter" aria-hidden="true">
         <span className="squat-target" style={{ left: `${(target - windowSize) * 100}%`, width: `${windowSize * 200}%` }} />
         <span ref={marker} className="squat-marker" />
