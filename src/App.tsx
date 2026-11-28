@@ -24,7 +24,7 @@ import { TeamCamp } from './TeamCamp';
 import { StreakCelebration } from './StreakCelebration';
 import { CelebrationSettings } from './CelebrationSettings';
 import { useCloudStreaks } from './useCloudStreaks';
-import { WeeklyMuscleSummary, WeeklyMuscleVolumeDetails, WeeklyCompletedChart, WorkoutMuscleSummary } from './TrainingOverview';
+import { WeeklyMuscleSummary, WeeklyMuscleVolumeDetails, WeeklyCompletedChart, WorkoutMuscleSummary, WorkoutSeriesSummary } from './TrainingOverview';
 import { DayMarkers, TrainingCalendar } from './TrainingCalendar';
 import { streakDate } from './streaks';
 import { localDateKey, sessionsOnDate, sessionsThisWeek } from './calendar';
@@ -316,8 +316,8 @@ export default function App() {
   const selectedWorkout = state.workouts.find(w => w.id === viewedWorkoutId);
   const viewingActive = !!active && selectedWorkout?.id === active.workoutId;
   const displayedSession = viewingActive ? active : selectedWorkout ? createSession(selectedWorkout, state.weights) : null;
-  const displayedProgress = displayedSession ? getWorkoutGoalProgress(displayedSession) : { done: 0, total: 0 };
-  const progress = active ? getWorkoutGoalProgress(active) : { done: 0, total: 0 };
+  const displayedProgress = displayedSession ? getWorkoutGoalProgress(displayedSession) : { done: 0, total: 0, filled: 0 };
+  const progress = active ? getWorkoutGoalProgress(active) : { done: 0, total: 0, filled: 0 };
   const date = new Date(now);
   const day = date.getDay();
   const workoutToday = state.workouts.find(w => w.day === day);
@@ -378,7 +378,7 @@ export default function App() {
               <div><h3>{workout.name}</h3><p>{days[workout.day]} <span>·</span> {workout.optional && <>Opcional <span>·</span> </>}{workout.exercises.length} exercícios</p></div>
               <ArrowRight size={17} />
             </div>
-            {inProgress && <div className="tile-progress"><span>{progress.done}/{progress.total} séries</span><div role="progressbar" aria-label={`Progresso de ${workout.name}`} aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div>}
+            {inProgress && <div className="tile-progress"><span>{progress.done}/{progress.total} séries</span><div role="progressbar" aria-label={`Progresso de ${workout.name}`} aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.filled} aria-valuetext={`${progress.done} de ${progress.total} séries`}><i style={{ width: `${progress.total ? progress.filled / progress.total * 100 : 0}%` }} /></div></div>}
           </button>;
         })}</div>
         <AvatarTeam team={team} onOpenProfile={openProfile} compact />
@@ -391,7 +391,7 @@ export default function App() {
         <WorkoutMuscleSummary exercises={displayedSession.exercises} />
         {viewingActive && <SessionXP session={displayedSession} />}
         {selectedWorkout.optional && <p className="optional-workout-note">Treino opcional em casa. Fazer conta para a chama; pular não acrescenta um dia obrigatório à sua ficha.</p>}
-        <div className="progress-caption"><span>{displayedProgress.done === displayedProgress.total ? 'Meta de séries atingida!' : 'Seu progresso'}</span><span>{displayedProgress.done} de {displayedProgress.total} séries</span></div><div className="progress-track" role="progressbar" aria-label="Progresso do treino" aria-valuenow={displayedProgress.done} aria-valuemin={0} aria-valuemax={displayedProgress.total}><div style={{ width: `${displayedProgress.total ? displayedProgress.done / displayedProgress.total * 100 : 0}%` }} /></div>
+        <div className="progress-caption"><span>{displayedProgress.done >= displayedProgress.total ? 'Meta de séries atingida!' : 'Seu progresso'}</span><span>{displayedProgress.done} de {displayedProgress.total} séries</span></div><div className="progress-track" role="progressbar" aria-label="Progresso do treino" aria-valuenow={displayedProgress.filled} aria-valuetext={`${displayedProgress.done} de ${displayedProgress.total} séries`} aria-valuemin={0} aria-valuemax={displayedProgress.total}><div style={{ width: `${displayedProgress.total ? displayedProgress.filled / displayedProgress.total * 100 : 0}%` }} /></div>
         {displayedSession.exercises.some(log => !log.swappedFrom && !log.extra && !selectedWorkout.exercises.some(e => e.id === log.exerciseId)) && <p className="subtle legacy-session-note">Exercícios já realizados nesta sessão continuam registrados. A rotina atualizada será usada no próximo treino.</p>}
         <div className="exercise-list">{displayedSession.exercises.map(log => { const exercise = selectedWorkout.exercises.find(e => e.id === log.exerciseId) ?? snapshotExercise(log); const latestId = loadPoints(state, log.exerciseId).at(-1)?.sessionId; const previous = state.history.find(s => s.id === latestId)?.exercises.find(e => canonicalExerciseId(e.exerciseId) === canonicalExerciseId(log.exerciseId)); const motion = exerciseMotionId(state.selectedPlan, selectedWorkout.id, log.exerciseId, log.image); return <ExerciseRow onSwap={() => {
  if(stateRef.current?.active && !viewingActive){setNotice('Retorne ao treino em andamento para trocar um exercício.');return;}
@@ -401,6 +401,7 @@ export default function App() {
         <button className="secondary session-extra-button" disabled={displayedSession.exercises.length >= 100} onClick={() => setDialog({ type: 'extra', workout: selectedWorkout })}><Plus size={17} />Adicionar exercício só hoje</button>
         {viewingActive && restPanel()}
         {viewingActive ? <button className="primary finish-button" disabled={!displayedProgress.done} onClick={() => setDialog({ type: 'finish' })}><Check size={18} />Finalizar treino</button> : <button className="primary finish-button" onClick={() => startWorkout(selectedWorkout)}><Play size={18} />Iniciar treino</button>}
+        <WorkoutSeriesSummary session={displayedSession} workout={selectedWorkout} />
         <p className="workout-hint">{displayedProgress.done ? 'Pode sair e voltar. Seu treino fica salvo.' : 'Toque no número de uma série para marcar como concluída.'}</p>
       </>}
       {view === 'workout' && !selectedWorkout && <div className="empty-state"><Dumbbell size={42} /><h1>Qual vai ser o treino?</h1><p>Escolha um treino para começar.</p><button className="primary" onClick={() => navigate('home')}>Ver meus treinos</button></div>}

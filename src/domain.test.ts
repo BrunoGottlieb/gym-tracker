@@ -26,10 +26,10 @@ describe('workout sessions', () => {
     second.done.fill(true);
     second.done.push(true);
     session.exercises.push({ ...first, exerciseId: 'temporary', extra: true, done: [true, true, false] });
-    expect(getWorkoutGoalProgress(session)).toEqual({ done: 6, total: original });
+    expect(getWorkoutGoalProgress(session)).toEqual({ done: 6, total: original, filled: 6 });
     expect(getProgress(session)).toEqual({ done: 6, total: original + 3 });
     session.exercises.forEach(log => log.done.fill(true));
-    expect(getWorkoutGoalProgress(session)).toEqual({ done: original, total: original });
+    expect(getWorkoutGoalProgress(session)).toEqual({ done: getProgress(session).done, total: original, filled: original });
     expect(getProgress(session).done).toBeGreaterThan(original);
   });
   it.each([2, 3, 4, 13, 100])('completes every series up to the selected number, including %i-series sessions', count => {

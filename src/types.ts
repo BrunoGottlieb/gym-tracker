@@ -30,6 +30,7 @@ export interface ExerciseLog {
   done: boolean[];
   xpBoost?: true;
   plannedSets?: number;
+  plannedMuscle?: MuscleGroup;
   seconds?: (number | null)[];
   secondsBySide?: Record<HoldSide, (number | null)[]>;
   holdStartedAt?: number;

@@ -81,7 +81,8 @@ export function getProgress(session: Session) {
 export function getWorkoutGoalProgress(session: Session) {
   const total = session.exercises.reduce((sum, log) =>
     sum + (log.extra ? 0 : log.plannedSets ?? log.done.length), 0);
-  return { done: Math.min(getProgress(session).done, total), total };
+  const { done } = getProgress(session);
+  return { done, total, filled: Math.min(done, total) };
 }
 /** Called only after starting a workout, or after the user confirms replacing a session. */
 export function beginWorkout(state: AppState, workout: Workout, firstSet?: { exerciseId: string; index: number }, now = Date.now()): AppState {
@@ -128,7 +129,7 @@ const text = (value: unknown, max = 160): value is string => typeof value === 's
 const number = (value: unknown, max = Number.MAX_SAFE_INTEGER): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
 const integer = (value: unknown, max: number): value is number => number(value, max) && Number.isInteger(value);
 function validSession(value: unknown): value is Session {
-  return object(value) && (value.xpRules === undefined || value.xpRules === 2) && (value.person === undefined || ['original', 'sheet', 'ivan'].includes(String(value.person))) && text(value.id) && text(value.workoutId) && text(value.workoutName) && number(value.startedAt) && (value.finishedAt === undefined || (number(value.finishedAt) && value.finishedAt >= value.startedAt)) && Array.isArray(value.exercises) && value.exercises.length > 0 && value.exercises.length <= 100 && new Set(value.exercises.map(e => e?.exerciseId)).size === value.exercises.length && value.exercises.every(e => object(e) && (e.xpBoost === undefined || e.xpBoost === true) && (e.plannedSets === undefined || (integer(e.plannedSets, MAX_SESSION_SETS) && e.plannedSets >= 1)) && validHoldSides(e) && (e.extra === undefined || e.extra === true) && text(e.exerciseId) && text(e.name) && integer(e.image, LAST_IMAGE_INDEX) && (e.instructions === undefined || (typeof e.instructions === 'string' && e.instructions.length <= 1000)) && (e.muscle === undefined || Object.hasOwn(muscleLabels, String(e.muscle))) && text(e.target, 30) && ['reps', 'seconds'].includes(String(e.kind)) && (e.holdStartedAt === undefined || (e.kind === 'seconds' && number(e.holdStartedAt))) && (e.swappedFrom === undefined || text(e.swappedFrom)) && (e.seconds === undefined || (e.kind === 'seconds' && Array.isArray(e.seconds) && Array.isArray(e.done) && e.seconds.length === e.done.length && e.seconds.every(v => v === null || integer(v,86400)))) && number(e.weight, 5000) && Array.isArray(e.done) && e.done.length >= 1 && e.done.length <= MAX_SESSION_SETS && e.done.every(d => typeof d === 'boolean'));
+  return object(value) && (value.xpRules === undefined || value.xpRules === 2) && (value.person === undefined || ['original', 'sheet', 'ivan'].includes(String(value.person))) && text(value.id) && text(value.workoutId) && text(value.workoutName) && number(value.startedAt) && (value.finishedAt === undefined || (number(value.finishedAt) && value.finishedAt >= value.startedAt)) && Array.isArray(value.exercises) && value.exercises.length > 0 && value.exercises.length <= 100 && new Set(value.exercises.map(e => e?.exerciseId)).size === value.exercises.length && value.exercises.every(e => object(e) && (e.xpBoost === undefined || e.xpBoost === true) && (e.plannedSets === undefined || (integer(e.plannedSets, MAX_SESSION_SETS) && e.plannedSets >= 1)) && (e.plannedMuscle === undefined || Object.hasOwn(muscleLabels, String(e.plannedMuscle))) && validHoldSides(e) && (e.extra === undefined || e.extra === true) && text(e.exerciseId) && text(e.name) && integer(e.image, LAST_IMAGE_INDEX) && (e.instructions === undefined || (typeof e.instructions === 'string' && e.instructions.length <= 1000)) && (e.muscle === undefined || Object.hasOwn(muscleLabels, String(e.muscle))) && text(e.target, 30) && ['reps', 'seconds'].includes(String(e.kind)) && (e.holdStartedAt === undefined || (e.kind === 'seconds' && number(e.holdStartedAt))) && (e.swappedFrom === undefined || text(e.swappedFrom)) && (e.seconds === undefined || (e.kind === 'seconds' && Array.isArray(e.seconds) && Array.isArray(e.done) && e.seconds.length === e.done.length && e.seconds.every(v => v === null || integer(v,86400)))) && number(e.weight, 5000) && Array.isArray(e.done) && e.done.length >= 1 && e.done.length <= MAX_SESSION_SETS && e.done.every(d => typeof d === 'boolean'));
 }
 function validWorkouts(workouts: unknown): workouts is Workout[] {
   if (!Array.isArray(workouts) || !workouts.length || workouts.length > 30) return false;
@@ -219,7 +220,14 @@ export function swapSessionExercise(state: AppState, id: string, replacement: Ex
   const session = state.active, old = session?.exercises.find(e => e.exerciseId === id);
   if (!session || !old || old.done.some(Boolean) || old.holdStartedAt || hasRecordedHold(old) || session.exercises.some(e => e.exerciseId !== id && canonicalExerciseId(e.exerciseId) === canonicalExerciseId(replacement.id))) return state;
   const log = createSession({ id:'temporary', name:'temporary', day:0, image:0, exercises:[{...replacement,sets:old.done.length}] }, state.weights).exercises[0];
-  return { ...state, active: { ...session, exercises: session.exercises.map(e => e.exerciseId === id ? {...log,xpBoost:old.xpBoost,plannedSets:old.plannedSets ?? old.done.length,extra:old.extra,swappedFrom:old.swappedFrom ?? old.name} : e) } };
+  const original = old.swappedFrom && state.workouts.find(workout => workout.id === session.workoutId)
+    ?.exercises.find(exercise => exercise.name === old.swappedFrom);
+  const swapped = {
+    ...log, xpBoost: old.xpBoost, plannedSets: old.plannedSets ?? old.done.length,
+    plannedMuscle: old.plannedMuscle ?? getMuscle(original || old),
+    extra: old.extra, swappedFrom: old.swappedFrom ?? old.name,
+  };
+  return { ...state, active: { ...session, exercises: session.exercises.map(e => e === old ? swapped : e) } };
 }
 
 export function addSessionExercise(state: AppState, workout: Workout, exercise: Exercise): AppState {

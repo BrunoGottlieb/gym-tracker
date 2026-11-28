@@ -9,6 +9,21 @@ export const muscleColors: Record<MuscleGroup, string> = {
 };
 const emptyCounts = (): Record<MuscleGroup, number> => Object.fromEntries(muscleOrder.map(group => [group, 0])) as Record<MuscleGroup, number>;
 
+export function workoutMuscleSets(session: Session, workout: Workout) {
+  const planned = emptyCounts();
+  const done = emptyCounts();
+  for (const log of session.exercises) {
+    const group = getMuscle(log);
+    done[group] += log.done.filter(Boolean).length;
+    if (log.extra) continue;
+    const original = log.swappedFrom && workout.exercises.find(exercise => exercise.name === log.swappedFrom);
+    const plannedGroup = log.plannedMuscle ?? (original ? getMuscle(original) : group);
+    planned[plannedGroup] += log.plannedSets ?? log.done.length;
+  }
+  return muscleOrder.filter(group => planned[group] || done[group])
+    .map(group => ({ group, planned: planned[group], done: done[group] }));
+}
+
 /** Count appearances in the weekly plan: the same exercise on two days counts twice. */
 export function plannedMuscleCounts(workouts: Workout[]): Record<MuscleGroup, number> {
   const counts = emptyCounts();

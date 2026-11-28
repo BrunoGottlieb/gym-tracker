@@ -3,7 +3,7 @@ import { Check, ChevronRight, Minus } from 'lucide-react';
 import { exerciseIllustrationUrl } from './motionCatalog';
 import { MuscleIcon } from './components';
 import { getMuscle, muscleLabels } from './catalog';
-import { weeklyMuscleVolume, completedWorkoutAverages, muscleColors, muscleOrder, plannedMuscleCounts } from './trainingStats';
+import { weeklyMuscleVolume, completedWorkoutAverages, muscleColors, muscleOrder, plannedMuscleCounts, workoutMuscleSets } from './trainingStats';
 import type { ExerciseLog, MuscleGroup, RoutinePlan, Session, Workout } from './types';
 
 const number = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -36,6 +36,23 @@ export function WorkoutMuscleSummary({ exercises }: { exercises: ExerciseLog[] }
     return result;
   }, [exercises]);
   return <div className="workout-muscle-summary" aria-label="Composição do treino por grupo muscular">{muscleOrder.filter(group => counts[group] > 0).map(group => <span key={group} data-muscle={group} title={`${muscleLabels[group]}: ${counts[group]} exercícios`} aria-label={`${muscleLabels[group]}: ${counts[group]} ${counts[group] === 1 ? 'exercício' : 'exercícios'}`} style={{ color: muscleColors[group], backgroundColor: `${muscleColors[group]}12` }}><MuscleIcon muscle={group} size={20} /><strong>{counts[group]}</strong><small>{muscleLabels[group]}</small></span>)}</div>;
+}
+
+export function WorkoutSeriesSummary({ session, workout }: { session: Session; workout: Workout }) {
+  const rows = useMemo(() => workoutMuscleSets(session, workout), [session, workout]);
+  return <section className="workout-series-summary" aria-labelledby="workout-series-heading">
+    <h2 id="workout-series-heading">Séries por grupo muscular</h2>
+    <table>
+      <thead><tr><th scope="col">Grupo</th><th scope="col">Previstas</th><th scope="col">Feitas</th></tr></thead>
+      <tbody>{rows.map(({ group, planned, done }) => <tr key={group}>
+        <th scope="row"><span className="workout-series-group">
+          <span className="stats-muscle-icon" style={{ color: muscleColors[group], backgroundColor: `${muscleColors[group]}15` }}><MuscleIcon muscle={group} size={20} /></span>
+          {muscleLabels[group]}
+        </span></th>
+        <td>{planned}</td><td><strong>{done}</strong></td>
+      </tr>)}</tbody>
+    </table>
+  </section>;
 }
 
 export function WeeklyCompletedChart({ history,workouts,person }: { history: Session[];workouts:Workout[];person:RoutinePlan }) {

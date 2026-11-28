@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { completedWeeklyMuscleCounts, weeklyMuscleVolume, completedWorkoutAverages, completedWeekdayAverages, muscleOrder, plannedMuscleCounts } from './trainingStats';
+import { completedWeeklyMuscleCounts, weeklyMuscleVolume, completedWorkoutAverages, completedWeekdayAverages, muscleOrder, plannedMuscleCounts, workoutMuscleSets } from './trainingStats';
 import { createInitialState } from './data';
-import { createSession, editHistorySession } from './domain';
+import { addSessionExercise, beginWorkout, createSession, editHistorySession, swapSessionExercise } from './domain';
 import type { MuscleGroup, Session } from './types';
+
+it('keeps the original muscle plan while counting swaps and temporary exercises in the groups worked', () => {
+  const state = createInitialState();
+  const original = { ...state.workouts[0].exercises[0], muscle: 'chest' as const, sets: 3 };
+  const workout = { ...state.workouts[0], exercises: [original] };
+  const swap = { ...original, id: 'swap', name: 'Troca do dia', muscle: 'back' as const };
+  const extra = { ...original, id: 'extra', name: 'Extra do dia', muscle: 'abs' as const };
+  const swapped = swapSessionExercise(beginWorkout(state, workout), original.id, swap);
+  const session = addSessionExercise(swapped, workout, extra).active!;
+  session.exercises[0].done = [true, true, true, true];
+  session.exercises[1].done = [true, false, false];
+  expect(workoutMuscleSets(session, workout)).toEqual([
+    { group: 'chest', planned: 3, done: 0 },
+    { group: 'back', planned: 0, done: 4 },
+    { group: 'abs', planned: 0, done: 1 },
+  ]);
+  delete session.exercises[0].plannedMuscle;
+  expect(workoutMuscleSets(session, workout)[0]).toEqual({ group: 'chest', planned: 3, done: 0 });
+});
 
 function record(day: number, groups: { muscle: MuscleGroup; done: boolean[] }[], month = 9): Session {
   const finishedAt = new Date(2026, month, day, 18).getTime();
