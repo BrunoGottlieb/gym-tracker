@@ -172,6 +172,10 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
     const hit = isOnTarget(current);
     const previousScore = current.score;
     current.score = hit ? current.score + 1 : 0;
+    if (!hit && current.level !== 0) {
+      current.level = 0;
+      setLevel(0);
+    }
     if (hit) {
       if (current.score > record) {
         const best = Math.max(current.score, savedRecord(recordKey));
