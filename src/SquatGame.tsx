@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crosshair, Zap } from 'lucide-react';
+import { Crosshair, Trophy, Zap } from 'lucide-react';
 import { APP_SANDBOX } from './appSandbox';
+import type { RoutinePlan } from './types';
 import './squatGame.css';
 
 const roundLimit = 60_000;
@@ -69,7 +70,16 @@ function drawSquat(canvas: HTMLCanvasElement, sprite: HTMLImageElement | null, d
   }
 }
 
-export function SquatGame({ available, endAt }: { available: boolean; endAt: number | null }) {
+function savedRecord(key: string) {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  } catch { return 0; }
+}
+
+export function SquatGame({ available, endAt, person }: { available: boolean; endAt: number | null; person: RoutinePlan }) {
+  const recordKey = `gym-tracker.squat-record.v1:${APP_SANDBOX ? 'sandbox' : 'live'}:${person}`;
+  const [record, setRecord] = useState(() => savedRecord(recordKey));
   const canvas = useRef<HTMLCanvasElement>(null);
   const sprite = useRef<HTMLImageElement>(null);
   const [artStatus, setArtStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -150,6 +160,11 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
     const previousScore = current.score;
     current.score = Math.max(0, current.score + (hit ? 1 : -1));
     if (hit) {
+      if (current.score > record) {
+        const best = Math.max(current.score, savedRecord(recordKey));
+        setRecord(best);
+        try { localStorage.setItem(recordKey, String(best)); } catch { /* Keep the record visible in this view. */ }
+      }
       if (current.score > current.level) {
         current.distance = distance;
         current.speedChangedAt = now;
@@ -170,7 +185,13 @@ export function SquatGame({ available, endAt }: { available: boolean; endAt: num
     ? 'Toque quando o marcador entrar no verde' : view.status === 'over' ? 'Tentar de novo' : 'Toque para jogar';
 
   return <section className="squat-game" aria-label="Mini jogo Ponto de virada">
-    <header><span><Crosshair size={17} /> Ponto de virada</span><b aria-label={`${view.score} pontos`}><Zap size={14} /> {view.score}</b></header>
+    <header>
+      <span><Crosshair size={17} /> Ponto de virada</span>
+      <div className="squat-scores">
+        <b aria-label={`${view.score} pontos`}><Zap size={14} aria-hidden="true" /> {view.score}</b>
+        <b className="squat-record" aria-label={`Recorde pessoal: ${record}`}><Trophy size={14} aria-hidden="true" /> Recorde {record}</b>
+      </div>
+    </header>
     <button type="button" className="squat-arena" disabled={!canPlay || artStatus !== 'ready'} onClick={tap} onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
       <canvas ref={canvas} width="640" height="312" aria-hidden="true" />
       <span className="squat-meter" aria-hidden="true">
