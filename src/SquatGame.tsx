@@ -13,27 +13,27 @@ function nextTarget(previous?: number) {
   const span = .40;
   return previous === undefined
     ? start + Math.random() * span
-    : start + (previous - start + .12 + Math.random() * .16) % span;
+    : start + (previous - start + .16 + Math.random() * .08) % span;
 }
 
 type Attempt = {
   started: number;
-  speedChangedAt: number;
+  frameAt: number;
   distance: number;
+  visiblePosition: number;
   score: number;
   level: number;
   target: number;
   feedbackAt: number;
-
 };
 type View = { status: 'ready' | 'playing' | 'over'; score: number; message: string };
 
-function markerDistance(attempt: Attempt, now: number) {
-  return attempt.distance + (now - attempt.speedChangedAt) / traverseTime(attempt.level);
-}
-
 function markerPosition(distance: number) {
   return 1 - Math.abs(1 - distance % 2);
+}
+
+function isOnTarget(attempt: Attempt) {
+  return Math.abs(attempt.visiblePosition - attempt.target) <= halfWindow(attempt.level);
 }
 
 const spriteUrl = `${import.meta.env.BASE_URL}images/squat-arcade.webp`;
@@ -127,12 +127,21 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
       if (!current) return;
       if (restExpired()) { finish('Descanso encerrado'); return; }
       if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
-      const progress = markerPosition(markerDistance(current, now));
-      const onTarget = Math.abs(progress - current.target) <= halfWindow(current.level);
+      // Keep each step shorter than the band so it remains hittable on slow displays.
+      const maxStep = halfWindow(current.level) * 1.5;
+      const step = Math.min(maxStep, Math.max(0, now - current.frameAt) / traverseTime(current.level));
+      current.frameAt = now;
+      current.distance = (current.distance + step) % 2;
+      const progress = markerPosition(current.distance);
+      current.visiblePosition = progress;
+      const onTarget = isOnTarget(current);
       const sinceFeedback = now - current.feedbackAt;
       const depth = sinceFeedback < 300 ? Math.max(0, 1 - sinceFeedback / 300) : Math.min(1, progress / current.target);
       if (canvas.current) drawSquat(canvas.current, sprite.current, reducedMotion ? (onTarget ? 1 : 0) : depth, onTarget);
-      if (marker.current) marker.current.style.left = `${Math.min(1, progress) * 100}%`;
+      if (marker.current) {
+        marker.current.style.left = `${progress * 100}%`;
+        marker.current.toggleAttribute('data-on-target', onTarget);
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -145,20 +154,24 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
     const current = attempt.current;
     if (!current) {
       const firstTarget = nextTarget(target);
-      attempt.current = { started: now, speedChangedAt: now, distance: 0, score: 0, level: 0, target: firstTarget, feedbackAt: -Infinity };
+      attempt.current = { started: now, frameAt: now, distance: 0, visiblePosition: 0, score: 0, level: 0, target: firstTarget, feedbackAt: -Infinity };
       setTarget(firstTarget);
       setLevel(0);
       setFeedback(undefined);
-      if (marker.current) marker.current.style.left = '0%';
+      if (marker.current) {
+        marker.current.style.left = '0%';
+        marker.current.removeAttribute('data-on-target');
+      }
       if (canvas.current) drawSquat(canvas.current, sprite.current, 0);
       setView({ status: 'playing', score: 0, message: '' });
       return;
     }
     if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
-    const distance = markerDistance(current, now);
-    const hit = Math.abs(markerPosition(distance) - current.target) <= halfWindow(current.level);
+    // Judge the same marker position that was drawn, even if input arrives
+    // before the next animation frame has been delivered.
+    const hit = isOnTarget(current);
     const previousScore = current.score;
-    current.score = Math.max(0, current.score + (hit ? 1 : -1));
+    current.score = hit ? current.score + 1 : 0;
     if (hit) {
       if (current.score > record) {
         const best = Math.max(current.score, savedRecord(recordKey));
@@ -166,18 +179,16 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
         try { localStorage.setItem(recordKey, String(best)); } catch { /* Keep the record visible in this view. */ }
       }
       if (current.score > current.level) {
-        current.distance = distance;
-        current.speedChangedAt = now;
         current.level = current.score;
         setLevel(current.level);
       }
       current.target = nextTarget(current.target);
       setTarget(current.target);
       current.feedbackAt = now;
-
+      marker.current?.removeAttribute('data-on-target');
     }
     if (hit || previousScore > 0) setFeedback({ at: now, hit });
-    setView({ status: 'playing', score: current.score, message: hit ? '' : 'Fora da faixa!' });
+    setView({ status: 'playing', score: current.score, message: hit ? '' : previousScore ? 'Fora da faixa! Placar zerado.' : 'Fora da faixa!' });
   }
 
   const windowSize = halfWindow(level);
@@ -192,14 +203,17 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
         <b className="squat-record" aria-label={`Recorde pessoal: ${record}`}><Trophy size={14} aria-hidden="true" /> Recorde {record}</b>
       </div>
     </header>
-    <button type="button" className="squat-arena" disabled={!canPlay || artStatus !== 'ready'} onClick={tap} onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
+    <button type="button" className="squat-arena" disabled={!canPlay || artStatus !== 'ready'}
+      onPointerDown={event => { if (event.isPrimary && event.button === 0) tap(); }}
+      onClick={event => { if (event.detail === 0) tap(); }}
+      onKeyDown={event => { if (event.repeat && (event.key === ' ' || event.key === 'Enter')) event.preventDefault(); }} aria-label={caption}>
       <canvas ref={canvas} width="640" height="312" aria-hidden="true" />
       <span className="squat-meter" aria-hidden="true">
         <span className="squat-target" style={{ left: `${(target - windowSize) * 100}%`, width: `${windowSize * 200}%` }} />
         <span ref={marker} className="squat-marker" />
       </span>
       <span className="squat-caption">{caption}</span>
-      {feedback && <span key={feedback.at} className={`squat-hit ${feedback.hit ? '' : 'squat-miss'}`} aria-hidden="true">{feedback.hit ? '+1' : '−1'}</span>}
+      {feedback && <span key={feedback.at} className={`squat-hit ${feedback.hit ? '' : 'squat-miss'}`} aria-hidden="true">{feedback.hit ? '+1' : '0'}</span>}
     </button>
     <p className="squat-message" aria-live="polite">{view.message || (view.status === 'ready' ? 'Acerte o ponto mais baixo para subir. Cada acerto vale 1.' : '')}</p>
   </section>;

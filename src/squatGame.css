@@ -58,6 +58,7 @@
   box-shadow: 0 0 7px #fff9;
 }
 .squat-caption, .squat-message { font-size: .76rem; line-height: 1.4; }
+.squat-marker[data-on-target] { background: #ddfff5; box-shadow: 0 0 10px #63f5ca; }
 .squat-caption { margin-top: 4px; font-weight: 650; }
 .squat-message { min-height: 1.2em; margin: 9px 2px 0; color: #c9d5ff; }
 .squat-hit { position: absolute; right: 12%; top: 20%; color: #8dffe1; font-size: 1.7rem; font-weight: 850; animation: squat-hit .32s ease-out both; }
