@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from './data';
-import { toggleSeriesCompletion, addSessionSet, removeSessionSet, beginWorkout, createBackup, createSession, finishSession, getProgress, parseBackup, timerSeconds, validateState } from './domain';
+import { toggleSeriesCompletion, addSessionSet, removeSessionSet, beginWorkout, createBackup, createSession, finishSession, getProgress, getWorkoutGoalProgress, parseBackup, timerSeconds, validateState } from './domain';
 import { celebrationThemes, defaultCelebrationTheme } from './celebrationThemes';
 
 it('retains each celebration style in backups and defaults older settings to the bonfire', () => {
@@ -17,6 +17,21 @@ it('retains each celebration style in backups and defaults older settings to the
 });
 
 describe('workout sessions', () => {
+  it('lets completed extra series fill the original goal without increasing it', () => {
+    const state = createInitialState();
+    const session = createSession(state.workouts[0], {});
+    const original = getProgress(session).total;
+    const [first, second] = session.exercises;
+    first.done = [false, false];
+    second.done.fill(true);
+    second.done.push(true);
+    session.exercises.push({ ...first, exerciseId: 'temporary', extra: true, done: [true, true, false] });
+    expect(getWorkoutGoalProgress(session)).toEqual({ done: 6, total: original });
+    expect(getProgress(session)).toEqual({ done: 6, total: original + 3 });
+    session.exercises.forEach(log => log.done.fill(true));
+    expect(getWorkoutGoalProgress(session)).toEqual({ done: original, total: original });
+    expect(getProgress(session).done).toBeGreaterThan(original);
+  });
   it.each([2, 3, 4, 13, 100])('completes every series up to the selected number, including %i-series sessions', count => {
     const original = Array(count).fill(false);
     const result = toggleSeriesCompletion(original, count - 1);

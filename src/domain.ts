@@ -76,6 +76,13 @@ export function getProgress(session: Session) {
   const sets = session.exercises.flatMap(e => e.done);
   return { done: sets.filter(Boolean).length, total: sets.length };
 }
+
+/** Keep the target fixed to the original prescription, including on a swap. */
+export function getWorkoutGoalProgress(session: Session) {
+  const total = session.exercises.reduce((sum, log) =>
+    sum + (log.extra ? 0 : log.plannedSets ?? log.done.length), 0);
+  return { done: Math.min(getProgress(session).done, total), total };
+}
 /** Called only after starting a workout, or after the user confirms replacing a session. */
 export function beginWorkout(state: AppState, workout: Workout, firstSet?: { exerciseId: string; index: number }, now = Date.now()): AppState {
   const active: Session = { ...createSession(workout, state.weights, now), person: state.selectedPlan ?? 'original' };

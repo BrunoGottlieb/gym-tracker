@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CalendarDays, Check, ChevronRight, CircleCheck, CloudOff, Download, Dumbbell, History, Leaf, LayoutGrid, LoaderCircle, MoreHorizontal, Pause, Pencil, Play, Plus, RotateCcw, Settings, ShieldCheck, Timer, Trash2, TrendingUp, Upload, UserRound, X, ZoomIn, ZoomOut, Zap } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { recordHold, addSessionExercise, hasRecordedHold, holdSides, holdSideLabels, swapSessionExercise, editHistorySession, toggleSeriesCompletion, addSessionSet, removeSessionSet, MAX_SESSION_SETS, beginWorkout, createSession, finishSession, formatTime, getProgress, createBackup, parseBackup, timerSeconds } from './domain';
+import { recordHold, addSessionExercise, hasRecordedHold, holdSides, holdSideLabels, swapSessionExercise, editHistorySession, toggleSeriesCompletion, addSessionSet, removeSessionSet, MAX_SESSION_SETS, beginWorkout, createSession, finishSession, formatTime, getProgress, getWorkoutGoalProgress, createBackup, parseBackup, timerSeconds } from './domain';
 import { loadState, resetSandboxState, saveState } from './storage';
 import { APP_SANDBOX } from './appSandbox';
 import type { AppState, Exercise, ExerciseLog, HoldSide, MuscleGroup, RoutinePlan, Session, Workout } from './types';
@@ -316,8 +316,8 @@ export default function App() {
   const selectedWorkout = state.workouts.find(w => w.id === viewedWorkoutId);
   const viewingActive = !!active && selectedWorkout?.id === active.workoutId;
   const displayedSession = viewingActive ? active : selectedWorkout ? createSession(selectedWorkout, state.weights) : null;
-  const displayedProgress = displayedSession ? getProgress(displayedSession) : { done: 0, total: 0 };
-  const progress = active ? getProgress(active) : { done: 0, total: 0 };
+  const displayedProgress = displayedSession ? getWorkoutGoalProgress(displayedSession) : { done: 0, total: 0 };
+  const progress = active ? getWorkoutGoalProgress(active) : { done: 0, total: 0 };
   const date = new Date(now);
   const day = date.getDay();
   const workoutToday = state.workouts.find(w => w.day === day);
@@ -391,7 +391,7 @@ export default function App() {
         <WorkoutMuscleSummary exercises={displayedSession.exercises} />
         {viewingActive && <SessionXP session={displayedSession} />}
         {selectedWorkout.optional && <p className="optional-workout-note">Treino opcional em casa. Fazer conta para a chama; pular não acrescenta um dia obrigatório à sua ficha.</p>}
-        <div className="progress-caption"><span>{displayedProgress.done === displayedProgress.total ? 'Treino completo. Mandou bem!' : 'Seu progresso'}</span><span>{displayedProgress.done} de {displayedProgress.total} séries</span></div><div className="progress-track" role="progressbar" aria-label="Progresso do treino" aria-valuenow={displayedProgress.done} aria-valuemin={0} aria-valuemax={displayedProgress.total}><div style={{ width: `${displayedProgress.total ? displayedProgress.done / displayedProgress.total * 100 : 0}%` }} /></div>
+        <div className="progress-caption"><span>{displayedProgress.done === displayedProgress.total ? 'Meta de séries atingida!' : 'Seu progresso'}</span><span>{displayedProgress.done} de {displayedProgress.total} séries</span></div><div className="progress-track" role="progressbar" aria-label="Progresso do treino" aria-valuenow={displayedProgress.done} aria-valuemin={0} aria-valuemax={displayedProgress.total}><div style={{ width: `${displayedProgress.total ? displayedProgress.done / displayedProgress.total * 100 : 0}%` }} /></div>
         {displayedSession.exercises.some(log => !log.swappedFrom && !log.extra && !selectedWorkout.exercises.some(e => e.id === log.exerciseId)) && <p className="subtle legacy-session-note">Exercícios já realizados nesta sessão continuam registrados. A rotina atualizada será usada no próximo treino.</p>}
         <div className="exercise-list">{displayedSession.exercises.map(log => { const exercise = selectedWorkout.exercises.find(e => e.id === log.exerciseId) ?? snapshotExercise(log); const latestId = loadPoints(state, log.exerciseId).at(-1)?.sessionId; const previous = state.history.find(s => s.id === latestId)?.exercises.find(e => canonicalExerciseId(e.exerciseId) === canonicalExerciseId(log.exerciseId)); const motion = exerciseMotionId(state.selectedPlan, selectedWorkout.id, log.exerciseId, log.image); return <ExerciseRow onSwap={() => {
  if(stateRef.current?.active && !viewingActive){setNotice('Retorne ao treino em andamento para trocar um exercício.');return;}
