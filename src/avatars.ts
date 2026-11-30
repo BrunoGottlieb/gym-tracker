@@ -11,7 +11,7 @@ export const hairstyles = [
   { id: 'cornrows', name: 'Tranças nagô' },
   { id: 'long-straight', name: 'Longo liso' },
   { id: 'long-curly', name: 'Longo cacheado' },
-  { id: 'short-white-streak', name: 'Curto com mecha branca' },
+  { id: 'short-white-streak', name: 'Ondulado com mecha branca' },
   { id: 'long-topknot', name: 'Longo com coque' },
   { id: 'punk-mohawk', name: 'Moicano punk' },
 ] as const;

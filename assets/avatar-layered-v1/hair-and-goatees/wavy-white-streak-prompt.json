@@ -1,0 +1,6 @@
+{
+  "generator": "Built-in ImageGen",
+  "asset": "hair-short-white-streak.png",
+  "reference": "hair-wavy.png",
+  "prompt": "Precise local in-place edit of supplied 1254x1254 transparent PNG game asset. Preserve every feature and exact registration of the provided brown sculpted wavy hairstyle. Only change material color of the single foremost S-shaped lock over center/right forehead to bright neutral pearl white with its original 3D shadows. The desired lock starts just around x655 y220, sweeps left and down to its curled tip around x562 y278, and continues along its lower edge until roughly x680 y294 and up against the right fringe. This should be the existing lock, not a new object, no change to visible hair geometry. Keep neighboring waves and dark sideburns dark brown, same lighting/shading/form. Extremely important: keep exact input alpha silhouette and position (border-to-border composition with lots of fully transparent padding; hair positioned near top, not center). No model or additional strands. Output transparent background on same 1254 square canvas."
+}

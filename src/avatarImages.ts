@@ -71,8 +71,9 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (avatar.shirt !== 'blue') layers.push({ id: 'shirt', file: clothing.has(avatar.shirt) ? avatar.shirt : 'shirt-mint', className: `avatar-shirt-layer shirt-tone-${avatar.shirt}` });
   if (longSleevedShirts.has(avatar.shirt) || ['hawaiian-shirt', 'mechanic-coveralls', 'beach-shirt'].includes(avatar.shirt)) layers.push({ id: 'head-skin', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-head-skin-layer', mask: 'head-skin' });
   if (avatar.shirt !== 'blue') layers.push({ id: 'hands', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-hands-layer', mask: 'hands' });
-  if (!covered && avatar.hair !== 'bald') layers.push({ id: 'hair-front', file: `hair-${avatar.hair}`, className: `avatar-hair-front ${hairClass}${hasBack ? ' has-back-layer' : ''}` });
-  if (!covered && avatar.hair === 'short-white-streak' && avatar.hairColor !== 'brown') {
+  const whiteStreak = avatar.hair === 'short-white-streak';
+  if (!covered && avatar.hair !== 'bald') layers.push({ id: 'hair-front', file: whiteStreak ? 'hair-wavy' : `hair-${avatar.hair}`, className: `avatar-hair-front ${hairClass}${hasBack ? ' has-back-layer' : ''}` });
+  if (!covered && whiteStreak) {
     layers.push({ id: 'hair-streak', file: 'hair-short-white-streak', className: `avatar-hair-front avatar-hair-streak${underCap ? ' under-cap' : ''}` });
   }
   if (avatar.extra !== 'none') layers.push({ id: 'extra', file: extraFile(avatar.extra), className: `avatar-extra-layer extra-tone-${avatar.extra}` });

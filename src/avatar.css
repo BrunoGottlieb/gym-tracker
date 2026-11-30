@@ -164,10 +164,10 @@
 
 .purchase-confirmation{position:fixed;inset:0;margin:auto;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 36px);overflow:auto;border:0;border-radius:24px;padding:26px;color:#304369;background:#fff;box-shadow:0 22px 70px #142b6440;text-align:center}.purchase-confirmation::backdrop{background:#15234a85;backdrop-filter:blur(5px)}.purchase-confirm-icon{display:grid;place-items:center;width:58px;height:58px;background:#fff2d7;color:#bd8b27;border-radius:18px;margin:0 auto 17px}.purchase-confirmation h2{font-size:23px;letter-spacing:-.7px;margin-bottom:9px}.purchase-confirmation p{font-size:12px;line-height:1.7;color:#8892a7}.purchase-confirmation ul{list-style:none;margin:19px 0 0;padding:0}.purchase-confirmation li{display:flex;justify-content:space-between;gap:16px;text-align:left;font-size:12px;line-height:1.6;padding:10px 0;border-bottom:1px solid #eaf0fa}.purchase-confirm-total{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:15px 0 8px}.purchase-confirm-total strong{display:flex;align-items:center;gap:6px;color:#4469d5}.purchase-confirmation>.primary{margin-top:21px}.purchase-confirmation>.secondary{margin-top:9px}.purchase-confirmation button{min-height:44px}
 .avatar-composition .avatar-hair-streak {
-  clip-path: polygon(48.8% 20.2%, 50.6% 18.6%, 52.8% 17.8%, 55.4% 17.9%, 57.1% 19.8%, 55.3% 20.2%, 54.1% 22.3%, 52.6% 25.1%, 51.8% 27.5%, 51.9% 29.5%, 50.4% 29.3%, 49.3% 28.4%, 48.4% 27.1%, 47.9% 24.3%, 48% 22.5%);
+  clip-path: polygon(44.5% 21.69%, 44.98% 21.45%, 46.01% 21.77%, 46.97% 21.93%, 48.09% 21.61%, 48.88% 20.89%, 49.76% 19.86%, 50.8% 18.66%, 51.83% 17.78%, 53.11% 16.99%, 54.86% 16.27%, 56.46% 16.03%, 57.81% 16.27%, 59.17% 16.91%, 59.97% 17.78%, 60.61% 18.82%, 60.85% 20.18%, 60.77% 21.61%, 60.29% 23.37%, 60.05% 23.76%, 59.33% 22.41%, 58.29% 21.93%, 56.86% 21.53%, 55.26% 21.61%, 54.55% 22.73%, 53.75% 23.52%, 52.71% 24.4%, 51.59% 24.96%, 49.92% 25.2%, 48.17% 25.12%, 46.81% 24.8%, 45.77% 24.16%, 45.06% 23.44%, 44.5% 22.41%);
 }
 .avatar-composition .avatar-hair-streak.under-cap {
-  clip-path: polygon(48.2% 22%, 54.4% 22%, 52.6% 25.1%, 51.8% 27.5%, 51.9% 29.5%, 50.4% 29.3%, 49.3% 28.4%, 48.4% 27.1%, 47.9% 24.3%);
+  clip-path: polygon(44.5% 22.01%, 60.77% 22.01%, 60.29% 23.37%, 60.05% 23.76%, 59.33% 22.41%, 58.29% 21.93%, 56.86% 21.53%, 55.26% 21.61%, 54.55% 22.73%, 53.75% 23.52%, 52.71% 24.4%, 51.59% 24.96%, 49.92% 25.2%, 48.17% 25.12%, 46.81% 24.8%, 45.77% 24.16%, 45.06% 23.44%, 44.5% 22.41%);
 }
 .avatar-facial-hair-layer.facial-hair-chin-tuft {
   clip-path: none;
