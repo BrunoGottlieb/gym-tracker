@@ -11,6 +11,8 @@ import { copyPreset } from './exerciseLibrary';
 import { BodyAssessments } from './BodyAssessments';
 import { HoldRecorder } from './HoldRecorder';
 import { SquatGame } from './SquatGame';
+import { SquatLeaderboard, SquatRecordNotice } from './SquatLeaderboard';
+import { useSquatLeaderboard } from './useSquatLeaderboard';
 import { CloudBackupPanel } from './CloudBackup';
 import { ExercisePicker } from './ExercisePicker';
 import { ExerciseMotion, exerciseMotionId, sharedExerciseMotionId, workoutCoverUrl } from './ExerciseMotion';
@@ -155,6 +157,12 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const timerEnd = useRef<number | null>(null);
+  const [showSquatRanking, setShowSquatRanking] = useState(false);
+  const squatLeaderboard = useSquatLeaderboard(state?.selectedPlan ?? 'original', !!state);
+  function openSquatRanking() {
+    setShowSquatRanking(true);
+    void squatLeaderboard.refresh();
+  }
   const [squatRest, setSquatRest] = useState({ round: 0, earnedAt: 0, available: false });
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
 
@@ -343,6 +351,7 @@ export default function App() {
     {APP_SANDBOX && <aside className="app-sandbox-banner" aria-label="Sandbox neste PC"><div><strong>Sandbox neste PC</strong><span>Treinos, XP e moedas de teste. Sem envio à nuvem.</span></div><button className="text-button" onClick={async () => { try { await queue.current; const next = await resetSandboxState(); stateRef.current = next; setState(next); setViewedWorkoutId(null); navigate('home'); setNotice('Testes reiniciados a partir de uma cópia dos dados locais reais.'); } catch { setError('Não foi possível reiniciar os testes. Os dados reais foram preservados.'); } }}>Reiniciar testes</button></aside>}
     {needRefresh && <div className="alert"><span>Uma atualização está pronta. Seu treino está salvo.</span><button onClick={async () => { try { await queue.current; if (stateRef.current) await saveState(stateRef.current); await updateServiceWorker(true); } catch { setError('Salve seus dados ou exporte um backup antes de atualizar.'); } }}>Atualizar app</button></div>}
     <main className={`main-content ${view === 'workout' ? 'workout-content' : ''}`}>
+      {!dialog && !showSquatRanking && <SquatRecordNotice leaderboard={squatLeaderboard} onOpen={openSquatRanking} />}
       {active && !(view === 'workout' && viewingActive) && <button className="resume-banner ongoing-workout-banner" onClick={returnToActive} aria-label={`Retornar ao treino em andamento: ${active.workoutName}`}><span className="resume-icon"><Play size={18} fill="currentColor" /></span><span><strong>Treino em andamento</strong><span>{active.workoutName} · {progress.done}/{progress.total} séries</span><span className="resume-action">Retornar ao treino</span></span><ArrowRight size={20} /></button>}
       {view === 'home' && <>
         <div className="page-heading"><div><span className="eyebrow">NO TEU RITMO</span><h1>Vamos treinar<span className="accent">?</span></h1><p className="subtitle capitalize">{date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div><span className="heading-decoration" aria-hidden="true"><Dumbbell size={42} strokeWidth={1.3} /></span></div>
@@ -436,13 +445,18 @@ export default function App() {
     {dialog?.type === 'streak' && <Modal title="Nosso acampamento." className="camp-modal" onClose={() => setDialog(null)}><TeamCamp cloud={cloudStreak} team={team} state={state} /></Modal>}
     {dialog?.type === 'plan' && <Modal title={`Usar ${planLabels[dialog.plan]}?`} onClose={() => setDialog(null)}><p className="subtle">A escolha vale apenas para este aparelho. A configuração da ficha atual ficará guardada para quando você voltar. Suas cargas e seu histórico serão mantidos neste aparelho; eles não são enviados para outro celular.</p><div className="modal-actions"><button className="secondary" onClick={() => setDialog(null)}>Cancelar</button><button className="primary" disabled={!!active} onClick={() => { const plan = dialog.plan; commit(current => selectRoutinePlan(current, plan)); setViewedWorkoutId(null); navigate('home'); setNotice(`Ficha selecionada: ${planLabels[plan]}.`); }}>Usar esta ficha</button></div></Modal>}
     {dialog?.type === 'timer' && <Modal title="Um respiro entre as séries" onClose={() => setDialog(null)}>{restPanel(true)}
-      <SquatGame key={`${person}:${squatRest.round}`} person={person} available={squatRest.available} endAt={isRunning ? state.timer.endAt : null} />
+      <SquatGame key={`${person}:${squatRest.round}`} person={person} available={squatRest.available} endAt={isRunning ? state.timer.endAt : null}
+        onOpenRanking={openSquatRanking} onScore={squatLeaderboard.recordScore} />
+      {!showSquatRanking && <SquatRecordNotice leaderboard={squatLeaderboard} onOpen={openSquatRanking} />}
       <label className="toggle-row"><span><strong>Começar automaticamente</strong><small>Ao marcar uma série como concluída.</small></span><input role="switch" type="checkbox" checked={state.preferences.autoRest} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, autoRest: e.target.checked } }))} /></label></Modal>}
     {dialog?.type === 'weekly-volume' && <Modal className="weekly-volume-modal" title={`${muscleLabels[dialog.muscle]} nesta semana`} onClose={() => setDialog(null)}><WeeklyMuscleVolumeDetails workouts={state.workouts} history={state.history} person={person} now={now} muscle={dialog.muscle} /></Modal>}
     {dialog?.type === 'workout-result' && <Modal title="Treino registrado!" className="result-modal" onClose={() => setDialog(null)}><WorkoutResults key={dialog.result.session.id} result={dialog.result} avatar={avatarSandbox.avatar ?? profileAvatar(state)} equipped={activeAura.id} onEquip={equipReward} onClose={() => setDialog(null)} /></Modal>}
     {dialog?.type === 'finish' && active && <Modal title={progress.done === progress.total ? 'Treino completo. Mandou bem!' : 'Finalizar treino?'} onClose={() => { if (!finishing) setDialog(null); }}>
       {xpFeedback && <XPFeedback feedback={xpFeedback} inline />}
       <FinishWorkoutForm key={active.id} session={active} saving={finishing} onCancel={() => setDialog(null)} onSave={(start, end) => { void saveFinishedWorkout(start, end); }} />
+    </Modal>}
+    {showSquatRanking && <Modal title="Ranking" onClose={() => setShowSquatRanking(false)}>
+      <SquatLeaderboard person={person} leaderboard={squatLeaderboard} />
     </Modal>}
     {dialog?.type === 'discard' && <Modal title="Descartar este treino?" onClose={() => setDialog(null)}><p className="subtle">As séries marcadas nesta sessão serão descartadas. Suas cargas continuarão salvas para o próximo treino.</p><div className="modal-actions"><button className="secondary" disabled={finishing} onClick={() => setDialog(null)}>Continuar treino</button><button className="danger-button" onClick={() => { commit(s => ({ ...s, active: null, timer: { ...s.timer, started: false, endAt: null, remaining: s.timer.duration } })); navigate('home'); }}>Descartar sessão</button></div></Modal>}
     {dialog?.type === 'switch' && <Modal title="Você já começou um treino" onClose={() => setDialog(null)}><p className="subtle">Seu treino “{active?.workoutName}” está em andamento. Você pode consultar “{dialog.workout.name}” sem interromper o treino atual. Para iniciar este outro treino, finalize o atual ou confirme a troca. As séries não finalizadas do treino atual serão descartadas; as cargas continuam salvas.</p><div className="modal-actions"><button className="secondary" onClick={returnToActive}>Continuar o atual</button><button className="danger-button" onClick={() => { const { workout, firstSet, setAdjustment, extraExercise } = dialog; setViewedWorkoutId(workout.id); navigate('workout'); commit(s => { const next = beginWorkout(s, workout, firstSet); if (extraExercise) return addSessionExercise(next, workout, extraExercise); return setAdjustment ? adjustSession(next, setAdjustment) : next; }, true); }}>Descartar e trocar</button></div></Modal>}

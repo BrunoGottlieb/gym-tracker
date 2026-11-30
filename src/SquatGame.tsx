@@ -77,7 +77,9 @@ function savedRecord(key: string) {
   } catch { return 0; }
 }
 
-export function SquatGame({ available, endAt, person }: { available: boolean; endAt: number | null; person: RoutinePlan }) {
+export function SquatGame({ available, endAt, person, onOpenRanking, onScore }: {
+  available: boolean; endAt: number | null; person: RoutinePlan; onOpenRanking: () => void; onScore: (score: number) => void;
+}) {
   const recordKey = `gym-tracker.squat-record.v1:${APP_SANDBOX ? 'sandbox' : 'live'}:${person}`;
   const [record, setRecord] = useState(() => savedRecord(recordKey));
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -185,6 +187,7 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
       if (current.score > current.level) {
         current.level = current.score;
         setLevel(current.level);
+        onScore(current.score);
       }
       current.target = nextTarget(current.target);
       setTarget(current.target);
@@ -220,5 +223,6 @@ export function SquatGame({ available, endAt, person }: { available: boolean; en
       {feedback && <span key={feedback.at} className={`squat-hit ${feedback.hit ? '' : 'squat-miss'}`} aria-hidden="true">{feedback.hit ? '+1' : '0'}</span>}
     </button>
     <p className="squat-message" aria-live="polite">{view.message || (view.status === 'ready' ? 'Acerte o ponto mais baixo para subir. Cada acerto vale 1.' : '')}</p>
+    <button type="button" className="squat-ranking-link" onClick={onOpenRanking}>Ver ranking</button>
   </section>;
 }
