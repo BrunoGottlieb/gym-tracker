@@ -170,17 +170,21 @@ it('restores cloud XP and personal rewards without replacing other profiles’ g
   const current = createInitialState();
   current.preferences.weeklyGoals = { original: 5, sheet: 2 };
   current.preferences.rewardAuras = { original: 'blue', sheet: 'mint' };
+  current.preferences.exerciseOrder = { original: 'plan', sheet: 'completion' };
   const remote = createInitialState();
   remote.history = [record('original', at('2026-11-13')), record('sheet', at('2026-11-13'))];
   remote.preferences.weeklyGoals = { original: 4, sheet: 7 };
   remote.preferences.rewardAuras = { original: 'amber', sheet: 'gold' };
+  remote.preferences.exerciseOrder = { original: 'completion', sheet: 'plan' };
   const payload = profileBackup(remote);
   expect(JSON.parse(payload).data.preferences.weeklyGoals).toEqual({ original: 4 });
+  expect(JSON.parse(payload).data.preferences.exerciseOrder).toEqual({ original: 'completion' });
   const restored = restoreProfile(current, payload);
   expect(personalXP(restored.history, 'original')).toBe(80);
   expect(personalXP(restored.history, 'sheet')).toBe(0);
   expect(restored.preferences.weeklyGoals).toEqual({ original: 4, sheet: 2 });
   expect(restored.preferences.rewardAuras).toEqual({ original: 'amber', sheet: 'mint' });
+  expect(restored.preferences.exerciseOrder).toEqual({ original: 'completion', sheet: 'completion' });
   expect(validateState(restored)).toBe(true);
 });
 

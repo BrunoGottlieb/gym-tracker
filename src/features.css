@@ -36,3 +36,20 @@ button.weekly-muscle-item{border:0;text-align:left;width:100%;font:inherit;curso
 .workout-series-group { display: flex; align-items: center; gap: 7px; }
 .workout-series-group .stats-muscle-icon { width: 32px; height: 32px; flex: 0 0 32px; }
 .workout-series-summary td strong { color: #2344a5; }
+.workout-exercise-order {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #53628a;
+  font-size: .78rem;
+}
+.workout-exercise-order select {
+  min-height: 40px;
+  padding: 6px 10px;
+  background: #f0f4ff;
+  border-color: #dce5fc;
+  color: #2d427e;
+  font-weight: 650;
+}

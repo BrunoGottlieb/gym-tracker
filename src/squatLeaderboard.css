@@ -16,12 +16,12 @@
 .squat-leader-tabs button { border: 0; border-radius: 9px; background: transparent; color: #344578; min-height: 44px; font-weight: 700; }
 .squat-leader-tabs button[aria-selected="true"] { background: #405de5; color: white; }
 .squat-leader-list { padding: 0; list-style: none; display: grid; gap: 6px; margin: 13px 0; }
-.squat-leader-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid #e1e8fb; border-radius: 13px; padding: 9px; }
+.squat-leader-list li { display: grid; grid-template-columns: auto 38px minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid #e1e8fb; border-radius: 13px; padding: 9px; }
+.squat-leader-avatar { height: 38px; overflow: hidden; border-radius: 11px; background: #e8eeff; }
 .squat-leader-list li > span { background: #edf2ff; border-radius: 8px; min-width: 32px; padding: 6px; text-align: center; }
 .squat-leader-list li > span.first { background: #fff0c9; color: #704814; }
 .squat-leader-list li b { color: #2846b0; }
 .squat-leader-list li small { color: #635f7b; font-size: .7rem; font-weight: 500; }
-.squat-leader-empty { text-align: center; padding: 24px 8px; font-size: .85rem; color: #4c5a7a; }
 .squat-ranking-link { color: #ffe3a3; background: #26376d; border: 1px solid #5064a2; border-radius: 8px; padding: 6px 9px; font-size: .76rem; min-height: 36px; margin-top: 8px; }
 .squat-record-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin: 12px 0; background: #fff4da; border: 1px solid #ead29a; color: #583b13; border-radius: 13px; font-size: .8rem; }
 .squat-record-notice > div { flex: 1 1 150px; display: grid; gap: 3px; }

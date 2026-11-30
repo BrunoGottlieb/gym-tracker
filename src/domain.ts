@@ -179,6 +179,7 @@ function validGamificationPreferences(p: Record<string, unknown>) {
   const profiles = ['original', 'sheet', 'ivan'];
   return (p.haptics === undefined || typeof p.haptics === 'boolean') &&
     (p.weeklyGoals === undefined || (object(p.weeklyGoals) && Object.entries(p.weeklyGoals).every(([person, goal]) => profiles.includes(person) && integer(goal, 7) && goal >= 1))) &&
+    (p.exerciseOrder === undefined || (object(p.exerciseOrder) && Object.entries(p.exerciseOrder).every(([person, order]) => profiles.includes(person) && (order === 'plan' || order === 'completion')))) &&
     (p.rewardAuras === undefined || (object(p.rewardAuras) && Object.entries(p.rewardAuras).every(([person, aura]) => profiles.includes(person) && auraRewards.some(reward => reward.id === aura))));
 }
 export function parseBackup(content: string): AppState {

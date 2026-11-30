@@ -1,0 +1,29 @@
+{
+  "generator": "Built-in ImageGen",
+  "overlays": [
+    {
+      "asset": "hair-short-white-streak.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. A masculine short sculpted warm chestnut haircut with ONE prominent bright ivory-white lock of hair swept down in front across the central fringe, clean sides. Only the haircut, edges fit the scalp like the example, no skin. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    },
+    {
+      "asset": "hair-punk-mohawk.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. Masculine punk mohawk cut, tall central series of swept sculpted chestnut brown spikes from forehead backwards with fully open transparent shaved sides. Fits the scalp and follows the three-quarter perspective of the character. Hair only. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    },
+    {
+      "asset": "hair-long-topknot.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. Masculine dark chestnut long hair with a clearly visible round high topknot on the center top of the scalp. Two separate locks hang over the FRONT of both shoulders and fall down to upper chest, leaving all of face and center chest clear. Hair only, no scalp, head, neck, clothing or body. Topknot and front locks belong to the same hairstyle. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    },
+    {
+      "asset": "chin-tuft.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. A single small pointed dark chestnut barbicha tuft on the center of the chin below the mouth. No mustache and no hair above the mouth. Only the isolated tuft, roughly 75 pixels wide and 90 high on the full 1254 square canvas, centered near x667 y505. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    },
+    {
+      "asset": "braided-goatee.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. A narrow chestnut chin goatee with one short distinct woven three-strand braid tied with one understated dark band. Mouth and cheeks entirely open. No mustache. Only the facial hair, anchoring to the center of the avatar chin around x670 y494, extending down to about y623 on the full 1254 square canvas. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    },
+    {
+      "asset": "heisenberg-goatee.png",
+      "prompt": "Generate one TRANSPARENT overlay PNG layer for this existing 3D chibi avatar app. First reference is the 1254x1254 base avatar placement/template ONLY; second is an existing transparent layer for style and registration. Classic Heisenberg short neatly trimmed connected circle goatee. Slim sculpted brown mustache naturally joining the chin beard on both sides, short rounded chin and completely clear cheeks and mouth opening. Only the circle beard matching the three-quarter base perspective, centered x665, occupies roughly y398 through y529, mostly x575–756 on the full 1254 square canvas. Match the soft sculpted clay toy render, studio lighting above left, subtle hair grooves, and camera angle. Very important: same full square canvas and exact original registration as the template without crop or rescaling. Canvas outside the isolated accessory must be truly transparent alpha. NO base avatar, NO ears, face, skin, clothes, body, text, checkerboard, backdrop or shadow on the canvas."
+    }
+  ]
+}

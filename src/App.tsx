@@ -325,6 +325,11 @@ export default function App() {
   const viewingActive = !!active && selectedWorkout?.id === active.workoutId;
   const displayedSession = viewingActive ? active : selectedWorkout ? createSession(selectedWorkout, state.weights) : null;
   const displayedProgress = displayedSession ? getWorkoutGoalProgress(displayedSession) : { done: 0, total: 0, filled: 0 };
+  const exerciseOrder = state.preferences.exerciseOrder?.[person] ?? 'plan';
+  const displayedExercises = displayedSession?.exercises ?? [];
+  const orderedExercises = exerciseOrder === 'completion'
+    ? [...displayedExercises].sort((a, b) => Number(a.done.every(Boolean)) - Number(b.done.every(Boolean)))
+    : displayedExercises;
   const progress = active ? getWorkoutGoalProgress(active) : { done: 0, total: 0, filled: 0 };
   const date = new Date(now);
   const day = date.getDay();
@@ -400,9 +405,18 @@ export default function App() {
         <WorkoutMuscleSummary exercises={displayedSession.exercises} />
         {viewingActive && <SessionXP session={displayedSession} />}
         {selectedWorkout.optional && <p className="optional-workout-note">Treino opcional em casa. Fazer conta para a chama; pular não acrescenta um dia obrigatório à sua ficha.</p>}
+        <label className="workout-exercise-order">Ordenar por
+          <select aria-label="Ordenar exercícios" value={exerciseOrder} onChange={event => {
+            const order = event.currentTarget.value === 'completion' ? 'completion' : 'plan';
+            commit(s => ({ ...s, preferences: { ...s.preferences, exerciseOrder: { ...s.preferences.exerciseOrder, [person]: order } } }));
+          }}>
+            <option value="plan">Ficha</option>
+            <option value="completion">Conclusão</option>
+          </select>
+        </label>
         <div className="progress-caption"><span>{displayedProgress.done >= displayedProgress.total ? 'Meta de séries atingida!' : 'Seu progresso'}</span><span>{displayedProgress.done} de {displayedProgress.total} séries</span></div><div className="progress-track" role="progressbar" aria-label="Progresso do treino" aria-valuenow={displayedProgress.filled} aria-valuetext={`${displayedProgress.done} de ${displayedProgress.total} séries`} aria-valuemin={0} aria-valuemax={displayedProgress.total}><div style={{ width: `${displayedProgress.total ? displayedProgress.filled / displayedProgress.total * 100 : 0}%` }} /></div>
         {displayedSession.exercises.some(log => !log.swappedFrom && !log.extra && !selectedWorkout.exercises.some(e => e.id === log.exerciseId)) && <p className="subtle legacy-session-note">Exercícios já realizados nesta sessão continuam registrados. A rotina atualizada será usada no próximo treino.</p>}
-        <div className="exercise-list">{displayedSession.exercises.map(log => { const exercise = selectedWorkout.exercises.find(e => e.id === log.exerciseId) ?? snapshotExercise(log); const latestId = loadPoints(state, log.exerciseId).at(-1)?.sessionId; const previous = state.history.find(s => s.id === latestId)?.exercises.find(e => canonicalExerciseId(e.exerciseId) === canonicalExerciseId(log.exerciseId)); const motion = exerciseMotionId(state.selectedPlan, selectedWorkout.id, log.exerciseId, log.image); return <ExerciseRow onSwap={() => {
+        <div className="exercise-list">{orderedExercises.map(log => { const exercise = selectedWorkout.exercises.find(e => e.id === log.exerciseId) ?? snapshotExercise(log); const latestId = loadPoints(state, log.exerciseId).at(-1)?.sessionId; const previous = state.history.find(s => s.id === latestId)?.exercises.find(e => canonicalExerciseId(e.exerciseId) === canonicalExerciseId(log.exerciseId)); const motion = exerciseMotionId(state.selectedPlan, selectedWorkout.id, log.exerciseId, log.image); return <ExerciseRow onSwap={() => {
  if(stateRef.current?.active && !viewingActive){setNotice('Retorne ao treino em andamento para trocar um exercício.');return;}
  if(!stateRef.current?.active)commit(s=>beginWorkout(s,selectedWorkout));
  setSwapTarget(log.exerciseId);
@@ -456,7 +470,7 @@ export default function App() {
       <FinishWorkoutForm key={active.id} session={active} saving={finishing} onCancel={() => setDialog(null)} onSave={(start, end) => { void saveFinishedWorkout(start, end); }} />
     </Modal>}
     {showSquatRanking && <Modal title="Ranking" onClose={() => setShowSquatRanking(false)}>
-      <SquatLeaderboard person={person} leaderboard={squatLeaderboard} />
+      <SquatLeaderboard person={person} leaderboard={squatLeaderboard} members={team.members} />
     </Modal>}
     {dialog?.type === 'discard' && <Modal title="Descartar este treino?" onClose={() => setDialog(null)}><p className="subtle">As séries marcadas nesta sessão serão descartadas. Suas cargas continuarão salvas para o próximo treino.</p><div className="modal-actions"><button className="secondary" disabled={finishing} onClick={() => setDialog(null)}>Continuar treino</button><button className="danger-button" onClick={() => { commit(s => ({ ...s, active: null, timer: { ...s.timer, started: false, endAt: null, remaining: s.timer.duration } })); navigate('home'); }}>Descartar sessão</button></div></Modal>}
     {dialog?.type === 'switch' && <Modal title="Você já começou um treino" onClose={() => setDialog(null)}><p className="subtle">Seu treino “{active?.workoutName}” está em andamento. Você pode consultar “{dialog.workout.name}” sem interromper o treino atual. Para iniciar este outro treino, finalize o atual ou confirme a troca. As séries não finalizadas do treino atual serão descartadas; as cargas continuam salvas.</p><div className="modal-actions"><button className="secondary" onClick={returnToActive}>Continuar o atual</button><button className="danger-button" onClick={() => { const { workout, firstSet, setAdjustment, extraExercise } = dialog; setViewedWorkoutId(workout.id); navigate('workout'); commit(s => { const next = beginWorkout(s, workout, firstSet); if (extraExercise) return addSessionExercise(next, workout, extraExercise); return setAdjustment ? adjustSession(next, setAdjustment) : next; }, true); }}>Descartar e trocar</button></div></Modal>}

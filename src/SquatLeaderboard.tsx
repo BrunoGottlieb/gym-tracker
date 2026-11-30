@@ -1,7 +1,10 @@
 import { useId, useState } from 'react';
 import { Bell, RefreshCw, Trophy, X } from 'lucide-react';
 import { APP_SANDBOX } from './appSandbox';
+import { AvatarArt } from './AvatarArt';
+import { defaultAvatars, type TeamProfile } from './avatars';
 import { planLabels } from './routinePlans';
+import { streakPeople } from './streaks';
 import { rankingPeriods, type RankingPeriod, type useSquatLeaderboard } from './useSquatLeaderboard';
 import type { RoutinePlan } from './types';
 import './squatLeaderboard.css';
@@ -14,10 +17,15 @@ const periods: Record<RankingPeriod, string> = {
 };
 type Leaderboard = ReturnType<typeof useSquatLeaderboard>;
 
-export function SquatLeaderboard({ leaderboard, person }: { leaderboard: Leaderboard; person: RoutinePlan }) {
+export function SquatLeaderboard({ leaderboard, person, members }: { leaderboard: Leaderboard; person: RoutinePlan; members: TeamProfile[] }) {
   const [period, setPeriod] = useState<RankingPeriod>('daily');
   const id = useId();
   const listing = leaderboard.rankings?.[period];
+  const rows = streakPeople.map(profile => ({
+    person: profile,
+    avatar: members.find(member => member.person === profile)?.avatar ?? defaultAvatars[profile],
+    score: listing?.find(entry => entry.person === profile)?.score ?? 0,
+  })).sort((a, b) => b.score - a.score);
   return <div className="squat-leaderboard">
     <div className="squat-leader-hero">
       <Trophy size={24} aria-hidden="true" />
@@ -39,16 +47,18 @@ export function SquatLeaderboard({ leaderboard, person }: { leaderboard: Leaderb
     </div>
     <div id={`${id}-panel`} role="tabpanel" tabIndex={0} aria-labelledby={`${id}-${period}`}>
       <p className="subtle">{periods[period]}</p>
-      {listing?.length ? <ol className="squat-leader-list">
-        {listing.map(row => {
-          const rank = 1 + listing.filter(entry => entry.score > row.score).length;
+      <ol className="squat-leader-list">
+        {rows.map(row => {
+          const rank = row.score > 0 ? 1 + rows.filter(entry => entry.score > row.score).length : null;
           return <li key={row.person}>
-            <span className={rank === 1 ? 'first' : ''}>{rank}º</span>
+            <span className={rank === 1 ? 'first' : ''} aria-label={rank === null ? 'Sem pontuação' : undefined}>{rank === null ? '–' : `${rank}º`}</span>
+            <div className="squat-leader-avatar"><AvatarArt avatar={row.avatar} portrait /></div>
             <strong>{planLabels[row.person]} {row.person === person && <small>Tu</small>}</strong>
-            <b>{row.score} <small>{row.score === 1 ? 'ponto' : 'pontos'}</small></b>
+            <b>{listing ? <>{row.score} <small>{row.score === 1 ? 'ponto' : 'pontos'}</small></> : '–'}</b>
           </li>;
         })}
-      </ol> : <p className="squat-leader-empty">{listing ? 'Ainda ninguém marcou pontos neste período.' : leaderboard.offline ? 'Ranking indisponível no momento.' : 'Carregando ranking…'}</p>}
+      </ol>
+      {!listing && <p className="subtle" role="status">{leaderboard.offline ? 'Ranking indisponível no momento.' : 'Carregando ranking…'}</p>}
       {(leaderboard.pending || leaderboard.offline && listing) && <p className="subtle" role="status">{leaderboard.pending ? 'Pontuação aguardando sincronização.' : 'Mostrando a última atualização.'}</p>}
     </div>
   </div>;

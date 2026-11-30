@@ -12,6 +12,9 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
   'aviator-glasses': [465, 370, 425, 160], 'ski-goggles': [455, 380, 465, 225],
   'war-paint': [485, 500, 370, 95], 'round-glasses': [490, 375, 395, 165],
   'viking-beard': [460, 430, 385, 310],
+  'chin-tuft': [596, 511, 128, 137],
+  'braided-goatee': [576, 517, 174, 226],
+  'heisenberg-goatee': [518, 443, 251, 203],
   eyepatch: [476, 333, 361, 178], monocle: [789, 387, 146, 244],
   moustache: [605, 384, 151, 74], handlebar: [566, 390, 215, 88],
   'shirt-mint': [477, 510, 318, 314], hoodie: [345, 474, 556, 392],
@@ -47,7 +50,8 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (avatar.head === 'crown' || avatar.head === 'headphones') layers.push({ id: 'head-back', file: headFile, className: `avatar-head-layer avatar-head-back head-${avatar.head}` });
   const covered = avatar.head === 'astronaut-helmet';
   const hasBack = !covered && ['long', 'bob', 'ponytail', 'long-straight', 'long-curly'].includes(avatar.hair);
-  const hairClass = `hair-tone-${avatar.hairColor}${['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat'].includes(avatar.head) ? ' under-cap' : ''}`;
+  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat'].includes(avatar.head);
+  const hairClass = `hair-tone-${avatar.hairColor}${underCap ? ' under-cap' : ''}`;
   if (hasBack) layers.push({ id: 'hair-back', file: `hair-${avatar.hair}`, className: `avatar-hair-back ${hairClass}` });
   layers.push({ id: 'base', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-base-layer' });
   if (avatar.shirt === 'formal-suit') layers.push({ id: 'trousers', file: 'formal-suit-trousers', className: 'avatar-shirt-layer suit-trousers' });
@@ -55,6 +59,9 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (longSleevedShirts.has(avatar.shirt) || avatar.shirt === 'hawaiian-shirt') layers.push({ id: 'head-skin', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-head-skin-layer', mask: 'head-skin' });
   if (avatar.shirt !== 'blue') layers.push({ id: 'hands', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-hands-layer', mask: 'hands' });
   if (!covered && avatar.hair !== 'bald') layers.push({ id: 'hair-front', file: `hair-${avatar.hair}`, className: `avatar-hair-front ${hairClass}${hasBack ? ' has-back-layer' : ''}` });
+  if (!covered && avatar.hair === 'short-white-streak' && avatar.hairColor !== 'brown') {
+    layers.push({ id: 'hair-streak', file: 'hair-short-white-streak', className: `avatar-hair-front avatar-hair-streak${underCap ? ' under-cap' : ''}` });
+  }
   if (avatar.extra !== 'none') layers.push({ id: 'extra', file: extraFile(avatar.extra), className: `avatar-extra-layer extra-tone-${avatar.extra}` });
   if (avatar.facialHair && avatar.facialHair !== 'none') layers.push({ id: 'facialHair', file: avatar.facialHair, className: `avatar-facial-hair-layer facial-hair-${avatar.facialHair} hair-tone-${avatar.hairColor}` });
   if (avatar.face && avatar.face !== 'none') layers.push({ id: 'face', file: avatar.face, className: `avatar-face-layer face-${avatar.face}` });

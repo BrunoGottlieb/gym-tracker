@@ -59,6 +59,7 @@ export interface RestTimer {
 }
 export interface Preferences {
   weeklyGoals?: Partial<Record<RoutinePlan, number>>;
+  exerciseOrder?: Partial<Record<RoutinePlan, 'plan' | 'completion'>>;
   rewardAuras?: Partial<Record<RoutinePlan, import('./gamification').RewardAura>>;
   haptics?: boolean;
   celebrationTheme?: import('./celebrationThemes').CelebrationTheme;

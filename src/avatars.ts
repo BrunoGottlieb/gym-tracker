@@ -11,6 +11,9 @@ export const hairstyles = [
   { id: 'cornrows', name: 'Tranças nagô' },
   { id: 'long-straight', name: 'Longo liso' },
   { id: 'long-curly', name: 'Longo cacheado' },
+  { id: 'short-white-streak', name: 'Curto com mecha branca' },
+  { id: 'long-topknot', name: 'Longo com coque' },
+  { id: 'punk-mohawk', name: 'Moicano punk' },
 ] as const;
 export const hairColors = [
   { id: 'brown', name: 'Castanho', color: '#4A3029' }, { id: 'black', name: 'Preto', color: '#24232B' },
@@ -61,6 +64,9 @@ export const avatarEquipment = {
     { id: 'short-beard', name: 'Barba curta', level: 6, price: 20, color: '#4A3029' },
     { id: 'long-beard', name: 'Barba cheia', level: 15, price: 60, color: '#4A3029' },
     { id: 'viking-beard', name: 'Barba viking com trança', level: 18, price: 105, color: '#4A3029' },
+    { id: 'chin-tuft', name: 'Barbicha', level: 3, price: 15, color: '#4A3029' },
+    { id: 'braided-goatee', name: 'Cavanhaque com trança', level: 17, price: 95, color: '#4A3029' },
+    { id: 'heisenberg-goatee', name: 'Cavanhaque Heisenberg', level: 12, price: 75, color: '#4A3029' },
   ],
   shirt: [
     { id: 'blue', name: 'Regata azul', level: 1, price: 0, color: '#5277EC' },
