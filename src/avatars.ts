@@ -42,6 +42,9 @@ export const avatarEquipment = {
     { id: 'trail-bandana', name: 'Bandana de trilha', level: 5, price: 35, color: '#697B51' },
     { id: 'astronaut-helmet', name: 'Capacete de astronauta', level: 22, price: 165, color: '#E7E9EA' },
     { id: 'snow-pom-hat', name: 'Gorro de neve com pompons', level: 12, price: 90, color: '#E8EDF4' },
+    { id: 'french-beret', name: 'Boina francesa', level: 8, price: 45, color: '#853E53' },
+    { id: 'bucket-hat', name: 'Chapéu de pescador', level: 10, price: 55, color: '#727D4C' },
+    { id: 'pirate-hat', name: 'Chapéu de pirata', level: 16, price: 105, color: '#382C31' },
   ],
   face: [
     { id: 'none', name: 'Sem acessório no rosto', level: 1, price: 0, color: '#DCE3F4' },
@@ -56,6 +59,9 @@ export const avatarEquipment = {
     { id: 'ski-goggles', name: 'Óculos de ski', level: 19, price: 130, color: '#6EA9E5' },
     { id: 'war-paint', name: 'Pintura de guerra', level: 8, price: 40, color: '#383D47' },
     { id: 'round-glasses', name: 'Óculos redondos de grau', level: 10, price: 60, color: '#69513B' },
+    { id: 'heart-glasses', name: 'Óculos de coração', level: 10, price: 60, color: '#D8557C' },
+    { id: 'septum-ring', name: 'Piercing no septo', level: 5, price: 25, color: '#A5ABBC' },
+    { id: 'nose-bandage', name: 'Curativo no nariz', level: 3, price: 12, color: '#E4C3A3' },
   ],
   facialHair: [
     { id: 'none', name: 'Sem bigode', level: 1, price: 0, color: '#DCE3F4' },
@@ -84,6 +90,9 @@ export const avatarEquipment = {
     { id: 'formal-suit', name: 'Terno', level: 18, price: 160, color: '#353744' },
     { id: 'explorer-vest', name: 'Colete de explorador', level: 12, price: 95, color: '#AF8B59' },
     { id: 'retro-tee', name: 'Camiseta retrô', level: 8, price: 65, color: '#AB565D' },
+    { id: 'basketball-jersey', name: 'Regata de basquete nº 23', level: 10, price: 75, color: '#B44E3C' },
+    { id: 'mechanic-coveralls', name: 'Macacão de mecânico', level: 16, price: 115, color: '#3C4A69' },
+    { id: 'beach-shirt', name: 'Camisa de praia', level: 12, price: 100, color: '#A7C8DA' },
   ],
   extra: [
     { id: 'none', name: 'Sem extra', level: 1, price: 0, color: '#DCE3F4' },
@@ -95,6 +104,9 @@ export const avatarEquipment = {
     { id: 'bow-tie', name: 'Gravata borboleta', level: 14, price: 45, color: '#EC796B' },
     { id: 'silver-chain', name: 'Corrente prateada', level: 8, price: 40, color: '#A5ABBC' },
     { id: 'shoulder-towel', name: 'Toalha no ombro', level: 4, price: 25, color: '#EEE8DD' },
+    { id: 'striped-scarf', name: 'Cachecol listrado', level: 10, price: 55, color: '#527D7E' },
+    { id: 'crossbody-bag', name: 'Pochete transversal', level: 10, price: 60, color: '#B65E42' },
+    { id: 'trail-backpack', name: 'Mochila de trilha', level: 14, price: 95, color: '#757F56' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;

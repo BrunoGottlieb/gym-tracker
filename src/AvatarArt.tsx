@@ -37,6 +37,16 @@ function ForegroundHead({ layer }: { layer: AvatarLayer }) {
   </svg>;
 }
 
+function CoverallBase({ layer }: { layer: AvatarLayer }) {
+  const id = `coverall-base-${useId().replace(/:/g, '')}`;
+  // The coverall has its own sleeves, trousers and shoes. Only the head,
+  // neck and skin below its cuffs come from the selected base.
+  return <svg className={layer.className} data-layer={layer.id} viewBox="0 0 1254 1254" aria-hidden="true">
+    <defs><clipPath id={id}><path d="M0 0H1254V529H692V557H600L577 529H0Z M395 736Q430 687 479 707L520 749V836H395Z M775 747Q796 690 846 715L860 757V830H775Z" /></clipPath></defs>
+    <image href={avatarAsset(layer.file)} width="1254" height="1254" clipPath={`url(#${id})`} />
+  </svg>;
+}
+
 function ForegroundHands({ file, sleeves }: { file: string; sleeves: boolean }) {
   const id = useId().replace(/:/g, '');
   const top = sleeves ? 750 : 718;
@@ -54,9 +64,18 @@ function ForegroundHands({ file, sleeves }: { file: string; sleeves: boolean }) 
 
 export const AvatarArt = memo(function AvatarArt({ avatar, portrait = false, waistUp = false, className = '' }: { avatar: AvatarConfig; portrait?: boolean; waistUp?: boolean; className?: string }) {
   const layers = avatarLayers(avatar);
-  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie'].includes(avatar.head)
+  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie', 'pirate-hat'].includes(avatar.head)
     || (avatar.head === 'none' && ['long-topknot', 'punk-mohawk'].includes(avatar.hair));
   return <span className={`avatar-art ${portrait ? 'avatar-portrait' : ''} ${waistUp ? 'avatar-waist-up' : ''} ${tallHead ? 'has-tall-head' : ''} ${className}`} aria-hidden="true" data-avatar-renderer="images" data-avatar-hair={avatar.hair} data-avatar-head={avatar.head}>
-    <span className="avatar-composition">{layers.map(layer => layer.id === 'base' && longSleevedShirts.has(avatar.shirt) ? <SleevedBase key={layer.id} layer={layer} suit={avatar.shirt === 'formal-suit'} /> : layer.mask === 'head-skin' ? <ForegroundHead key={layer.id} layer={layer} /> : layer.mask === 'hands' ? !portrait && <ForegroundHands key={layer.id} file={layer.file} sleeves={longSleevedShirts.has(avatar.shirt)} /> : layer.mask ? <ForegroundHeadgear key={layer.id} layer={layer} /> : <img key={layer.id} className={layer.className} data-layer={layer.id} src={avatarAsset(layer.file)} alt="" draggable={false} />)}</span>
+    <span className="avatar-composition">{layers.map(layer => {
+      if (layer.id === 'base') {
+        if (avatar.shirt === 'mechanic-coveralls') return <CoverallBase key={layer.id} layer={layer} />;
+        if (longSleevedShirts.has(avatar.shirt)) return <SleevedBase key={layer.id} layer={layer} suit={avatar.shirt === 'formal-suit'} />;
+      }
+      if (layer.mask === 'head-skin') return <ForegroundHead key={layer.id} layer={layer} />;
+      if (layer.mask === 'hands') return !portrait && <ForegroundHands key={layer.id} file={layer.file} sleeves={longSleevedShirts.has(avatar.shirt) || avatar.shirt === 'mechanic-coveralls'} />;
+      if (layer.mask) return <ForegroundHeadgear key={layer.id} layer={layer} />;
+      return <img key={layer.id} className={layer.className} data-layer={layer.id} src={avatarAsset(layer.file)} alt="" draggable={false} />;
+    })}</span>
   </span>;
 });

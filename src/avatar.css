@@ -31,6 +31,21 @@
 .avatar-face-layer.face-ski-goggles{transform:translate(-2.6%,-7.5%) scale(.8);transform-origin:53% 34%}
 .avatar-face-layer.face-war-paint{transform:translate(-2.3%,-7.5%) scaleX(.94);transform-origin:53% 42%}
 .avatar-face-layer.face-round-glasses{transform:translate(-2.8%,-5.8%) scale(.92);transform-origin:53% 34%}
+.avatar-head-layer.head-french-beret { transform: translateY(-3.5%); }
+.avatar-head-layer.head-bucket-hat { transform: translateY(-4.5%); }
+.avatar-head-layer.head-pirate-hat { transform: translateY(-4%); }
+.avatar-face-layer.face-heart-glasses {
+  transform: translate(.25%, -3.9%) scale(.76, .88);
+  transform-origin: 53% 34.4%;
+}
+.avatar-face-layer.face-nose-bandage {
+  transform: translate(-7.5%, -8.45%) scale(.62);
+  transform-origin: 60.5% 40.2%;
+}
+.avatar-face-layer.face-septum-ring {
+  transform: translate(.3%, -2.25%) scale(.57);
+  transform-origin: 53% 34.3%;
+}
 .avatar-facial-hair-layer.facial-hair-viking-beard{clip-path:none;transform:translate(-.5%,-3.4%) scaleY(.72);transform-origin:53% 36%}
 .avatar-face-layer.face-star-glasses{transform:translateY(-1.9%) scaleX(.88);transform-origin:53% 33%}
 .avatar-face-layer.face-eyepatch{transform:translate(.8%,-4.8%)}
@@ -43,6 +58,22 @@
 .avatar-extra-layer.extra-tone-watch{transform:translateY(-5.5%)}
 .avatar-extra-layer.extra-tone-medal{transform:translateY(-2.7%)}
 .avatar-extra-layer.extra-tone-silver-chain{transform:translateY(-2.1%)}
+.avatar-extra-layer.extra-tone-crossbody-bag {
+  transform: translateY(-1.7%) scale(.88, .86);
+  transform-origin: 60% 44.5%;
+}
+.avatar-backpack-back,
+.avatar-extra-layer.extra-tone-trail-backpack {
+  transform: translateY(-1.55%) scale(.75);
+  transform-origin: 49.5% 44%;
+}
+.avatar-backpack-back {
+  z-index: 0;
+  clip-path: polygon(0 0, 43.8% 0, 43.8% 45.4%, 41.3% 46.8%, 38.3% 49.4%, 37.8% 54.5%, 38.7% 60%, 39.7% 64%, 40% 68%, 39.4% 72%, 39.4% 100%, 0 100%);
+}
+.avatar-extra-layer.extra-tone-trail-backpack {
+  clip-path: polygon(43.7% 0, 100% 0, 100% 100%, 39.3% 100%, 39.3% 72%, 39.9% 68%, 39.6% 64%, 38.6% 60%, 37.7% 54.5%, 38.2% 49.4%, 41.2% 46.8%, 43.7% 45.4%);
+}
 
 /* New independent wardrobe layers. */
 .avatar-facial-hair-layer{z-index:5}.avatar-face-layer{z-index:6}.avatar-head-layer{z-index:7}
@@ -117,6 +148,10 @@
 .avatar-art[data-avatar-head="knight-helmet"] .avatar-hair-front{display:none}
 .avatar-shirt-layer.shirt-tone-plaid-shirt,.avatar-shirt-layer.shirt-tone-varsity-jacket{transform:translateY(-2%) scaleY(.94)}
 .avatar-shirt-layer.shirt-tone-hawaiian-shirt{transform:translateY(-1.5%) scaleY(.96)}
+.avatar-shirt-layer.shirt-tone-beach-shirt {
+  transform: translateY(-1.25%) scaleX(1.07);
+  transform-origin: 50% 45%;
+}
 
 /* Voluminous curls are tucked inside new hats, avoiding a straight clipped shelf. */
 .avatar-art:is([data-avatar-head="beanie"],[data-avatar-head="wizard-hat"]):is([data-avatar-hair="afro"],[data-avatar-hair="curly"]) .avatar-hair-front{display:none}
