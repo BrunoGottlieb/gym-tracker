@@ -29,9 +29,9 @@ describe('avatar personalization', () => {
     for (const person of ['original', 'sheet', 'ivan'] as const) expect(profileAvatar(state, person)).toEqual(defaultAvatars[person]);
     expect(new Set(Object.values(defaultAvatars).map(a => JSON.stringify(a))).size).toBe(3);
   });
-  it('offers all eighteen haircuts and every hair/skin color for free at level one', () => {
+  it('offers all twenty-one haircuts and every hair/skin color for free at level one', () => {
     const state = createInitialState();
-    expect(hairstyles).toHaveLength(18);
+    expect(hairstyles).toHaveLength(21);
     for (const hair of hairstyles) {
       const next = updateAvatar(state, { hair: hair.id });
       expect(next.avatars?.original?.hair).toBe(hair.id); expect(validateState(next)).toBe(true);

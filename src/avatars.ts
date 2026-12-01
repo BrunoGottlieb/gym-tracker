@@ -14,6 +14,9 @@ export const hairstyles = [
   { id: 'short-white-streak', name: 'Ondulado com mecha branca' },
   { id: 'long-topknot', name: 'Longo com coque' },
   { id: 'punk-mohawk', name: 'Moicano punk' },
+  { id: 'retro-pompadour', name: 'Pompadour retrô' },
+  { id: 'high-pigtails', name: 'Duas marias-chiquinhas altas' },
+  { id: 'thick-side-braid', name: 'Trança lateral grossa' },
 ] as const;
 export const hairColors = [
   { id: 'brown', name: 'Castanho', color: '#4A3029' }, { id: 'black', name: 'Preto', color: '#24232B' },
@@ -79,6 +82,9 @@ export const avatarEquipment = {
     { id: 'chin-tuft', name: 'Barbicha', level: 3, price: 15, color: '#4A3029' },
     { id: 'braided-goatee', name: 'Cavanhaque com trança', level: 17, price: 95, color: '#4A3029' },
     { id: 'heisenberg-goatee', name: 'Cavanhaque Heisenberg', level: 12, price: 75, color: '#4A3029' },
+    { id: 'wizard-ring-beard', name: 'Barba de mago com duas argolas', level: 20, price: 125, color: '#4A3029' },
+    { id: 'dali-moustache', name: 'Bigode estilo Dalí', level: 8, price: 45, color: '#4A3029' },
+    { id: 'ducktail-beard', name: 'Barba pontuda estilo ducktail', level: 13, price: 80, color: '#4A3029' },
   ],
   shirt: [
     { id: 'blue', name: 'Regata azul', level: 1, price: 0, color: '#5277EC' },

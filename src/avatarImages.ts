@@ -15,6 +15,9 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
   'chin-tuft': [596, 511, 128, 137],
   'braided-goatee': [576, 517, 174, 226],
   'heisenberg-goatee': [518, 443, 251, 203],
+  'ducktail-beard': [507, 515, 257, 167],
+  'wizard-ring-beard': [462, 452, 368, 439],
+  'dali-moustache': [583, 389, 193, 86],
   eyepatch: [476, 333, 361, 178], monocle: [789, 387, 146, 244],
   moustache: [605, 384, 151, 74], handlebar: [566, 390, 215, 88],
   'shirt-mint': [477, 510, 318, 314], hoodie: [345, 474, 556, 392],
@@ -107,6 +110,9 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   }
   if (avatar.extra !== 'none') layers.push({ id: 'extra', file: extraFile(avatar.extra), className: `avatar-extra-layer extra-tone-${avatar.extra}` });
   if (avatar.facialHair && avatar.facialHair !== 'none') layers.push({ id: 'facialHair', file: avatar.facialHair, className: `avatar-facial-hair-layer facial-hair-${avatar.facialHair} hair-tone-${avatar.hairColor}` });
+  if (avatar.facialHair === 'wizard-ring-beard' && avatar.hairColor !== 'brown') {
+    layers.push({ id: 'beard-rings', file: avatar.facialHair, className: 'avatar-facial-hair-layer facial-hair-wizard-ring-beard wizard-beard-rings' });
+  }
   if (avatar.face && avatar.face !== 'none') layers.push({ id: 'face', file: avatar.face, className: `avatar-face-layer face-${avatar.face}` });
   if (avatar.head !== 'none') layers.push({ id: 'head', file: headFile, className: `avatar-head-layer head-${avatar.head}`, ...(avatar.head === 'crown' || avatar.head === 'headphones' ? { mask: `${avatar.head}-front` as 'crown-front' | 'headphones-front' } : {}) });
   return layers;
