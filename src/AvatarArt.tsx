@@ -1,6 +1,17 @@
-import { memo, useId } from 'react';
+import { Fragment, memo, useId } from 'react';
 import type { AvatarConfig } from './avatars';
-import { avatarAsset, avatarLayers, longSleevedShirts, type AvatarLayer } from './avatarImages';
+import { avatarAsset, avatarLayers, backCollarCutouts, longSleevedShirts, type AvatarLayer } from './avatarImages';
+
+export function AvatarGarmentImage({ file }: { file: string }) {
+  const id = `garment-collar-${useId().replace(/:/g, '')}`;
+  const cutout = backCollarCutouts[file];
+  return <>
+    {cutout && <defs><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254">
+      <rect width="1254" height="1254" fill="white" /><path d={cutout} fill="black" />
+    </mask></defs>}
+    <image href={avatarAsset(file)} width="1254" height="1254" mask={cutout ? `url(#${id})` : undefined} />
+  </>;
+}
 
 function ForegroundHeadgear({ layer }: { layer: AvatarLayer }) {
   const id = `headgear-${useId().replace(/:/g, '')}`;
@@ -37,6 +48,16 @@ function ForegroundHead({ layer }: { layer: AvatarLayer }) {
   </svg>;
 }
 
+function NeckSkin({ file }: { file: string }) {
+  const id = `neck-skin-${useId().replace(/:/g, '')}`;
+  // The base clothes are baked into the PNG. Reuse only the exposed neck
+  // for garments whose separate body layer masks part of that base away.
+  return <svg className="avatar-base-layer" data-layer="neck-skin" viewBox="0 0 1254 1254" aria-hidden="true">
+    <defs><clipPath id={id}><path d="M572 523H689Q689 535 700 546Q710 564 701 581Q695 593 669 592Q635 588 619 576L584 541Z" /></clipPath></defs>
+    <image href={avatarAsset(file)} width="1254" height="1254" clipPath={`url(#${id})`} />
+  </svg>;
+}
+
 function CoverallBase({ layer }: { layer: AvatarLayer }) {
   const id = `coverall-base-${useId().replace(/:/g, '')}`;
   // The coverall has its own sleeves, trousers and shoes. Only the head,
@@ -69,12 +90,18 @@ export const AvatarArt = memo(function AvatarArt({ avatar, portrait = false, wai
   return <span className={`avatar-art ${portrait ? 'avatar-portrait' : ''} ${waistUp ? 'avatar-waist-up' : ''} ${tallHead ? 'has-tall-head' : ''} ${className}`} aria-hidden="true" data-avatar-renderer="images" data-avatar-hair={avatar.hair} data-avatar-head={avatar.head}>
     <span className="avatar-composition">{layers.map(layer => {
       if (layer.id === 'base') {
-        if (avatar.shirt === 'mechanic-coveralls') return <CoverallBase key={layer.id} layer={layer} />;
-        if (longSleevedShirts.has(avatar.shirt)) return <SleevedBase key={layer.id} layer={layer} suit={avatar.shirt === 'formal-suit'} />;
+        if (avatar.shirt === 'mechanic-coveralls' || avatar.shirt === 'formal-suit') return <Fragment key={layer.id}>
+          {avatar.shirt === 'mechanic-coveralls' ? <CoverallBase layer={layer} /> : <SleevedBase layer={layer} suit />}
+          <NeckSkin file={layer.file} />
+        </Fragment>;
+        if (longSleevedShirts.has(avatar.shirt)) return <SleevedBase key={layer.id} layer={layer} suit={false} />;
       }
       if (layer.mask === 'head-skin') return <ForegroundHead key={layer.id} layer={layer} />;
       if (layer.mask === 'hands') return !portrait && <ForegroundHands key={layer.id} file={layer.file} sleeves={longSleevedShirts.has(avatar.shirt) || avatar.shirt === 'mechanic-coveralls'} />;
       if (layer.mask) return <ForegroundHeadgear key={layer.id} layer={layer} />;
+      if (layer.id === 'shirt' && backCollarCutouts[layer.file]) return <svg key={layer.id} className={layer.className} data-layer={layer.id} viewBox="0 0 1254 1254" aria-hidden="true">
+        <AvatarGarmentImage file={layer.file} />
+      </svg>;
       return <img key={layer.id} className={layer.className} data-layer={layer.id} src={avatarAsset(layer.file)} alt="" draggable={false} />;
     })}</span>
   </span>;

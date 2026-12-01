@@ -139,7 +139,7 @@
 
 .avatar-composition>.avatar-head-skin-layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3}
 
-.avatar-composition>svg.avatar-base-layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.avatar-composition>svg:is(.avatar-base-layer,.avatar-shirt-layer){position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 
 /* New pieces retain the common canvas and existing neck/hand occlusion. */
 .avatar-head-layer.head-beanie{transform:translateY(-3%)}

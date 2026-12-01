@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, CircleDashed, CloudOff, Coins, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
-import { AvatarArt } from './AvatarArt';
+import { AvatarArt, AvatarGarmentImage } from './AvatarArt';
 import { avatarEquipment, avatarWallet, outfitCart, ownsEquipment, walletBalance, hairColors, hairstyles, skinTones, type AvatarConfig, type EquipmentSlot, type AvatarWallet } from './avatars';
 import { avatarAsset, equipmentImage, equipmentViewBox } from './avatarImages';
 import { LEVEL_XP, levelProgress } from './gamification';
@@ -14,7 +14,7 @@ export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) 
   const image = equipmentImage(slot, id);
   const filterId = `avatar-blue-${useId().replace(/:/g, '')}`;
   const blue = slot === 'shirt' && id === 'blue';
-  return image ? <><svg width="0" height="0" className="avatar-color-defs" aria-hidden="true"><defs><filter id={filterId} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".064 .2145 .02166 0 0 .09567 .32184 .03249 0 0 .23386 .78672 .07942 0 0 0 0 0 1 0" /></filter></defs></svg><svg className={`equipment-art equipment-image ${image.className}`} viewBox={equipmentViewBox(image.file)} style={blue ? { filter: `url(#${filterId})` } : undefined} aria-hidden="true"><image href={avatarAsset(image.file)} width="1254" height="1254" /></svg></> : <span className="equipment-art equipment-empty" aria-hidden="true"><CircleDashed size={26} /></span>;
+  return image ? <><svg width="0" height="0" className="avatar-color-defs" aria-hidden="true"><defs><filter id={filterId} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".064 .2145 .02166 0 0 .09567 .32184 .03249 0 0 .23386 .78672 .07942 0 0 0 0 0 1 0" /></filter></defs></svg><svg className={`equipment-art equipment-image ${image.className}`} viewBox={equipmentViewBox(image.file)} style={blue ? { filter: `url(#${filterId})` } : undefined} aria-hidden="true">{slot === 'shirt' ? <AvatarGarmentImage file={image.file} /> : <image href={avatarAsset(image.file)} width="1254" height="1254" />}</svg></> : <span className="equipment-art equipment-empty" aria-hidden="true"><CircleDashed size={26} /></span>;
 }
 
 export function AvatarTeam({ team, onOpenProfile, compact = false }: { team: TeamController; onOpenProfile?: () => void; compact?: boolean }) {

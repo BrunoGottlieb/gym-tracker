@@ -50,6 +50,21 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
 };
 export const equipmentViewBox = (file: string) => equipmentFrames[file]?.join(' ') ?? '0 0 1254 1254';
 
+// The paths follow the inner edge of each front collar on the registered PNG.
+// New garments should have this area transparent in their source art.
+export const backCollarCutouts: Readonly<Record<string, string>> = {
+  'formal-suit': 'M568 488H686V520Q683 539 648 556Q601 540 568 521Z',
+  'mechanic-coveralls': 'M575 487H686V523C687 543 670 573 651 591C633 569 600 554 578 529Z',
+  'plaid-shirt': 'M570 488H685L685 527Q686 561 651 566Q622 566 601 548L574 520Z',
+  'hawaiian-shirt': 'M570 490H693V529Q691 568 659 572Q618 568 596 548L574 528Z',
+  'beach-shirt': 'M574 487H693V531Q695 561 668 574Q637 578 614 561Q593 548 580 533Z',
+  'varsity-jacket': 'M567 482H688V511Q683 540 668 559Q637 568 612 556L583 529Z',
+  'leather-jacket': 'M575 482H690V512Q687 546 670 559Q648 569 620 557Q592 545 579 523Z',
+  hoodie: 'M493 466H744V504C727 516 708 538 692 557C670 581 647 579 624 563C585 536 536 518 493 506Z',
+  'retro-tee': 'M575 489H702V527C704 549 683 567 650 567Q607 568 579 535Z',
+  'skull-tee': 'M545 495H724V535Q711 536 700 553L690 569Q658 581 624 573Q596 564 573 543L545 539Z',
+};
+
 const clothing = new Set(['hoodie', 'skull-tee', 'leather-jacket', 'poncho', 'plaid-shirt', 'varsity-jacket', 'hawaiian-shirt', 'formal-suit', 'explorer-vest', 'retro-tee', 'basketball-jersey', 'mechanic-coveralls', 'beach-shirt']);
 export const longSleevedShirts = new Set<string>(['hoodie', 'leather-jacket', 'plaid-shirt', 'varsity-jacket', 'formal-suit']);
 const wristbands = new Set(['wristbands', 'goldbands']);
