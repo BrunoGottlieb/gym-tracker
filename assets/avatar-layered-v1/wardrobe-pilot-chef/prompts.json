@@ -1,0 +1,20 @@
+{
+  "generator": "Built-in ImageGen",
+  "overlays": [
+    {
+      "asset": "aviator-jacket.png",
+      "prompt": "Create a 1254×1254 transparent modular garment overlay for the current avatar. The base avatar reference is the alignment template only, and the second reference shows the existing material/lighting registration. A vintage aviator/pilot bomber jacket in warm caramel-brown leather, with two short cream shearling FRONT lapels, partly unzipped over a dark slate shirt, ribbed cuffs and hem and one understated stitched wing patch on the chest without text. Long sleeves bent along the exact body template; keep the hands and their forearm openings transparent. Same torso registration x360–890 y520–822. Distinct from the plain black leather jacket reference. The back collar, neck opening, rear shearling and leather behind the neck MUST be entirely alpha transparent. Two separate front lapels curve outward; no bridge, no rounded rear rim or dark fill across the gap. The neck and chin of the underlying template must be visible. Use soft 3D clay miniature materials, same subtle three-quarter camera and light from upper left. Keep original coordinate registration and full empty square, no cropping/recentering. Isolated clothing only, genuinely transparent background, no mannequin, head, skin, eyes, hands, exposed body, floor, cast shadow, extra garments, text or background.",
+      "reference": "leather-jacket.png"
+    },
+    {
+      "asset": "lightning-band-tee.png",
+      "prompt": "Create a 1254×1254 transparent modular garment overlay for the current avatar. The base avatar reference is the alignment template only, and the second reference shows the existing material/lighting registration. Black/washed charcoal short-sleeve rock-band T-shirt with one striking coral-red and creme lightning bolt centered on chest, with two tiny retro starburst details. No real band logo or letters. Exact template shirt cut with short sleeves to approximately y650, hem between y788–820, shirt from x370–887 at its widest, outside short sleeves leave skin/arms and hands entirely transparent. ROUND FRONT neck trim only, like a low U. The whole neck interior, the back of the collar and any rear fabric INSIDE the neckline must be genuinely transparent alpha; neither a dark inner cavity nor a rear fabric band. No accessory. Use soft 3D clay miniature materials, same subtle three-quarter camera and light from upper left. Keep original coordinate registration and full empty square, no cropping/recentering. Isolated clothing only, genuinely transparent background, no mannequin, head, skin, eyes, hands, exposed body, floor, cast shadow, extra garments, text or background.",
+      "reference": "retro-tee.png"
+    },
+    {
+      "asset": "chef-apron.png",
+      "prompt": "Create a 1254×1254 transparent modular garment overlay for the current avatar. The base avatar reference is the alignment template only, and the second reference shows the existing material/lighting registration. Restaurant chef apron worn over a simple light cream SHORT-SLEEVE T-shirt. Deep blue-green canvas apron bib with muted tan contrast apron straps, chest pocket with a small stitched wooden-spoon symbol and subtle divided lower pocket, ties at both sides of waist. Wide visible short shirt sleeves, apron from chest around y575 to just above mid thigh around y895, x420–825 so the hands remain visible on the hips. Keep body registration and all bare parts empty. Upper shirt neckline should be only a curved FRONT neck trim, transparent inside and behind. Apron straps are just the two FRONT visible flat straps on the shoulders, no rear neck loop, no strap obscuring avatar's neck. No trousers, headwear, skin, text, logos or real chef tools. Use soft 3D clay miniature materials, same subtle three-quarter camera and light from upper left. Keep original coordinate registration and full empty square, no cropping/recentering. Isolated clothing only, genuinely transparent background, no mannequin, head, skin, eyes, hands, exposed body, floor, cast shadow, extra garments, text or background.",
+      "reference": "explorer-vest.png"
+    }
+  ]
+}

@@ -108,6 +108,9 @@ export const avatarEquipment = {
     { id: 'astronaut-suit', name: 'Macacão de astronauta', level: 23, price: 170, color: '#E7E8EE' },
     { id: 'jiu-jitsu-gi', name: 'Kimono de jiu-jítsu', level: 15, price: 115, color: '#385C9D' },
     { id: 'adventurer-cape', name: 'Capa curta de aventureiro', level: 17, price: 120, color: '#536846' },
+    { id: 'aviator-jacket', name: 'Jaqueta de piloto com gola de lã', level: 20, price: 145, color: '#8C563B' },
+    { id: 'lightning-band-tee', name: 'Camiseta de banda com raio', level: 10, price: 70, color: '#3B3440' },
+    { id: 'chef-apron', name: 'Avental de chef sobre camiseta', level: 13, price: 90, color: '#32636A' },
   ],
   extra: [
     { id: 'none', name: 'Sem extra', level: 1, price: 0, color: '#DCE3F4' },

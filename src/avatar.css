@@ -193,6 +193,24 @@
   transform: translateY(-1.5%) scaleY(.8);
   transform-origin: 50% 42.3%;
 }
+.avatar-shirt-layer.shirt-tone-aviator-jacket {
+  transform: scale(.84);
+  transform-origin: 50% 40.8%;
+}
+/* The bomber cuffs wrap around the wrists. */
+.avatar-composition:has(> .shirt-tone-aviator-jacket) > .avatar-hands-layer { z-index: 1; }
+.avatar-shirt-layer.shirt-tone-lightning-band-tee {
+  transform: translateY(-1.65%) scaleX(1.07);
+  transform-origin: 50% 45%;
+}
+/* Tuck the base tank's far shoulder strap underneath the open tee neckline. */
+.avatar-composition:has(> .shirt-tone-lightning-band-tee) > img.avatar-base-layer {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 55.26% 42.03%, 58.53% 42.03%, 58.61% 43.46%, 56.06% 43.86%, 55.58% 43.06%, 55.26% 42.03%, 0 0);
+}
+.avatar-shirt-layer.shirt-tone-chef-apron {
+  transform: translateY(-.65%) scale(1.04, .91);
+  transform-origin: 50% 42.3%;
+}
 
 /* Voluminous curls are tucked inside new hats, avoiding a straight clipped shelf. */
 .avatar-art:is([data-avatar-head="beanie"],[data-avatar-head="wizard-hat"]):is([data-avatar-hair="afro"],[data-avatar-hair="curly"]) .avatar-hair-front{display:none}
@@ -236,7 +254,7 @@
 }
 .avatar-facial-hair-layer.facial-hair-wizard-ring-beard {
   clip-path: none;
-  transform: scaleY(.91);
+  transform: translateY(-1.65%) scaleY(.91);
   transform-origin: 53% 37.2%;
 }
 /* The two brass rings retain their original color over the tinted beard. */
