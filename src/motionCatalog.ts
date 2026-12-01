@@ -16,6 +16,10 @@ export const animatedExercises: Record<string, number> = {
   'smith-squat': 63, 'hip-thrust': 60, 'roman-chair-extension': 61,
   deadlift: 62, 'machine-preacher-curl': 38,
   'bent-over-row': 37, 'linear-hack-squat': 40, 'walking-lunge': 41,
+  'articulated-chest-press': 33, 'overhead-extension': 4, pullup: 6,
+  'wall-sit': 42, 'leg-press-calf-raise': 43, 'bulgarian-split-squat': 44,
+  'oblique-crunch': 50, 'side-plank': 51, 'weighted-crunch': 52,
+  'legs-up-crunch': 53, 'cable-crunch': 55,
 };
 // Earlier catalog names depict the same movement. Preserve their distinct saved
 // identities, loads and selected image numbers while reusing the demonstration.
