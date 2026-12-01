@@ -59,12 +59,19 @@ describe('public demo', () => {
     try {
       const realBefore = await indexedDB.databases();
       const state = await loadState(demo);
-      expect(state.workouts).toHaveLength(3);
-      expect(state.assessments).toEqual([]);
-      expect(state.history).toEqual([]);
+      expect(state.workouts).toHaveLength(5);
+      expect(state.assessments?.every(record => record.id.startsWith('demo-assessment-'))).toBe(true);
+      expect(state.history.length).toBeGreaterThan(0);
       state.weights['bench-press'] = 999;
       await saveState(state, demo);
       expect((await loadState(demo)).weights['bench-press']).toBe(999);
+      await demo.sync.clear();
+      await saveState({ ...state, workouts: state.workouts.slice(0, 3).map((workout, index) => index ? workout : { ...workout, name: 'Treino editado' }), history: [], assessments: [] }, demo);
+      const upgraded = await loadState(demo);
+      expect(upgraded.workouts[0].name).toBe('Treino editado');
+      expect(upgraded.workouts).toHaveLength(5);
+      expect(upgraded.weights['bench-press']).toBe(999);
+      expect(upgraded.history.length).toBeGreaterThan(0);
       expect((await resetSandboxState(demo)).weights['bench-press']).toBe(25);
       expect((await indexedDB.databases()).filter(db => db.name !== DEMO_DATABASE_NAME)).toEqual(realBefore.filter(db => db.name !== DEMO_DATABASE_NAME));
     } finally {

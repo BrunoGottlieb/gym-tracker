@@ -1,9 +1,9 @@
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { database } from './storage';
 import { parseBackup } from './domain';
 import { profileAvatar, validTeamProfile, type TeamProfile } from './avatars';
-import { personalXP } from './gamification';
+import { personalXP, LEVEL_XP } from './gamification';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import type { AppState, RoutinePlan } from './types';
 import { mergeSharedAvatars, useSharedAvatars } from './useSharedAvatars';
@@ -76,6 +76,9 @@ export function useTeamProfiles(state: AppState | null) {
     const timer = setInterval(update, 60000);
     return () => { clearInterval(timer); window.removeEventListener('online', reconnect); document.removeEventListener('visibilitychange', update); };
   }, [refresh]);
-  return { members: state ? teamMembers(state, mergeSharedAvatars(profiles, shared.profiles)) : [], avatarStatus: shared.status, loading, offline, refresh: () => { void refresh(true); shared.refresh(); } };
+  const members = state ? teamMembers(state, mergeSharedAvatars(profiles, shared.profiles)) : [];
+  return { members: APP_DEMO ? members.map(member => ({
+    ...member, known: true, xp: member.xp || (member.current ? 0 : member.person === 'sheet' ? LEVEL_XP * 2 : LEVEL_XP * 3),
+  })) : members, avatarStatus: shared.status, loading, offline, refresh: () => { void refresh(true); shared.refresh(); } };
 }
 export type TeamController = ReturnType<typeof useTeamProfiles>;

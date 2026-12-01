@@ -139,7 +139,10 @@ export function useSquatLeaderboard(person: RoutinePlan, ready: boolean) {
     try { localStorage.setItem(`gym-tracker.squat-notice.v1:${person}`, String(notice.id)); } catch { /* Keep dismissal for this app session. */ }
   }
   return {
-    rankings: APP_SANDBOX ? sandboxRankings(testEntries, streakDate()) : snapshot?.rankings,
+    rankings: APP_SANDBOX ? sandboxRankings(
+      APP_DEMO ? [...testEntries, { person: 'sheet', date: streakDate(), score: 4 }, { person: 'ivan', date: streakDate(), score: 2 }] : testEntries,
+      streakDate(),
+    ) : snapshot?.rankings,
     offline, pending, notice, unreadCount: unread.length, dismissNotice, refresh, recordScore,
   };
 }

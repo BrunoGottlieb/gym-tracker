@@ -16,6 +16,7 @@ export class TrackerDatabase extends Dexie {
   }
 }
 export const database = new TrackerDatabase(APP_DATABASE_NAME);
+const demoSampleKey = 'demo-samples-v2';
 
 /** Read the existing real DB without creating, upgrading or migrating it. */
 export async function readRealSandboxSeed(factory: IDBFactory = indexedDB): Promise<AppState> {
@@ -44,6 +45,7 @@ export async function resetSandboxState(db = database): Promise<AppState> {
   await db.transaction('rw', db.state, db.sync, async () => {
     await db.state.put({ id: 'main', value: seed });
     await db.sync.clear();
+    if (db.name === DEMO_DATABASE_NAME) await db.sync.put({ id: demoSampleKey, value: true });
   });
   return seed;
 }
@@ -51,6 +53,22 @@ export async function loadState(db = database): Promise<AppState> {
   const record = await db.state.get('main');
   if (!record) return db.name === SANDBOX_DATABASE_NAME || db.name === DEMO_DATABASE_NAME ? resetSandboxState(db) : createInitialState();
   if (!validateState(record.value)) throw new Error('Os dados salvos não puderam ser lidos. Restaure um backup para continuar.');
+  if (db.name === DEMO_DATABASE_NAME) {
+    return db.transaction('rw', db.state, db.sync, async () => {
+      const current = (await db.state.get('main'))?.value ?? record.value;
+      if (await db.sync.get(demoSampleKey)) return current;
+      const example = createDemoState();
+      const next = {
+        ...current,
+        workouts: [...current.workouts, ...example.workouts.filter(workout => ['d', 'home'].includes(workout.id) && !current.workouts.some(existing => existing.id === workout.id))],
+        history: current.history.length ? current.history : example.history,
+        assessments: current.assessments?.length ? current.assessments : example.assessments,
+      };
+      await db.state.put({ id: 'main', value: next });
+      await db.sync.put({ id: demoSampleKey, value: true });
+      return next;
+    });
+  }
   const migrated = migrateState(record.value);
   if (JSON.stringify(migrated) !== JSON.stringify(record.value)) await saveState(migrated, db);
   return migrated;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
+import { database } from './storage';
 import { validPerson } from './streaks';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import { STREAK_API } from './useCloudStreaks';
@@ -27,6 +28,11 @@ export function useCampReactions(date: string, sender: RoutinePlan) {
   const reactions = snapshot?.date === date ? snapshot.reactions : [];
 
   const refresh = useCallback(async () => {
+    if (APP_DEMO) {
+      const saved = (await database.sync.get('demo-camp-reactions').catch(() => undefined))?.value as typeof snapshot;
+      if (saved?.date === date) setSnapshot(saved);
+      return;
+    }
     if (APP_SANDBOX || writing.current) return;
     const request = ++sequence.current;
     try {
@@ -58,7 +64,12 @@ export function useCampReactions(date: string, sender: RoutinePlan) {
     const reaction = reactions.find(entry => entry.sender === sender && entry.recipient === recipient)?.reaction === choice ? null : choice;
     const next = reactions.filter(entry => entry.sender !== sender || entry.recipient !== recipient);
     if (reaction) next.push({ sender, recipient, reaction });
-    if (APP_SANDBOX) { setSnapshot({ date, reactions: next }); return; }
+    if (APP_SANDBOX) {
+      const value = { date, reactions: next };
+      setSnapshot(value);
+      if (APP_DEMO) await database.sync.put({ id: 'demo-camp-reactions', value }).catch(() => {});
+      return;
+    }
     sequence.current++;
     writing.current = true;
     setPending(true);

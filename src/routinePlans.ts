@@ -3,6 +3,7 @@ import { initialWorkouts } from './data';
 import type { AppState, Exercise, RoutinePlan, Workout } from './types';
 import { machineAbCrunch } from './abdominalExercises';
 import { APP_DEMO } from './appSandbox';
+import { createDemoWorkouts } from './demoState';
 
 export const planLabels: Record<RoutinePlan, string> = APP_DEMO
   ? { original: 'Visitante', sheet: 'Alex', ivan: 'Sam' }
@@ -86,7 +87,7 @@ export function selectRoutinePlan(state: AppState, plan: RoutinePlan): AppState 
   const current = state.selectedPlan ?? 'original';
   if (current === plan || state.active) return state;
   const snapshots = { ...state.planSnapshots, [current]: structuredClone(state.workouts) };
-  const workouts = structuredClone(snapshots[plan] ?? (plan === 'ivan' ? createIvanWorkouts() : plan === 'sheet' ? createSheetWorkouts() : initialWorkouts));
+  const workouts = structuredClone(snapshots[plan] ?? (APP_DEMO ? createDemoWorkouts(plan) : plan === 'ivan' ? createIvanWorkouts() : plan === 'sheet' ? createSheetWorkouts() : initialWorkouts));
   return { ...state, selectedPlan: plan, planSnapshots: snapshots, workouts,
     timer: { ...state.timer, endAt: null, started: false, remaining: state.timer.duration } };
 }

@@ -1,4 +1,4 @@
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
 import { avatarWallet, walletBalance } from './avatars';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
@@ -33,7 +33,20 @@ export function canReplaceEmptyCloudSeed(remotePayload:string,localPayload:strin
   return (remote.selectedPlan??'original')===(local.selectedPlan??'original') && (remote.assessments??[]).filter(a=>a.person===(remote.selectedPlan??'original')).every(a=>brunoAssessmentSeeds.some(seed=>JSON.stringify(a)===JSON.stringify(seed))) && !hasWalletData(remote) && !remote.avatars?.[remote.selectedPlan??'original'] && remote.history.length===0 && Object.keys(remote.weights).length===0 && Object.values(remote.exerciseNotes??{}).every(note=>!note.trim()) && !remote.active?.exercises.some(e=>e.done.some(Boolean) || e.holdStartedAt || e.weight>0 || hasRecordedHold(e)) && ((local.assessments??[]).some(a=>a.person===(local.selectedPlan??'original') && !brunoAssessmentSeeds.some(seed=>JSON.stringify(a)===JSON.stringify(seed))) || hasWalletData(local) || !!local.avatars?.[local.selectedPlan??'original'] || local.history.length>0 || Object.keys(local.weights).length>0 || !!local.active?.exercises.some(e=>e.done.some(Boolean) || hasRecordedHold(e)));
 }
 const api='https://gym-tracker-streaks-brunogottlieb.darthgottlieb.chatgpt.site/api/backups';
-async function request(person:string,body?:unknown) {
+type BackupWrite = { expectedRevision: string | null; payload: string };
+type BackupCopy = { revision: string; payload: string; updatedAt: string };
+async function request(person:string,body?:BackupWrite) {
+  if (APP_DEMO) {
+    const id = `demo-backup-${person}`;
+    return database.transaction('rw', database.sync, async () => {
+      const saved = (await database.sync.get(id))?.value as BackupCopy | undefined;
+      if (!body) return saved ?? { revision: null };
+      if ((saved?.revision ?? null) !== body.expectedRevision) throw Error('Há uma cópia de teste mais recente. Consulte o backup antes de substituir.');
+      const copy: BackupCopy = { revision: crypto.randomUUID(), payload: body.payload, updatedAt: new Date().toISOString() };
+      await database.sync.put({ id, value: copy });
+      return copy;
+    });
+  }
   const r=await cloudFetch(`${api}?person=${person}`,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${STREAK_GROUP_KEY}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(r.status===409)throw Error('Outro aparelho salvou uma cópia mais recente. Consulte a nuvem antes de substituir.');
   if(!r.ok)throw Error('Backup pendente. Seus dados continuam neste aparelho.');
@@ -43,7 +56,7 @@ export function CloudBackupPanel({state,onRestore,visible}:{state:AppState;onRes
   const [anchor,setAnchor]=useState<HTMLElement|null>(null);
   useEffect(()=>setAnchor(visible?document.getElementById('cloud-backup-anchor'):null),[visible]);
   const person=state.selectedPlan??'original',payload=profileBackup(state),signature=fingerprint(payload);
-  const [status,setStatus]=useState('Consultando a nuvem…'),[tick,setTick]=useState(0),[ready,setReady]=useState(false);
+  const [status,setStatus]=useState(APP_DEMO ? 'Consultando cópia de teste…' : 'Consultando a nuvem…'),[tick,setTick]=useState(0),[ready,setReady]=useState(false);
   const [remote,setRemote]=useState<{revision:string;payload:string;updatedAt:string}|null>(null);
   const latest=useRef({state,payload,signature});latest.current={state,payload,signature};
   const known=useRef<{revision:string|null;signature:string}|null>(null);
@@ -53,7 +66,7 @@ export function CloudBackupPanel({state,onRestore,visible}:{state:AppState;onRes
     return()=>{window.removeEventListener('online',refresh);clearInterval(timer);};
   },[]);
   useEffect(()=>{
-    if(APP_SANDBOX)return;
+    if(APP_SANDBOX && !APP_DEMO)return;
     let alive=true;const run=++generation.current;setReady(false);known.current=null;
     (async()=>{
       try {
@@ -61,13 +74,13 @@ export function CloudBackupPanel({state,onRestore,visible}:{state:AppState;onRes
         if(data?.revision && typeof data.payload==='string'){parseBackup(data.payload);setRemote(data);}else if(data?.revision===null)setRemote(null);else throw Error('Resposta de backup inválida.');
         const local=(await database.sync.get(`backup-${person}`))?.value as {revision?:string;signature?:string}|undefined;
         if(!alive)return;
-        if(data.revision && local?.revision!==data.revision && fingerprint(data.payload)!==latest.current.signature && !canReplaceEmptyCloudSeed(data.payload,latest.current.payload)){setStatus('Há um backup na nuvem. Escolha restaurar ou guardar os dados deste aparelho.');return;}
+        if(data.revision && local?.revision!==data.revision && fingerprint(data.payload)!==latest.current.signature && !canReplaceEmptyCloudSeed(data.payload,latest.current.payload)){setStatus(APP_DEMO ? 'Há uma cópia de teste. Escolha restaurar ou guardar os dados deste navegador.' : 'Há um backup na nuvem. Escolha restaurar ou guardar os dados deste aparelho.');return;}
         known.current={revision:data.revision,signature:data.revision?fingerprint(data.payload):''};setReady(true);setStatus(data.updatedAt && fingerprint(data.payload)===latest.current.signature?`Último backup: ${new Date(data.updatedAt).toLocaleString('pt-BR')}`:'Alterações locais aguardando backup…');
       }catch(error){if(alive)setStatus(error instanceof Error?error.message:'Backup pendente.');}
     })();return()=>{alive=false;if(generation.current===run)generation.current++;};
   },[person,tick]);
   async function upload(force=false){
-    if(APP_SANDBOX || busy.current)return;const base=force?remote?.revision??null:known.current?.revision;
+    if((APP_SANDBOX && !APP_DEMO) || busy.current)return;const base=force?remote?.revision??null:known.current?.revision;
     if(base===undefined)return;
     const run=generation.current,copy=latest.current;busy.current=true;setStatus('Salvando backup…');
     try{
@@ -80,6 +93,6 @@ export function CloudBackupPanel({state,onRestore,visible}:{state:AppState;onRes
     finally{busy.current=false;}
   }
   useEffect(()=>{if(!ready || signature===known.current?.signature)return;const timer=setTimeout(()=>void upload(),2000);return()=>clearTimeout(timer);},[signature,ready,status]);
-  if(APP_SANDBOX || !visible || !anchor)return null;
-  return createPortal(<section className="settings-section cloud-backup"><h2>Backup automático · {planLabels[person]}</h2><p className="subtle" role="status">{status}</p><p className="subtle">Avatar, moedas, compras, avaliações, cargas, ficha, treino em andamento e histórico. Salva após alterações quando há internet; restaurar exige sua confirmação.</p><div className="backup-actions"><button className="secondary" onClick={()=>setTick(v=>v+1)}>Consultar nuvem</button>{remote && <button className="secondary" onClick={async()=>{if(!confirm(`Restaurar o backup de ${planLabels[person]}? Os dados locais desse perfil serão substituídos.`))return;try{await database.sync.put({id:`backup-${person}`,value:{revision:remote.revision,signature:fingerprint(remote.payload)}});onRestore(restoreProfile(latest.current.state,remote.payload));setTick(v=>v+1);}catch(e){setStatus(e instanceof Error?e.message:'Falha ao restaurar.');}}}>Restaurar da nuvem</button>}{!ready && remote && <button className="secondary" onClick={()=>{if(confirm('Substituir o backup na nuvem pelos dados deste aparelho? A cópia anterior ficará guardada no serviço.'))void upload(true);}}>Guardar este aparelho na nuvem</button>}</div></section>,anchor);
+  if((APP_SANDBOX && !APP_DEMO) || !visible || !anchor)return null;
+  return createPortal(<section className="settings-section cloud-backup"><h2>{APP_DEMO ? 'Backup automático de teste' : 'Backup automático'} · {planLabels[person]}</h2><p className="subtle" role="status">{status}</p><p className="subtle">{APP_DEMO ? 'A cópia de demonstração é guardada neste navegador. Tu pode consultar, salvar e restaurar para ver como funciona.' : 'Avatar, moedas, compras, avaliações, cargas, ficha, treino em andamento e histórico. Salva após alterações quando há internet; restaurar exige sua confirmação.'}</p><div className="backup-actions"><button className="secondary" onClick={()=>setTick(v=>v+1)}>{APP_DEMO ? 'Consultar backup de teste' : 'Consultar nuvem'}</button>{remote && <button className="secondary" onClick={async()=>{if(!confirm(`Restaurar o backup de ${planLabels[person]}? Os dados locais desse perfil serão substituídos.`))return;try{await database.sync.put({id:`backup-${person}`,value:{revision:remote.revision,signature:fingerprint(remote.payload)}});onRestore(restoreProfile(latest.current.state,remote.payload));setTick(v=>v+1);}catch(e){setStatus(e instanceof Error?e.message:'Falha ao restaurar.');}}}>{APP_DEMO ? 'Restaurar backup de teste' : 'Restaurar da nuvem'}</button>}{!ready && remote && <button className="secondary" onClick={()=>{if(confirm(APP_DEMO ? 'Substituir a cópia de demonstração pelos dados deste navegador?' : 'Substituir o backup na nuvem pelos dados deste aparelho? A cópia anterior ficará guardada no serviço.'))void upload(true);}}>{APP_DEMO ? 'Guardar cópia de teste' : 'Guardar este aparelho na nuvem'}</button>}</div></section>,anchor);
 }

@@ -1,4 +1,5 @@
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
+import { demoTeamDays } from './demoState';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { database } from './storage';
 import { STREAK_GROUP_KEY } from './streakConfig';
@@ -99,7 +100,9 @@ export function useCloudStreaks(state: AppState | null) {
   const checkToday = useCallback(async (): Promise<CloudSnapshot | null> => {
     if (APP_SANDBOX) {
       const current = stateRef.current;
-      return { version: 1, today: streakDate(), dates: current ? completionEvents(current).filter(event => event.completed).map(({ person, date }) => ({ person, date })) : [], trainingDays: { ...defaultTrainingDays, ...(current ? { [current.selectedPlan ?? 'original']: scheduledTrainingDays(current.workouts) } : {}) } };
+      const today = streakDate();
+      const local = current ? completionEvents(current).filter(event => event.completed).map(({ person, date }) => ({ person, date })) : [];
+      return { version: 1, today, dates: [...(APP_DEMO ? demoTeamDays(today) : []), ...local], trainingDays: { ...defaultTrainingDays, ...(current ? { [current.selectedPlan ?? 'original']: scheduledTrainingDays(current.workouts) } : {}) } };
     }
     if (!navigator.onLine) return null;
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 4500);
@@ -118,7 +121,7 @@ export function useCloudStreaks(state: AppState | null) {
   const group = useMemo(() => {
     const schedules = { ...(settings.cache?.trainingDays ?? defaultTrainingDays) };
     if (state) schedules[state.selectedPlan ?? 'original'] = scheduledTrainingDays(state.workouts);
-    return sharedStreak([...(settings.cache?.dates ?? []), ...localEvents.filter(event => event.completed)], schedules, today);
+    return sharedStreak([...(APP_DEMO ? demoTeamDays(today) : settings.cache?.dates ?? []), ...localEvents.filter(event => event.completed)], schedules, today);
   }, [settings.cache, localEvents, state?.selectedPlan, state?.workouts, today]);
   return { enabled: !!settings.code, code: settings.code, snapshot: settings.cache, lastSync: settings.lastSync, status: APP_SANDBOX ? 'sandbox' as const : status, error, pending: APP_SANDBOX ? 0 : pending, localEvents: localEvents as CompletionEvent[], synchronize, checkToday, group, loaded };
 }

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Flame, Play, RefreshCw } from 'lucide-react';
 import type { CloudStreakController } from './useCloudStreaks';
 import { planLabels } from './routinePlans';
+import { APP_DEMO } from './appSandbox';
 
 const statusLabel = (cloud: CloudStreakController) => cloud.status === 'sandbox' ? 'Sandbox · sequência apenas de teste' : cloud.status === 'syncing' ? 'Sincronizando…' : cloud.status === 'offline' ? 'Offline · envio pendente' : cloud.status === 'error' ? 'Sincronização pendente' : cloud.lastSync ? `Atualizado às ${new Date(cloud.lastSync).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Aguardando sincronização';
 
@@ -23,6 +24,7 @@ export function StreakDetails({ cloud }: { cloud: CloudStreakController }) {
 }
 
 export function StreakSettings({ cloud, onPreview }: { cloud: CloudStreakController; onPreview: () => void }) {
+  if (APP_DEMO) return <section className="settings-section streak-settings"><h2><Flame size={19} />Sequência compartilhada</h2><p className="subtle">A chama usa os treinos deste navegador e a atividade fictícia da equipe.</p><button className="text-button shared-streak-preview" onClick={onPreview}><Play size={13} />Ver animação da chama</button></section>;
   if (cloud.status === 'sandbox') return <section className="settings-section streak-settings"><h2><Flame size={19} />Sequência de teste</h2><p className="subtle">A chama deste PC usa apenas os treinos do sandbox. Nenhuma conclusão é consultada ou enviada à nuvem.</p><button className="secondary" disabled><RefreshCw size={15} />Sincronizar agora</button><button className="text-button shared-streak-preview" onClick={onPreview}><Play size={13} />Ver animação da chama</button></section>;
   const completed=cloud.localEvents.filter(e=>e.completed);
   const days=[...new Set(completed.map(e=>`${e.person}|${e.date}`))];
