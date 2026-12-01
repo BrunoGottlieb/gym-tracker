@@ -38,6 +38,7 @@ jobs:
             export BASE_PATH="/$REPOSITORY_NAME/"
           fi
           pnpm build
+          BASE_PATH="${BASE_PATH}demo/" pnpm build --mode demo --outDir dist/demo
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { usesAppSandbox, REAL_DATABASE_NAME, SANDBOX_DATABASE_NAME } from './appSandbox';
+import { usesAppSandbox, DEMO_DATABASE_NAME, REAL_DATABASE_NAME, SANDBOX_DATABASE_NAME } from './appSandbox';
 import { AVATAR_SANDBOX_DEVICE_KEY, AVATAR_SANDBOX_LOCAL_HASH } from './avatarSandbox';
-import { readRealSandboxSeed, resetSandboxState, TrackerDatabase } from './storage';
+import { loadState, readRealSandboxSeed, resetSandboxState, saveState, TrackerDatabase } from './storage';
 import { createLegacyState } from './data';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -49,6 +49,38 @@ describe('private PC app sandbox', () => {
     const runtime = await import('./appSandbox');
     expect(runtime.APP_SANDBOX).toBe(true); expect(runtime.APP_DATABASE_NAME).toBe(SANDBOX_DATABASE_NAME);
     for (const method of ['GET', 'POST']) await expect(runtime.cloudFetch('https://example.com/api/backups', { method })).rejects.toThrow('nenhuma conexão');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('public demo', () => {
+  it('creates and resets only the demo database using sample data', async () => {
+    const demo = new TrackerDatabase(DEMO_DATABASE_NAME);
+    try {
+      const realBefore = await indexedDB.databases();
+      const state = await loadState(demo);
+      expect(state.workouts).toHaveLength(3);
+      expect(state.assessments).toEqual([]);
+      expect(state.history).toEqual([]);
+      state.weights['bench-press'] = 999;
+      await saveState(state, demo);
+      expect((await loadState(demo)).weights['bench-press']).toBe(999);
+      expect((await resetSandboxState(demo)).weights['bench-press']).toBe(25);
+      expect((await indexedDB.databases()).filter(db => db.name !== DEMO_DATABASE_NAME)).toEqual(realBefore.filter(db => db.name !== DEMO_DATABASE_NAME));
+    } finally {
+      await demo.delete();
+    }
+  });
+
+  it('uses the demo mode at the demo address without consulting the private sandbox flag or calling fetch', async () => {
+    vi.resetModules();
+    const getItem = vi.fn(), fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.stubGlobal('window', { localStorage: { getItem }, location: { pathname: '/demo/', hash: '' } });
+    const runtime = await import('./appSandbox');
+    expect(runtime.APP_DATABASE_NAME).toBe(DEMO_DATABASE_NAME);
+    expect(getItem).not.toHaveBeenCalled();
+    await expect(runtime.cloudFetch('/api/backups', { method: 'POST' })).rejects.toThrow('nenhuma conexão');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

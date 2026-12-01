@@ -1,9 +1,10 @@
 import Dexie, { type Table } from 'dexie';
 import { createInitialState } from './data';
+import { createDemoState } from './demoState';
 import { validateState } from './domain';
 import type { AppState } from './types';
 import { migrateState } from './migrations';
-import { APP_DATABASE_NAME, REAL_DATABASE_NAME, SANDBOX_DATABASE_NAME } from './appSandbox';
+import { APP_DATABASE_NAME, DEMO_DATABASE_NAME, REAL_DATABASE_NAME, SANDBOX_DATABASE_NAME } from './appSandbox';
 
 export class TrackerDatabase extends Dexie {
   state!: Table<{ id: string; value: AppState }, string>;
@@ -38,8 +39,8 @@ export async function readRealSandboxSeed(factory: IDBFactory = indexedDB): Prom
 }
 
 export async function resetSandboxState(db = database): Promise<AppState> {
-  if (db.name !== SANDBOX_DATABASE_NAME) throw new Error('Reiniciar testes exige o banco separado do sandbox.');
-  const seed = await readRealSandboxSeed();
+  if (db.name !== SANDBOX_DATABASE_NAME && db.name !== DEMO_DATABASE_NAME) throw new Error('Reiniciar testes exige um banco separado.');
+  const seed = db.name === DEMO_DATABASE_NAME ? createDemoState() : await readRealSandboxSeed();
   await db.transaction('rw', db.state, db.sync, async () => {
     await db.state.put({ id: 'main', value: seed });
     await db.sync.clear();
@@ -48,7 +49,7 @@ export async function resetSandboxState(db = database): Promise<AppState> {
 }
 export async function loadState(db = database): Promise<AppState> {
   const record = await db.state.get('main');
-  if (!record) return db.name === SANDBOX_DATABASE_NAME ? resetSandboxState(db) : createInitialState();
+  if (!record) return db.name === SANDBOX_DATABASE_NAME || db.name === DEMO_DATABASE_NAME ? resetSandboxState(db) : createInitialState();
   if (!validateState(record.value)) throw new Error('Os dados salvos não puderam ser lidos. Restaure um backup para continuar.');
   const migrated = migrateState(record.value);
   if (JSON.stringify(migrated) !== JSON.stringify(record.value)) await saveState(migrated, db);

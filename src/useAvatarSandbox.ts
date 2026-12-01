@@ -1,4 +1,4 @@
-import { APP_SANDBOX } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX } from './appSandbox';
 import { useEffect, useState } from 'react';
 import { AVATAR_SANDBOX_DEVICE_KEY, AVATAR_SANDBOX_KEY, AVATAR_SANDBOX_LOCAL_HASH, authorizeLocalAvatarSandbox, canUseAvatarSandbox, changeSandboxAura, changeSandboxAvatar, readAvatarSandbox, saveAvatarSandbox, type AvatarSandbox } from './avatarSandbox';
 import { profileAvatar, type AvatarConfig } from './avatars';
@@ -6,12 +6,14 @@ import type { AppState } from './types';
 import { auraRewards, type RewardAura } from './gamification';
 
 export function useAvatarSandbox(state: AppState | null) {
-  const [available, setAvailable] = useState(() => { try { return canUseAvatarSandbox(window.localStorage); } catch { return false; } });
+  const [available, setAvailable] = useState(() => { try { return !APP_DEMO && canUseAvatarSandbox(window.localStorage); } catch { return false; } });
   const [sandbox, setSandbox] = useState<AvatarSandbox>(() => {
+    if (APP_DEMO) return { enabled: false, avatars: {} };
     try { return readAvatarSandbox(window.localStorage); } catch { return { enabled: false, avatars: {} }; }
   });
-  useEffect(() => { try { saveAvatarSandbox(window.localStorage, sandbox); } catch { /* Optional local storage. */ } }, [sandbox]);
+  useEffect(() => { if (!APP_DEMO) try { saveAvatarSandbox(window.localStorage, sandbox); } catch { /* Optional local storage. */ } }, [sandbox]);
   useEffect(() => {
+    if (APP_DEMO) return;
     const activate = () => {
       if (window.location.hash !== AVATAR_SANDBOX_LOCAL_HASH) return;
       try {

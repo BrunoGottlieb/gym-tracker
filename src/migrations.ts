@@ -1,7 +1,7 @@
 import { getMuscle } from './catalog';
 import { avatarWallet } from './avatars';
 import { machineAbCrunch } from './abdominalExercises';
-import { firstBrunoAssessment, secondBrunoAssessment } from './assessments';
+import { brunoAssessmentSeeds } from './assessments';
 import type { AppState, Exercise, ExerciseLog } from './types';
 import { articulatedChestPress, declineSitup, militarySitup, parallelBarDips, horizontalLegPress, leverSquat, preacherCurl, initialWorkouts, optionalHomeWorkout, hipAbduction, ropeCurl, machineShoulderPress } from './data';
 
@@ -202,9 +202,10 @@ export function migrateLegacyState(original: AppState): AppState {
     }
     state.brunoFridayRevision = 1;
   }
-  state.assessments ??= [structuredClone(firstBrunoAssessment)];
+  const [firstBrunoAssessment, secondBrunoAssessment] = brunoAssessmentSeeds;
+  state.assessments ??= firstBrunoAssessment ? [structuredClone(firstBrunoAssessment)] : [];
   if (state.secondAssessmentRevision !== 1) {
-    if (!state.assessments.some(a=>a.id===secondBrunoAssessment.id || a.person==='original' && a.date===secondBrunoAssessment.date)) state.assessments.push(structuredClone(secondBrunoAssessment));
+    if (secondBrunoAssessment && !state.assessments.some(a=>a.id===secondBrunoAssessment.id || a.person==='original' && a.date===secondBrunoAssessment.date)) state.assessments.push(structuredClone(secondBrunoAssessment));
     state.secondAssessmentRevision = 1;
   }
   return state;

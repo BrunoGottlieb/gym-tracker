@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Bell, RefreshCw, Trophy, X } from 'lucide-react';
-import { APP_SANDBOX } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX } from './appSandbox';
 import { AvatarArt } from './AvatarArt';
 import { defaultAvatars, type TeamProfile } from './avatars';
 import { planLabels } from './routinePlans';
@@ -29,7 +29,7 @@ export function SquatLeaderboard({ leaderboard, person, members }: { leaderboard
   return <div className="squat-leaderboard">
     <div className="squat-leader-hero">
       <Trophy size={24} aria-hidden="true" />
-      <div><strong>Ponto de Virada</strong><small>{APP_SANDBOX ? 'Ranking de teste deste aparelho' : 'Ranking da equipe · horário de Brasília'}</small></div>
+      <div><strong>Ponto de Virada</strong><small>{APP_DEMO ? 'Ranking local da demonstração' : APP_SANDBOX ? 'Ranking de teste deste aparelho' : 'Ranking da equipe · horário de Brasília'}</small></div>
       {!APP_SANDBOX && <button className="icon-button" aria-label="Atualizar ranking" type="button" onClick={() => void leaderboard.refresh()}><RefreshCw size={16} /></button>}
     </div>
     <div className="squat-leader-tabs" role="tablist" aria-label="Período do ranking">

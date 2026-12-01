@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch, DEMO_RANKING_KEY } from './appSandbox';
 import { dateWeekday, isDate, shiftDate, streakDate, validPerson } from './streaks';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import { STREAK_API } from './useCloudStreaks';
@@ -16,7 +16,7 @@ type Snapshot = { date: string; rankings: Boards; notices: RecordNotice[] };
 const endpoint = new URL('squat-leaderboard', STREAK_API).href;
 const auth = { Authorization: `Bearer ${STREAK_GROUP_KEY}` };
 const queueKey = 'gym-tracker.squat-ranking-pending.v1';
-const sandboxKey = 'gym-tracker.squat-ranking-sandbox.v1';
+const sandboxKey = APP_DEMO ? DEMO_RANKING_KEY : 'gym-tracker.squat-ranking-sandbox.v1';
 
 function readQueue(key = queueKey): Entry[] {
   try {

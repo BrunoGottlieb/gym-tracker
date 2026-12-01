@@ -2,8 +2,11 @@ import { exerciseLibrary, copyPreset } from './exerciseLibrary';
 import { initialWorkouts } from './data';
 import type { AppState, Exercise, RoutinePlan, Workout } from './types';
 import { machineAbCrunch } from './abdominalExercises';
+import { APP_DEMO } from './appSandbox';
 
-export const planLabels: Record<RoutinePlan, string> = { original: 'Bruno', sheet: 'Nick', ivan: 'Ivan' };
+export const planLabels: Record<RoutinePlan, string> = APP_DEMO
+  ? { original: 'Visitante', sheet: 'Alex', ivan: 'Sam' }
+  : { original: 'Bruno', sheet: 'Nick', ivan: 'Ivan' };
 const pyramid = '12–10–8–6';
 const drop = '10 + drop set';
 function exercise(id: string, sets: number, target: string, instructions?: string): Exercise {

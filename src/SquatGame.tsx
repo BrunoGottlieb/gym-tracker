@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Trophy, Zap } from 'lucide-react';
-import { APP_SANDBOX } from './appSandbox';
+import { APP_SANDBOX, squatRecordKey } from './appSandbox';
 import type { RoutinePlan } from './types';
 import './squatGame.css';
 
@@ -80,7 +80,7 @@ function savedRecord(key: string) {
 export function SquatGame({ available, endAt, person, onOpenRanking, onScore }: {
   available: boolean; endAt: number | null; person: RoutinePlan; onOpenRanking: () => void; onScore: (score: number) => void;
 }) {
-  const recordKey = `gym-tracker.squat-record.v1:${APP_SANDBOX ? 'sandbox' : 'live'}:${person}`;
+  const recordKey = squatRecordKey(person);
   const [record, setRecord] = useState(() => savedRecord(recordKey));
   const canvas = useRef<HTMLCanvasElement>(null);
   const sprite = useRef<HTMLImageElement>(null);
