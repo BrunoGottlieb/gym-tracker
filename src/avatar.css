@@ -58,9 +58,21 @@
 .avatar-extra-layer.extra-tone-watch{transform:translateY(-5.5%)}
 .avatar-extra-layer.extra-tone-medal{transform:translateY(-2.7%)}
 .avatar-extra-layer.extra-tone-silver-chain{transform:translateY(-2.1%)}
+.avatar-extra-layer.extra-tone-coach-whistle {
+  transform: translateY(-2.5%) scale(.91, .7);
+  transform-origin: 52% 45.5%;
+}
+.avatar-extra-layer.extra-tone-neck-kerchief {
+  transform: translateY(-9.5%) scale(.84, .81);
+  transform-origin: 52% 52.7%;
+}
 .avatar-extra-layer.extra-tone-crossbody-bag {
   transform: translateY(-1.7%) scale(.88, .86);
   transform-origin: 60% 44.5%;
+}
+.avatar-extra-layer.extra-tone-crossbody-canteen {
+  transform: translateY(-1.45%) scale(.86, .65);
+  transform-origin: 60% 44.4%;
 }
 .avatar-backpack-back,
 .avatar-extra-layer.extra-tone-trail-backpack {
@@ -144,6 +156,27 @@
 /* New pieces retain the common canvas and existing neck/hand occlusion. */
 .avatar-head-layer.head-beanie{transform:translateY(-3%)}
 .avatar-head-layer.head-wizard-hat{transform:translateY(-2.5%) scale(.92);transform-origin:50% 25%}
+.avatar-head-layer.head-grand-wizard-hat {
+  transform: translateY(-.45%) scale(.68, .59);
+  transform-origin: 50% 0;
+}
+.avatar-head-layer.head-sailor-hat { transform: translateY(-4.5%); }
+.avatar-head-layer.head-chef-hat {
+  transform: scale(.9, .78);
+  transform-origin: 50% 0;
+}
+.avatar-face-layer.face-snorkel-mask {
+  transform: translate(-1.7%, -8.7%) scale(.7, .62);
+  transform-origin: 53% 39%;
+}
+.avatar-face-layer.face-venetian-mask {
+  transform: translate(-2.85%, -11.1%) scale(.64, .68);
+  transform-origin: 53.4% 41.6%;
+}
+.avatar-face-layer.face-cat-eye-glasses {
+  transform: translate(-1.1%, -8.65%) scale(.49, .64);
+  transform-origin: 50% 39%;
+}
 .avatar-head-layer.head-knight-helmet{transform:translateY(-2%)}
 .avatar-art[data-avatar-head="knight-helmet"] .avatar-hair-front{display:none}
 .avatar-shirt-layer.shirt-tone-plaid-shirt,.avatar-shirt-layer.shirt-tone-varsity-jacket{transform:translateY(-2%) scaleY(.94)}
@@ -151,6 +184,10 @@
 .avatar-shirt-layer.shirt-tone-beach-shirt {
   transform: translateY(-1.25%) scaleX(1.07);
   transform-origin: 50% 45%;
+}
+.avatar-shirt-layer.shirt-tone-adventurer-cape {
+  transform: translateY(-1.5%) scaleY(.8);
+  transform-origin: 50% 42.3%;
 }
 
 /* Voluminous curls are tucked inside new hats, avoiding a straight clipped shelf. */

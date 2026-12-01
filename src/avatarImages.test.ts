@@ -56,14 +56,18 @@ describe('the adopted image avatar library', () => {
     expect(layers.find(layer => layer.id === 'extra')?.file).toBe('watch');
     expect(layers.find(layer => layer.id === 'hair-front')?.className).toContain('under-cap');
   });
-  it('restores each skin’s actual hands above every garment while leaving the original blue top unchanged', () => {
+  it('restores the chosen skin’s hands on bare-handed outfits and keeps the astronaut gloves visible', () => {
     expect(avatarLayers(defaultAvatars.original).some(layer => layer.id === 'hands')).toBe(false);
     for (const skin of skinTones) for (const shirt of avatarEquipment.shirt.filter(item => item.id !== 'blue')) {
       const layers = avatarLayers({ ...defaultAvatars.original, skin: skin.id, shirt: shirt.id });
-      const hands = layers.find(layer => layer.id === 'hands')!;
-      expect(hands.mask).toBe('hands');
-      expect(hands.file).toBe(skin.id === 'peach' ? 'base' : `base-${skin.id}`);
-      expect(layers.indexOf(hands)).toBeGreaterThan(layers.findIndex(layer => layer.id === 'shirt'));
+      const hands = layers.find(layer => layer.id === 'hands');
+      if (shirt.id === 'astronaut-suit') {
+        expect(hands).toBeUndefined();
+        expect(layers.find(layer => layer.id === 'shirt')?.file).toBe('astronaut-suit');
+        continue;
+      }
+      expect(hands).toMatchObject({ mask: 'hands', file: skin.id === 'peach' ? 'base' : `base-${skin.id}` });
+      expect(layers.findIndex(layer => layer.id === 'hands')).toBeGreaterThan(layers.findIndex(layer => layer.id === 'shirt'));
     }
   });
 });
