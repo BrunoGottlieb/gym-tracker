@@ -16,7 +16,7 @@ describe('shared updated exercise illustrations', () => {
     }
   });
   it('reuses the same movement for older names, without confusing distinct equipment or user-selected artwork', () => {
-    expect(sharedExerciseMotionId('machine-row', 8)).toBe('chest-supported-row');
+    expect(sharedExerciseMotionId('machine-row', 8)).toBe('machine-row');
     expect(sharedExerciseMotionId('machine-chest-press', 1)).toBe('vertical-chest-press');
     expect(sharedExerciseMotionId('straight-bar-cable-curl', 57)).toBe('cable-curl');
     for (const [id, image] of [['pullup', 68], ['side-plank', 54], ['leg-curl', 5]] as const) expect(sharedExerciseMotionId(id, image)).toBeUndefined();

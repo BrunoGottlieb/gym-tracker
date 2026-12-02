@@ -3,7 +3,7 @@ export const animatedExercises: Record<string, number> = {
   'machine-ab-crunch': 69, 'ab-wheel-rollout': 70,
   'bench-press': 0, 'incline-dumbbell': 21, 'pec-deck': 2, 'parallel-bar-dips': 36,
   'rope-pushdown': 3, 'bar-pushdown': 23, 'front-plank': 54,
-  'assisted-pullup': 68, 'chest-supported-row': 31, 'preacher-curl': 10,
+  'assisted-pullup': 68, 'chest-supported-row': 31, 'machine-row': 8, 'preacher-curl': 10,
   'rope-curl': 32, 'face-pull': 67, 'lever-squat': 66, 'leg-press': 12,
   'leg-extension': 13, 'leg-curl': 14, 'lying-leg-curl': 56, 'hip-abduction': 64,
   'calf-raise': 16, 'military-situp': 35, 'cable-curl': 29, 'cable-lateral-raise': 59,
@@ -24,7 +24,6 @@ export const animatedExercises: Record<string, number> = {
 // Earlier catalog names depict the same movement. Preserve their distinct saved
 // identities, loads and selected image numbers while reusing the demonstration.
 const aliases: Record<string, { image: number; animation: string }> = {
-  'machine-row': { image: 8, animation: 'chest-supported-row' },
   'supported-row': { image: 31, animation: 'chest-supported-row' },
   'machine-chest-press': { image: 1, animation: 'vertical-chest-press' },
   'straight-bar-cable-curl': { image: 57, animation: 'cable-curl' },
