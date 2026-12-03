@@ -51,6 +51,9 @@ export const avatarEquipment = {
     { id: 'chef-hat', name: 'Chapéu de chef', level: 9, price: 55, color: '#EFEDE7' },
     { id: 'grand-wizard-hat', name: 'Chapéu grande de mago', level: 22, price: 140, color: '#3E4C84' },
     { id: 'sailor-hat', name: 'Chapéu de marinheiro', level: 8, price: 50, color: '#E6EDF7' },
+    { id: 'jester-hat', name: 'Chapéu de bobo da corte', level: 17, price: 110, color: '#8B60BA' },
+    { id: 'engineer-cap', name: 'Boné de maquinista', level: 8, price: 45, color: '#6F86A7' },
+    { id: 'detective-hat', name: 'Chapéu de detetive', level: 12, price: 75, color: '#8C623F' },
   ],
   face: [
     { id: 'none', name: 'Sem acessório no rosto', level: 1, price: 0, color: '#DCE3F4' },
@@ -71,6 +74,9 @@ export const avatarEquipment = {
     { id: 'snorkel-mask', name: 'Máscara de mergulho com snorkel', level: 15, price: 95, color: '#48AEBA' },
     { id: 'venetian-mask', name: 'Máscara de baile veneziana', level: 17, price: 100, color: '#8B354C' },
     { id: 'cat-eye-glasses', name: 'Óculos gatinho', level: 10, price: 60, color: '#57354E' },
+    { id: 'cinema-3d', name: 'Óculos 3D de cinema', level: 7, price: 35, color: '#D55C68' },
+    { id: 'lab-goggles', name: 'Óculos de laboratório', level: 10, price: 55, color: '#8BC4DF' },
+    { id: 'ninja-mask', name: 'Máscara ninja', level: 15, price: 85, color: '#303342' },
   ],
   facialHair: [
     { id: 'none', name: 'Sem bigode', level: 1, price: 0, color: '#DCE3F4' },
@@ -111,6 +117,9 @@ export const avatarEquipment = {
     { id: 'aviator-jacket', name: 'Jaqueta de piloto com gola de lã', level: 20, price: 145, color: '#8C563B' },
     { id: 'lightning-band-tee', name: 'Camiseta de banda com raio', level: 10, price: 70, color: '#3B3440' },
     { id: 'chef-apron', name: 'Avental de chef sobre camiseta', level: 13, price: 90, color: '#32636A' },
+    { id: 'samurai-armor', name: 'Armadura samurai', level: 24, price: 170, color: '#8D343C' },
+    { id: 'detective-coat', name: 'Casaco de detetive', level: 17, price: 120, color: '#B99165' },
+    { id: 'baseball-uniform', name: 'Uniforme de beisebol', level: 12, price: 80, color: '#E4D9C6' },
   ],
   extra: [
     { id: 'none', name: 'Sem extra', level: 1, price: 0, color: '#DCE3F4' },

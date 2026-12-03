@@ -64,6 +64,15 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
   'aviator-jacket': [286, 496, 671, 420],
   'lightning-band-tee': [379, 514, 494, 329],
   'chef-apron': [374, 516, 489, 517],
+  'jester-hat': [390, 57, 489, 277],
+  'engineer-cap': [413, 150, 417, 195],
+  'detective-hat': [404, 154, 436, 190],
+  'samurai-armor': [375, 521, 503, 292],
+  'detective-coat': [365, 521, 516, 284],
+  'baseball-uniform': [369, 528, 510, 279],
+  'cinema-3d': [511, 344, 293, 75],
+  'lab-goggles': [495, 337, 319, 88],
+  'ninja-mask': [496, 392, 300, 132],
   'crossbody-canteen': [457, 543, 363, 492],
 };
 export const equipmentViewBox = (file: string) => equipmentFrames[file]?.join(' ') ?? '0 0 1254 1254';
@@ -84,9 +93,9 @@ export const backCollarCutouts: Readonly<Record<string, string>> = {
   'adventurer-cape': 'M527 508H742V534Q728 536 716 555L707 563H589Q571 550 554 546L529 537Z',
 };
 
-const clothing = new Set(['hoodie', 'skull-tee', 'leather-jacket', 'poncho', 'plaid-shirt', 'varsity-jacket', 'hawaiian-shirt', 'formal-suit', 'explorer-vest', 'retro-tee', 'basketball-jersey', 'mechanic-coveralls', 'beach-shirt', 'astronaut-suit', 'jiu-jitsu-gi', 'adventurer-cape', 'aviator-jacket', 'lightning-band-tee', 'chef-apron']);
+const clothing = new Set(['hoodie', 'skull-tee', 'leather-jacket', 'poncho', 'plaid-shirt', 'varsity-jacket', 'hawaiian-shirt', 'formal-suit', 'explorer-vest', 'retro-tee', 'basketball-jersey', 'mechanic-coveralls', 'beach-shirt', 'astronaut-suit', 'jiu-jitsu-gi', 'adventurer-cape', 'aviator-jacket', 'lightning-band-tee', 'chef-apron', 'samurai-armor', 'detective-coat', 'baseball-uniform']);
 export const fullCoveralls = new Set<string>(['mechanic-coveralls', 'astronaut-suit', 'jiu-jitsu-gi']);
-export const longSleevedShirts = new Set<string>(['hoodie', 'leather-jacket', 'plaid-shirt', 'varsity-jacket', 'formal-suit', 'aviator-jacket']);
+export const longSleevedShirts = new Set<string>(['hoodie', 'leather-jacket', 'plaid-shirt', 'varsity-jacket', 'formal-suit', 'aviator-jacket', 'detective-coat']);
 const wristbands = new Set(['wristbands', 'goldbands']);
 const extraFile = (id: string) => wristbands.has(id) ? 'wristbands' : id === 'necktie' ? 'necktie-front-v2' : id;
 
@@ -97,14 +106,14 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (avatar.head === 'crown' || avatar.head === 'headphones') layers.push({ id: 'head-back', file: headFile, className: `avatar-head-layer avatar-head-back head-${avatar.head}` });
   const covered = avatar.head === 'astronaut-helmet';
   const hasBack = !covered && ['long', 'bob', 'ponytail', 'long-straight', 'long-curly'].includes(avatar.hair);
-  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat'].includes(avatar.head);
+  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat', 'jester-hat', 'engineer-cap', 'detective-hat'].includes(avatar.head);
   const hairClass = `hair-tone-${avatar.hairColor}${underCap ? ' under-cap' : ''}`;
   if (avatar.extra === 'trail-backpack') layers.push({ id: 'extra-back', file: avatar.extra, className: 'avatar-backpack-back' });
   if (hasBack) layers.push({ id: 'hair-back', file: `hair-${avatar.hair}`, className: `avatar-hair-back ${hairClass}` });
   layers.push({ id: 'base', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-base-layer' });
   if (avatar.shirt === 'formal-suit') layers.push({ id: 'trousers', file: 'formal-suit-trousers', className: 'avatar-shirt-layer suit-trousers' });
   if (avatar.shirt !== 'blue') layers.push({ id: 'shirt', file: clothing.has(avatar.shirt) ? avatar.shirt : 'shirt-mint', className: `avatar-shirt-layer shirt-tone-${avatar.shirt}` });
-  if (longSleevedShirts.has(avatar.shirt) || fullCoveralls.has(avatar.shirt) || ['hawaiian-shirt', 'beach-shirt', 'adventurer-cape', 'lightning-band-tee', 'chef-apron'].includes(avatar.shirt)) layers.push({ id: 'head-skin', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-head-skin-layer', mask: 'head-skin' });
+  if (longSleevedShirts.has(avatar.shirt) || fullCoveralls.has(avatar.shirt) || ['hawaiian-shirt', 'beach-shirt', 'adventurer-cape', 'lightning-band-tee', 'chef-apron', 'samurai-armor', 'baseball-uniform'].includes(avatar.shirt)) layers.push({ id: 'head-skin', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-head-skin-layer', mask: 'head-skin' });
   if (avatar.shirt !== 'blue' && avatar.shirt !== 'astronaut-suit') layers.push({ id: 'hands', file: avatar.skin === 'peach' ? 'base' : `base-${avatar.skin}`, className: 'avatar-hands-layer', mask: 'hands' });
   const whiteStreak = avatar.hair === 'short-white-streak';
   if (!covered && avatar.hair !== 'bald') layers.push({ id: 'hair-front', file: whiteStreak ? 'hair-wavy' : `hair-${avatar.hair}`, className: `avatar-hair-front ${hairClass}${hasBack ? ' has-back-layer' : ''}` });
