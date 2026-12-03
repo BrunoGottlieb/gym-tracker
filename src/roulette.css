@@ -66,3 +66,13 @@
 .roulette-history time, .roulette-history small { display: block; color: #56587a; font-size: 11px; }
 .roulette-history-coins { text-align: right; }
 .roulette-history-empty { text-align: center; margin: 28px 0; }
+.roulette-result { padding: 12px; text-align: left; }
+.roulette-result-heading { display: flex; align-items: center; gap: 9px; }
+.roulette-result-heading h3, .roulette-result-heading p { margin: 0; }
+.roulette-result-heading p { color: #56587a; }
+.roulette-result dl { grid-template-columns: 1fr 1fr; margin-top: 8px; border-top: 1px solid #dedff1; padding-top: 8px; }
+.roulette-result dl > div + div { text-align: right; padding-left: 8px; }
+.roulette-result dd { font-size: 15px; }
+.roulette-result small { font-size: 11px; color: #56587a; }
+.roulette-result[data-outcome=win] .roulette-result-heading h3, .roulette-result[data-outcome=win] dl > div:last-child dd { color: #19724f; }
+.roulette-result[data-outcome=loss] .roulette-result-heading h3, .roulette-result[data-outcome=loss] dl > div:last-child dd { color: #a22e48; }

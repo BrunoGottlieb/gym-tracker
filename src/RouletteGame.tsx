@@ -148,11 +148,20 @@ export function RouletteGame({ avatar, balance, history, onSpin, onClose }: {
         {rouletteStakes.map(value => <button key={value} type="button" aria-label={value === 1 ? 'Apostar 1 moeda' : `Apostar ${value} moedas`} aria-pressed={stake === value} onClick={() => { setStake(value); setError(''); }}>{value}</button>)}
       </div>
       </>}
-      <section className="roulette-ticket">
+      {result ? <section className="roulette-ticket roulette-result" aria-label="Resultado da aposta" role="status" data-outcome={result.payout ? 'win' : 'loss'}>
+        <div className="roulette-result-heading">
+          <span className="roulette-history-pocket" data-color={rouletteColor(result.number)}>{result.number}</span>
+          <div><h3>{result.payout ? 'Aposta ganha' : 'Aposta perdida'}</h3><p>Saiu {result.number} {pocketColorLabel[rouletteColor(result.number)]}</p></div>
+        </div>
+        <dl>
+          <div><dt>Tua aposta</dt><dd>{rouletteBetLabel(selected)}</dd><small>{result.stake} {result.stake === 1 ? 'moeda' : 'moedas'}</small></div>
+          <div><dt>{result.payout ? 'Lucro' : 'Perda'}</dt><dd>{result.payout ? `+${result.payout - result.stake}` : `−${result.stake}`} {Math.abs(result.payout - result.stake) === 1 ? 'moeda' : 'moedas'}</dd><small>{result.payout} de retorno total</small></div>
+        </dl>
+      </section> : <section className="roulette-ticket">
         <h3>{rouletteBetLabel(selected) || 'Escolha sua aposta'}</h3>
         <dl><div><dt>Aposta</dt><dd>{stake}</dd></div><div><dt>Multiplicador</dt><dd>{multiplier ? `×${multiplier}` : '—'}</dd></div><div><dt>Retorno total</dt><dd>{multiplier ? stake * multiplier : '—'}</dd></div></dl>
-        <p role="status">{error || (spinning ? 'A bolinha está girando…' : result ? `Saiu ${result.number} ${pocketColorLabel[rouletteColor(result.number)]} · ${result.payout ? `Retorno de ${result.payout} moedas` : 'Aposta perdida'}` : balance < stake ? 'Saldo insuficiente para esta aposta.' : selected.includes('zero') ? 'A aposta vence se sair 0.' : 'O zero vence apenas a aposta em Zero.')}</p>
-      </section>
+        <p role="status">{error || (spinning ? 'A bolinha está girando…' : balance < stake ? 'Saldo insuficiente para esta aposta.' : selected.includes('zero') ? 'A aposta vence se sair 0.' : 'O zero vence apenas a aposta em Zero.')}</p>
+      </section>}
       <button type="button" className="primary full-width roulette-spin" disabled={spinning || (!result && (!multiplier || balance < stake))} onClick={() => { if (result) setResult(null); else void spin(); }}><RotateCw size={19} /> {spinning ? 'Girando…' : result ? 'Nova aposta' : `Girar por ${stake} ${stake === 1 ? 'moeda' : 'moedas'}`}</button>
       </div>
     </div>
