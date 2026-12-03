@@ -96,6 +96,6 @@ export function AvatarProfile({ state, team, onChange, onRouletteSpin, sandbox, 
     {!APP_DEMO && <><p className={`avatar-share-status avatar-share-${team.avatarStatus}`} role="status">{({ local: 'Salve seu visual para compartilhar com a equipe.', syncing: 'Compartilhando avatar…', synced: 'Avatar compartilhado com a equipe.', offline: 'Avatar salvo neste aparelho. Será enviado ao reconectar.', error: 'Não foi possível compartilhar o avatar. Tentaremos novamente.', stale: 'Há um visual mais recente na nuvem. Salve seu avatar para atualizar.', sandbox: 'Avatar de teste: não é enviado à equipe.' })[team.avatarStatus]}{(team.avatarStatus === 'error' || team.avatarStatus === 'offline') && <button className="text-button" onClick={team.refresh}>Tentar novamente</button>}</p>
     </>}<AvatarTeam team={team} /><p className="team-backup-caption">{APP_DEMO ? 'Perfis fictícios da demonstração.' : 'Avatares e níveis atualizados automaticamente. Apenas o seu perfil pode ser personalizado.'}</p>
     {editing && <AvatarCustomizer key={member.person} member={member} wallet={wallet} onChange={onChange} onClose={() => setEditing(null)} initialSlot={editing.slot} sandbox={sandbox} />}
-    {roulettePerson === member.person && <RouletteGame avatar={member.avatar} balance={balance} onSpin={onRouletteSpin} onClose={() => setRoulettePerson(null)} />}
+    {roulettePerson === member.person && <RouletteGame avatar={member.avatar} balance={balance} history={wallet.rouletteHistory ?? []} onSpin={onRouletteSpin} onClose={() => setRoulettePerson(null)} />}
   </div>;
 }

@@ -11,23 +11,27 @@ describe('roulette', () => {
     expect(rouletteColor(32)).toBe('red');
     expect(rouletteColor(15)).toBe('black');
     expect(rouletteQuote(['red']).multiplier).toBe(2);
-    expect(rouletteQuote(['red', 'even']).multiplier).toBe(4);
-    expect(rouletteQuote(['black', 'even'])).toMatchObject({ multiplier: 3 });
-    expect(rouletteQuote(['black', 'even']).pockets).toHaveLength(10);
-    expect(rouletteQuote(['black', 'odd'])).toMatchObject({ multiplier: 4 });
-    expect(rouletteQuote(['black', 'odd']).pockets).toHaveLength(8);
+    expect(rouletteQuote(['red', 'high']).multiplier).toBe(4);
+    expect(rouletteQuote(['zero'])).toEqual({ pockets: [0], multiplier: 36 });
+    expect(rouletteQuote(['zero', 'low']).multiplier).toBe(0);
     expect(rouletteQuote(['red', 'black']).multiplier).toBe(0);
-    expect(rouletteQuote(['even']).pockets).not.toContain(0);
+    expect(rouletteQuote(['low']).pockets).not.toContain(0);
   });
 
   it('settles against the current wallet, persists the net, and rejects unaffordable bets', () => {
     const state = createInitialState();
     state.avatarWallets!.original = { awards: { fixture: 4 }, purchases: {}, gifts: [] };
-    const win = settleRoulette(state, ['red', 'even'], 2, () => 32)!;
+    const win = settleRoulette(state, ['red', 'high'], 2, () => 32)!;
     expect(win.result).toEqual({ number: 32, stake: 2, payout: 8, balance: 10 });
-    const loss = settleRoulette(win.state, ['red', 'even'], 4, () => 0)!;
+    const loss = settleRoulette(win.state, ['red', 'high'], 4, () => 0)!;
     expect(loss.result.payout).toBe(0);
-    expect(walletBalance(avatarWallet(parseBackup(createBackup(loss.state))))).toBe(6);
+    const restored = avatarWallet(parseBackup(createBackup(loss.state)));
+    expect(walletBalance(restored)).toBe(6);
+    expect(restored.rouletteHistory).toMatchObject([
+      { number: 0, bet: 'Vermelho + 19–36', stake: 4, payout: 0 },
+      { number: 32, bet: 'Vermelho + 19–36', stake: 2, payout: 8 },
+    ]);
+    expect(avatarWallet(loss.state, 'sheet').rouletteHistory).toBeUndefined();
     expect(walletBalance(avatarWallet(loss.state, 'sheet'))).toBe(0);
     expect(settleRoulette(createInitialState(), ['red'], 1, () => { throw new Error('unexpected roll'); })).toBeNull();
   });
@@ -39,5 +43,6 @@ describe('roulette', () => {
     expect(loss.result.balance).toBe(8);
     expect(settleRoulette(loss.state, ['black'], 16)).toBeNull();
     expect(settleRoulette(state, ['black'], 16, () => 15)?.result.payout).toBe(32);
+    expect(settleRoulette(state, ['zero'], 16, () => 0)?.result.payout).toBe(576);
   });
 });

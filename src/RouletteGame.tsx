@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Coins, RotateCw } from 'lucide-react';
+import { ArrowLeft, Check, Coins, History, RotateCw } from 'lucide-react';
 import { AvatarArt } from './AvatarArt';
-import type { AvatarConfig } from './avatars';
-import { rouletteBets, rouletteColor, rouletteQuote, rouletteStakes, rouletteWheel, type RoulettePick, type RouletteResult, type RouletteStake } from './roulette';
+import type { AvatarConfig, RouletteHistoryEntry } from './avatars';
+import { rouletteBetLabel, rouletteBets, rouletteColor, rouletteQuote, rouletteStakes, rouletteWheel, type RoulettePick, type RouletteResult, type RouletteStake } from './roulette';
 import './roulette.css';
 
 const step = 360 / rouletteWheel.length;
@@ -11,9 +11,33 @@ const rotorPaint = `conic-gradient(from ${-step / 2}deg, ${rouletteWheel.map((n,
   `${colors[rouletteColor(n)]} ${i * step}deg ${(i + 1) * step}deg`).join(', ')})`;
 const normalize = (angle: number) => ((angle % 360) + 360) % 360;
 const rotate = (angle: number) => `rotate(${angle}deg)`;
+const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const boardNumbers = [3, 2, 1].flatMap(start => Array.from({ length: 12 }, (_, i) => start + i * 3));
+const pocketColorLabel = { red: 'vermelho', black: 'preto', green: 'verde' };
 
-export function RouletteGame({ avatar, balance, onSpin, onClose }: {
-  avatar: AvatarConfig; balance: number; onClose: () => void;
+function RouletteBoard({ pockets, landed }: { pockets: readonly number[]; landed?: number }) {
+  return <section className="roulette-board-panel" aria-label="Tabuleiro da roleta">
+    <div className="roulette-board">
+      {[0, ...boardNumbers].map(number => <span key={number} data-color={rouletteColor(number)}
+        data-winning={pockets.includes(number) || undefined} data-landed={landed === number || undefined}>
+        {number}<span className="sr-only"> {pocketColorLabel[rouletteColor(number)]}{pockets.includes(number) ? ', na aposta' : ''}{landed === number ? ', sorteado' : ''}</span>
+      </span>)}
+    </div>
+    <p><i />{pockets.length} {pockets.length === 1 ? 'casa premiada' : 'casas premiadas'}</p>
+  </section>;
+}
+
+function RouletteHistory({ entries }: { entries: readonly RouletteHistoryEntry[] }) {
+  if (!entries.length) return <p className="roulette-history-empty">Os próximos giros vão aparecer aqui.</p>;
+  return <ol className="roulette-history">{entries.map((entry, index) => <li key={`${entry.at}:${index}`}>
+    <span className="roulette-history-pocket" data-color={rouletteColor(entry.number)} aria-label={`Saiu ${entry.number} ${pocketColorLabel[rouletteColor(entry.number)]}`}>{entry.number}</span>
+    <div><strong>{entry.bet}</strong><time dateTime={new Date(entry.at).toISOString()}>{dateFormat.format(entry.at)}</time></div>
+    <div className="roulette-history-coins"><strong>{entry.payout ? `Retorno: ${entry.payout}` : 'Perdeu'}</strong><small>Aposta: {entry.stake} {entry.stake === 1 ? 'moeda' : 'moedas'}</small></div>
+  </li>)}</ol>;
+}
+
+export function RouletteGame({ avatar, balance, history, onSpin, onClose }: {
+  avatar: AvatarConfig; balance: number; history: readonly RouletteHistoryEntry[]; onClose: () => void;
   onSpin: (picks: RoulettePick[], stake: RouletteStake) => RouletteResult | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,15 +45,26 @@ export function RouletteGame({ avatar, balance, onSpin, onClose }: {
   const angles = useRef({ wheel: 0, ball: 0 });
   const animations = useRef<Animation[]>([]);
   const busy = useRef(false);
-  const [picks, setPicks] = useState<(RoulettePick | null)[]>([null, null, null]);
+  const [picks, setPicks] = useState<(RoulettePick | null)[]>([null, null]);
   const [stake, setStake] = useState<RouletteStake>(1);
   const [spinning, setSpinning] = useState(false);
   const [pendingBalance, setPendingBalance] = useState(0);
   const [result, setResult] = useState<RouletteResult | null>(null);
   const [error, setError] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
   const selected = picks.filter(pick => pick !== null);
-  const { multiplier } = rouletteQuote(selected);
-  const labels = rouletteBets.flatMap(group => group.filter(option => selected.includes(option.id)).map(option => option.label));
+  const { multiplier, pockets } = rouletteQuote(selected);
+  const showBoard = spinning || result !== null;
+
+  function selectPick(index: number, option: RoulettePick) {
+    setError('');
+    setPicks(previous => {
+      const next = previous.map((pick, i) => i === index ? (pick === option ? null : option) : pick);
+      if (option === 'zero') next[1] = null;
+      if (index === 1 && next[1] && next[0] === 'zero') next[0] = null;
+      return next;
+    });
+  }
 
   useEffect(() => {
     const node = dialog.current;
@@ -77,14 +112,19 @@ export function RouletteGame({ avatar, balance, onSpin, onClose }: {
     setResult(next);
   }
 
-  const close = () => { if (!busy.current) onClose(); };
+  const close = () => { if (!busy.current) { if (historyOpen) setHistoryOpen(false); else onClose(); } };
   return <dialog ref={dialog} className="roulette-screen" aria-labelledby="roulette-title" onCancel={event => { event.preventDefault(); close(); }}>
     <div className="roulette-content">
       <header className="roulette-header">
-        <button className="icon-button" type="button" onClick={close} disabled={spinning} aria-label="Voltar ao perfil"><ArrowLeft size={22} /></button>
-        <h2 id="roulette-title">Roleta</h2>
+        <div className="roulette-nav">
+          <button className="icon-button" type="button" onClick={close} disabled={spinning} aria-label={historyOpen ? 'Voltar à roleta' : 'Voltar ao perfil'}><ArrowLeft size={22} /></button>
+          {!historyOpen && <button className="icon-button" type="button" onClick={() => setHistoryOpen(true)} disabled={spinning} aria-label="Histórico da roleta"><History size={20} /></button>}
+        </div>
+        <h2 id="roulette-title">{historyOpen ? 'Histórico' : 'Roleta'}</h2>
         <span className="coin-balance"><Coins size={16} /><b>{spinning ? pendingBalance : balance} moedas</b></span>
       </header>
+      {historyOpen && <RouletteHistory entries={history} />}
+      <div hidden={historyOpen}>
       <div className="roulette-stage" aria-hidden="true">
         <AvatarArt avatar={avatar} className="roulette-avatar" />
         <div className="roulette-wheel">
@@ -98,20 +138,23 @@ export function RouletteGame({ avatar, balance, onSpin, onClose }: {
           <div ref={orbit} className="roulette-orbit"><span ref={ball} className="roulette-ball" /></div>
         </div>
       </div>
+      {showBoard ? <RouletteBoard pockets={pockets} landed={result?.number} /> : <>
       <div className="roulette-bets">
-        {rouletteBets.map((group, index) => <div className="roulette-bet-row" key={group[0].id} role="group" aria-label={['Cor', 'Paridade', 'Faixa de números'][index]}>
-          {group.map(option => <button key={option.id} type="button" data-pick={option.id} aria-pressed={picks[index] === option.id} disabled={spinning} onClick={() => { setPicks(picks.map((pick, i) => i === index ? (pick === option.id ? null : option.id) : pick)); setResult(null); }}>{option.label}{picks[index] === option.id && <Check size={15} aria-hidden="true" />}</button>)}
+        {rouletteBets.map((group, index) => <div className="roulette-bet-row" key={group[0].id} role="group" aria-label={index === 0 ? 'Cor ou zero' : 'Faixa de números'}>
+          {group.map(option => <button key={option.id} type="button" data-pick={option.id} aria-pressed={picks[index] === option.id} onClick={() => selectPick(index, option.id)}>{option.label}{picks[index] === option.id && <Check size={15} aria-hidden="true" />}</button>)}
         </div>)}
       </div>
       <div className="roulette-stakes" role="group" aria-label="Valor da aposta">
-        {rouletteStakes.map(value => <button key={value} type="button" aria-label={value === 1 ? 'Apostar 1 moeda' : `Apostar ${value} moedas`} aria-pressed={stake === value} disabled={spinning} onClick={() => { setStake(value); setResult(null); }}>{value}</button>)}
+        {rouletteStakes.map(value => <button key={value} type="button" aria-label={value === 1 ? 'Apostar 1 moeda' : `Apostar ${value} moedas`} aria-pressed={stake === value} onClick={() => { setStake(value); setError(''); }}>{value}</button>)}
       </div>
+      </>}
       <section className="roulette-ticket">
-        <h3>{labels.join(' + ') || 'Escolha sua aposta'}</h3>
+        <h3>{rouletteBetLabel(selected) || 'Escolha sua aposta'}</h3>
         <dl><div><dt>Aposta</dt><dd>{stake}</dd></div><div><dt>Multiplicador</dt><dd>{multiplier ? `×${multiplier}` : '—'}</dd></div><div><dt>Retorno total</dt><dd>{multiplier ? stake * multiplier : '—'}</dd></div></dl>
-        <p role="status">{error || (spinning ? 'A bolinha está girando…' : result ? `Saiu ${result.number}${result.number ? rouletteColor(result.number) === 'red' ? ' vermelho' : ' preto' : ' verde'} · ${result.payout ? `Retorno de ${result.payout} moedas` : 'Aposta perdida'}` : balance < stake ? 'Saldo insuficiente para esta aposta.' : 'Todas as escolhas precisam acertar. O zero perde.')}</p>
+        <p role="status">{error || (spinning ? 'A bolinha está girando…' : result ? `Saiu ${result.number} ${pocketColorLabel[rouletteColor(result.number)]} · ${result.payout ? `Retorno de ${result.payout} moedas` : 'Aposta perdida'}` : balance < stake ? 'Saldo insuficiente para esta aposta.' : selected.includes('zero') ? 'A aposta vence se sair 0.' : 'O zero vence apenas a aposta em Zero.')}</p>
       </section>
-      <button type="button" className="primary full-width roulette-spin" disabled={spinning || !multiplier || balance < stake} onClick={() => void spin()}><RotateCw size={19} /> {spinning ? 'Girando…' : `Girar por ${stake} ${stake === 1 ? 'moeda' : 'moedas'}`}</button>
+      <button type="button" className="primary full-width roulette-spin" disabled={spinning || (!result && (!multiplier || balance < stake))} onClick={() => { if (result) setResult(null); else void spin(); }}><RotateCw size={19} /> {spinning ? 'Girando…' : result ? 'Nova aposta' : `Girar por ${stake} ${stake === 1 ? 'moeda' : 'moedas'}`}</button>
+      </div>
     </div>
   </dialog>;
 }

@@ -192,12 +192,15 @@ export function updateAvatar(state: AppState, patch: Partial<AvatarConfig>): App
   return { ...state, avatars: { ...state.avatars, [person]: avatar }, avatarChangedAt: { ...state.avatarChangedAt, [person]: Date.now() } };
 }
 
+export interface RouletteHistoryEntry { at: number; bet: string; number: number; stake: number; payout: number }
+
 export interface AvatarWallet {
   // Frozen awards keep history edits/deletions from minting or reclaiming coins.
   awards: Record<string, number>;
   purchases: Record<string, number>;
   gifts: string[];
   rouletteNet?: number;
+  rouletteHistory?: RouletteHistoryEntry[];
 }
 export const COIN_XP = 10;
 export const equipmentKey = (slot: EquipmentSlot, id: string) => `${slot}:${id}`;
@@ -239,8 +242,13 @@ export function awardWorkoutCoins(state: AppState, session: Session): AppState['
 }
 export function validAvatarWallets(value: unknown) {
   const amount = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= 100000000;
+  const validRouletteHistory = (history: unknown) => history === undefined || (Array.isArray(history) && history.every(entry =>
+    record(entry) && typeof entry.at === 'number' && Number.isSafeInteger(entry.at) && entry.at > 0 && entry.at <= 8.64e15 &&
+    typeof entry.bet === 'string' && entry.bet.length > 0 && entry.bet.length <= 100 &&
+    typeof entry.number === 'number' && amount(entry.number) && entry.number <= 36 &&
+    typeof entry.stake === 'number' && amount(entry.stake) && entry.stake > 0 && amount(entry.payout)));
   const knownKey = (key: string) => (Object.keys(avatarEquipment) as EquipmentSlot[]).some(slot => avatarEquipment[slot].some(item => equipmentKey(slot, item.id) === key));
-  return value === undefined || (record(value) && Object.entries(value).every(([person, wallet]) => Object.hasOwn(defaultAvatars, person) && record(wallet) && record(wallet.awards) && Object.keys(wallet.awards).length <= 10000 && Object.entries(wallet.awards).every(([id, n]) => id.length > 0 && id.length <= 160 && amount(n)) && record(wallet.purchases) && Object.entries(wallet.purchases).every(([key, n]) => knownKey(key) && amount(n)) && Array.isArray(wallet.gifts) && wallet.gifts.every(key => typeof key === 'string' && knownKey(key)) && new Set(wallet.gifts).size === wallet.gifts.length && (wallet.rouletteNet === undefined || (typeof wallet.rouletteNet === 'number' && amount(Math.abs(wallet.rouletteNet)))) && walletBalance(wallet as unknown as AvatarWallet) >= 0));
+  return value === undefined || (record(value) && Object.entries(value).every(([person, wallet]) => Object.hasOwn(defaultAvatars, person) && record(wallet) && record(wallet.awards) && Object.keys(wallet.awards).length <= 10000 && Object.entries(wallet.awards).every(([id, n]) => id.length > 0 && id.length <= 160 && amount(n)) && record(wallet.purchases) && Object.entries(wallet.purchases).every(([key, n]) => knownKey(key) && amount(n)) && Array.isArray(wallet.gifts) && wallet.gifts.every(key => typeof key === 'string' && knownKey(key)) && new Set(wallet.gifts).size === wallet.gifts.length && (wallet.rouletteNet === undefined || (typeof wallet.rouletteNet === 'number' && amount(Math.abs(wallet.rouletteNet)))) && validRouletteHistory(wallet.rouletteHistory) && walletBalance(wallet as unknown as AvatarWallet) >= 0));
 }
 
 export interface TeamProfile { person: RoutinePlan; avatar: AvatarConfig; xp: number; updatedAt?: string }
