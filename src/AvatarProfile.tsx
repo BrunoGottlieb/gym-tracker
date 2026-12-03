@@ -9,6 +9,8 @@ import type { AppState } from './types';
 import type { TeamController, TeamMember } from './useTeamProfiles';
 import { APP_DEMO } from './appSandbox';
 import './avatar.css';
+import { RouletteGame } from './RouletteGame';
+import type { RoulettePick, RouletteResult, RouletteStake } from './roulette';
 
 export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) {
   const image = equipmentImage(slot, id);
@@ -76,9 +78,10 @@ function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sand
   </dialog>;
 }
 
-export function AvatarProfile({ state, team, onChange, sandbox, sandboxAvailable, onSandbox, onResetSandbox }: { state: AppState; sandboxAvailable: boolean; team: TeamController; onChange: (patch: Partial<AvatarConfig>) => boolean; sandbox: boolean; onSandbox: (enabled: boolean) => void; onResetSandbox: () => void }) {
+export function AvatarProfile({ state, team, onChange, onRouletteSpin, sandbox, sandboxAvailable, onSandbox, onResetSandbox }: { state: AppState; sandboxAvailable: boolean; team: TeamController; onChange: (patch: Partial<AvatarConfig>) => boolean; onRouletteSpin: (picks: RoulettePick[], stake: RouletteStake) => RouletteResult | null; sandbox: boolean; onSandbox: (enabled: boolean) => void; onResetSandbox: () => void }) {
   const member = team.members.find(member => member.current)!;
   const [editing, setEditing] = useState<{ slot: EquipmentSlot | null } | null>(null);
+  const [roulettePerson, setRoulettePerson] = useState<TeamMember['person'] | null>(null);
   useEffect(() => { setEditing(null); }, [member.person]);
   const level = levelProgress(member.xp);
   const wallet = avatarWallet(state), balance = walletBalance(wallet);
@@ -86,12 +89,13 @@ export function AvatarProfile({ state, team, onChange, sandbox, sandboxAvailable
     {sandboxAvailable && <section className="avatar-sandbox-control"><label className="toggle-row"><span><strong>Liberar equipamentos para teste</strong><small>Teste todos os itens sem gastar as moedas do sandbox. Desative para simular compras normalmente.</small></span><input type="checkbox" role="switch" aria-label="Modo sandbox neste aparelho" checked={sandbox} onChange={event => onSandbox(event.target.checked)} /></label>{sandbox && <div className="sandbox-status"><span><Sparkles size={13} />Todos os itens liberados para testar</span><button className="text-button" onClick={onResetSandbox}>Voltar ao meu avatar</button></div>}</section>}<div className="profile-showcase"><AvatarArt avatar={member.avatar} className="profile-miniature" /></div>
     <div className="profile-identity"><h2>{planLabels[member.person]}</h2><span className="avatar-level-badge">Nível {level.level}</span><span className="profile-you">Você</span></div>
     <div className="profile-xp"><div><span>{level.current} / {LEVEL_XP} XP</span><small>{member.xp.toLocaleString('pt-BR')} XP no total</small></div><div className="game-meter" role="progressbar" aria-label="Progresso do nível" aria-valuemin={0} aria-valuemax={LEVEL_XP} aria-valuenow={level.current}><span style={{ width: `${level.current / LEVEL_XP * 100}%` }} /></div></div>
-    <section className="profile-equipment"><div className="avatar-section-heading"><h2>Equipamentos</h2><span className="coin-balance"><Coins size={14} /><b>{balance} moedas</b></span></div><div className="profile-equipment-slots no-next-reward">{(Object.keys(slotNames) as EquipmentSlot[]).map(slot => {
+    <section className="profile-equipment"><div className="avatar-section-heading"><h2>Equipamentos</h2><div className="profile-roulette-actions"><span className="coin-balance"><Coins size={14} /><b>{balance} moedas</b></span><button type="button" className="secondary roulette-link" onClick={() => setRoulettePerson(member.person)}>Roleta</button></div></div><div className="profile-equipment-slots no-next-reward">{(Object.keys(slotNames) as EquipmentSlot[]).map(slot => {
       const item = avatarEquipment[slot].find(item => item.id === (member.avatar[slot] ?? 'none'))!;
       return <button key={slot} onClick={() => setEditing({ slot })} aria-label={`Personalizar ${slotNames[slot]}, ${item.name}`}><strong>{slotNames[slot]}</strong><EquipmentArt slot={slot} id={item.id} /><small>{item.id === 'none' ? 'Escolher' : item.name}</small></button>;
     })}</div><button className="primary full-width" onClick={() => setEditing({ slot: null })}><Pencil size={17} />Personalizar avatar</button><p className="shop-earning-note">10 XP = 1 moeda ao finalizar um treino. O XP continua contando para o nível.</p></section>
     {!APP_DEMO && <><p className={`avatar-share-status avatar-share-${team.avatarStatus}`} role="status">{({ local: 'Salve seu visual para compartilhar com a equipe.', syncing: 'Compartilhando avatar…', synced: 'Avatar compartilhado com a equipe.', offline: 'Avatar salvo neste aparelho. Será enviado ao reconectar.', error: 'Não foi possível compartilhar o avatar. Tentaremos novamente.', stale: 'Há um visual mais recente na nuvem. Salve seu avatar para atualizar.', sandbox: 'Avatar de teste: não é enviado à equipe.' })[team.avatarStatus]}{(team.avatarStatus === 'error' || team.avatarStatus === 'offline') && <button className="text-button" onClick={team.refresh}>Tentar novamente</button>}</p>
     </>}<AvatarTeam team={team} /><p className="team-backup-caption">{APP_DEMO ? 'Perfis fictícios da demonstração.' : 'Avatares e níveis atualizados automaticamente. Apenas o seu perfil pode ser personalizado.'}</p>
     {editing && <AvatarCustomizer key={member.person} member={member} wallet={wallet} onChange={onChange} onClose={() => setEditing(null)} initialSlot={editing.slot} sandbox={sandbox} />}
+    {roulettePerson === member.person && <RouletteGame avatar={member.avatar} balance={balance} onSpin={onRouletteSpin} onClose={() => setRoulettePerson(null)} />}
   </div>;
 }

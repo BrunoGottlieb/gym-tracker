@@ -197,6 +197,7 @@ export interface AvatarWallet {
   awards: Record<string, number>;
   purchases: Record<string, number>;
   gifts: string[];
+  rouletteNet?: number;
 }
 export const COIN_XP = 10;
 export const equipmentKey = (slot: EquipmentSlot, id: string) => `${slot}:${id}`;
@@ -210,7 +211,7 @@ export function avatarWallet(state: AppState, person = state.selectedPlan ?? 'or
   const gifts = (Object.keys(avatarEquipment) as EquipmentSlot[]).filter(slot => (equipmentItem(slot, legacy[slot] ?? 'none')?.price ?? 0) > 0).map(slot => equipmentKey(slot, legacy[slot]!));
   return { awards, purchases: {}, gifts };
 }
-export const walletBalance = (wallet: AvatarWallet) => Object.values(wallet.awards).reduce((a, b) => a + b, 0) - Object.values(wallet.purchases).reduce((a, b) => a + b, 0);
+export const walletBalance = (wallet: AvatarWallet) => Object.values(wallet.awards).reduce((a, b) => a + b, 0) - Object.values(wallet.purchases).reduce((a, b) => a + b, 0) + (wallet.rouletteNet ?? 0);
 export function ownsEquipment(wallet: AvatarWallet, slot: EquipmentSlot, id: string) {
   const item = equipmentItem(slot, id), key = equipmentKey(slot, id);
   return !!item && (item.price === 0 || Object.hasOwn(wallet.purchases, key) || wallet.gifts.includes(key));
@@ -239,7 +240,7 @@ export function awardWorkoutCoins(state: AppState, session: Session): AppState['
 export function validAvatarWallets(value: unknown) {
   const amount = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= 100000000;
   const knownKey = (key: string) => (Object.keys(avatarEquipment) as EquipmentSlot[]).some(slot => avatarEquipment[slot].some(item => equipmentKey(slot, item.id) === key));
-  return value === undefined || (record(value) && Object.entries(value).every(([person, wallet]) => Object.hasOwn(defaultAvatars, person) && record(wallet) && record(wallet.awards) && Object.keys(wallet.awards).length <= 10000 && Object.entries(wallet.awards).every(([id, n]) => id.length > 0 && id.length <= 160 && amount(n)) && record(wallet.purchases) && Object.entries(wallet.purchases).every(([key, n]) => knownKey(key) && amount(n)) && Array.isArray(wallet.gifts) && wallet.gifts.every(key => typeof key === 'string' && knownKey(key)) && new Set(wallet.gifts).size === wallet.gifts.length && walletBalance(wallet as unknown as AvatarWallet) >= 0));
+  return value === undefined || (record(value) && Object.entries(value).every(([person, wallet]) => Object.hasOwn(defaultAvatars, person) && record(wallet) && record(wallet.awards) && Object.keys(wallet.awards).length <= 10000 && Object.entries(wallet.awards).every(([id, n]) => id.length > 0 && id.length <= 160 && amount(n)) && record(wallet.purchases) && Object.entries(wallet.purchases).every(([key, n]) => knownKey(key) && amount(n)) && Array.isArray(wallet.gifts) && wallet.gifts.every(key => typeof key === 'string' && knownKey(key)) && new Set(wallet.gifts).size === wallet.gifts.length && (wallet.rouletteNet === undefined || (typeof wallet.rouletteNet === 'number' && amount(Math.abs(wallet.rouletteNet)))) && walletBalance(wallet as unknown as AvatarWallet) >= 0));
 }
 
 export interface TeamProfile { person: RoutinePlan; avatar: AvatarConfig; xp: number; updatedAt?: string }
