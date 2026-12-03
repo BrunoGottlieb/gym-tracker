@@ -1,5 +1,7 @@
 /** Existing two-frame demonstrations, shared by every profile and workout. */
 export const animatedExercises: Record<string, number> = {
+  'horizontal-leg-press': 65, 'straight-arm-pulldown': 9,
+  'incline-curl': 28, 'romanian-deadlift': 15,
   'machine-ab-crunch': 69, 'ab-wheel-rollout': 70,
   'bench-press': 0, 'incline-dumbbell': 21, 'pec-deck': 2, 'parallel-bar-dips': 36,
   'rope-pushdown': 3, 'bar-pushdown': 23, 'front-plank': 54,

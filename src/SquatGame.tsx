@@ -4,7 +4,6 @@ import { APP_SANDBOX, squatRecordKey } from './appSandbox';
 import type { RoutinePlan } from './types';
 import './squatGame.css';
 
-const roundLimit = 60_000;
 const halfWindow = (score: number) => Math.max(.024, .073 - score * .004);
 const traverseTime = (score: number) => Math.max(555, 1250 - score * 57);
 
@@ -17,7 +16,6 @@ function nextTarget(previous?: number) {
 }
 
 type Attempt = {
-  started: number;
   frameAt: number;
   distance: number;
   visiblePosition: number;
@@ -128,7 +126,6 @@ export function SquatGame({ available, endAt, person, onOpenRanking, onScore }: 
       const current = attempt.current;
       if (!current) return;
       if (restExpired()) { finish('Descanso encerrado'); return; }
-      if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
       // Keep each step shorter than the band so it remains hittable on slow displays.
       const maxStep = halfWindow(current.level) * 1.5;
       const step = Math.min(maxStep, Math.max(0, now - current.frameAt) / traverseTime(current.level));
@@ -156,7 +153,7 @@ export function SquatGame({ available, endAt, person, onOpenRanking, onScore }: 
     const current = attempt.current;
     if (!current) {
       const firstTarget = nextTarget(target);
-      attempt.current = { started: now, frameAt: now, distance: 0, visiblePosition: 0, score: 0, level: 0, target: firstTarget, feedbackAt: -Infinity };
+      attempt.current = { frameAt: now, distance: 0, visiblePosition: 0, score: 0, level: 0, target: firstTarget, feedbackAt: -Infinity };
       setTarget(firstTarget);
       setLevel(0);
       setFeedback(undefined);
@@ -168,7 +165,6 @@ export function SquatGame({ available, endAt, person, onOpenRanking, onScore }: 
       setView({ status: 'playing', score: 0, message: '' });
       return;
     }
-    if (now - current.started >= roundLimit) { finish('Um minuto de jogo'); return; }
     // Judge the same marker position that was drawn, even if input arrives
     // before the next animation frame has been delivered.
     const hit = isOnTarget(current);
