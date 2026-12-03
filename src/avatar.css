@@ -31,6 +31,7 @@
 .avatar-face-layer.face-ski-goggles{transform:translate(-2.6%,-7.5%) scale(.8);transform-origin:53% 34%}
 .avatar-face-layer.face-war-paint{transform:translate(-2.3%,-7.5%) scaleX(.94);transform-origin:53% 42%}
 .avatar-face-layer.face-round-glasses{transform:translate(-2.8%,-5.8%) scale(.92);transform-origin:53% 34%}
+.avatar-face-layer.face-cinema-3d{transform:translateX(-1.5%)}
 .avatar-head-layer.head-french-beret { transform: translateY(-3.5%); }
 .avatar-head-layer.head-bucket-hat { transform: translateY(-4.5%); }
 .avatar-head-layer.head-pirate-hat { transform: translateY(-4%); }

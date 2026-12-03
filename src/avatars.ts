@@ -117,7 +117,7 @@ export const avatarEquipment = {
     { id: 'aviator-jacket', name: 'Jaqueta de piloto com gola de lã', level: 20, price: 145, color: '#8C563B' },
     { id: 'lightning-band-tee', name: 'Camiseta de banda com raio', level: 10, price: 70, color: '#3B3440' },
     { id: 'chef-apron', name: 'Avental de chef sobre camiseta', level: 13, price: 90, color: '#32636A' },
-    { id: 'samurai-armor', name: 'Armadura samurai', level: 24, price: 170, color: '#8D343C' },
+    { id: 'samurai-armor', name: 'Armadura samurai', level: 24, price: 130, color: '#8D343C' },
     { id: 'detective-coat', name: 'Casaco de detetive', level: 17, price: 120, color: '#B99165' },
     { id: 'baseball-uniform', name: 'Uniforme de beisebol', level: 12, price: 80, color: '#E4D9C6' },
   ],
