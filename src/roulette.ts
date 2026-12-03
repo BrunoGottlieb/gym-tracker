@@ -7,7 +7,7 @@ export const rouletteBets = [
   [{ id: 'even', label: 'Par' }, { id: 'odd', label: 'Ímpar' }],
   [{ id: 'low', label: '1–18' }, { id: 'high', label: '19–36' }],
 ] as const;
-export const rouletteStakes = [1, 2, 4] as const;
+export const rouletteStakes = [1, 2, 4, 8, 16] as const;
 export type RoulettePick = typeof rouletteBets[number][number]['id'];
 export type RouletteStake = typeof rouletteStakes[number];
 export const rouletteColor = (number: number) => number === 0 ? 'green' : rouletteWheel.indexOf(number as typeof rouletteWheel[number]) % 2 === 1 ? 'red' : 'black';

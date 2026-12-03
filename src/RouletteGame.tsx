@@ -58,9 +58,9 @@ export function RouletteGame({ avatar, balance, onSpin, onClose }: {
     const finalWheel = normalize(finalBall - pocketIndex * step);
     const from = angles.current;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reduced ? 350 : 8800;
-    const wheelEnd = from.wheel + 360 * 3 + normalize(finalWheel - from.wheel);
-    const ballEnd = from.ball - 360 * 7 - normalize(from.ball - finalBall);
+    const duration = reduced ? 350 : 11500;
+    const wheelEnd = from.wheel + 360 * 4 + normalize(finalWheel - from.wheel);
+    const ballEnd = from.ball - 360 * 8 - normalize(from.ball - finalBall);
     wheel.current.style.transform = rotate(finalWheel);
     orbit.current.style.transform = rotate(finalBall);
     ball.current.style.top = '20%';
