@@ -82,7 +82,7 @@ export const avatarEquipment = {
     { id: 'ninja-mask', name: 'Máscara ninja', level: 15, price: 85, color: '#303342' },
     { id: 'jason-mask', name: 'Máscara do Jason', level: 18, price: 110, color: '#D7C8AC' },
     { id: 'green-mask', name: 'Máscara do Máskara', level: 20, price: 125, color: '#66AA4B' },
-    { id: 'hex-glasses', name: 'Óculos hexagonais', level: 10, price: 65, color: '#D6B467' },
+    { id: 'hex-glasses', name: 'Óculos hexagonais', level: 10, price: 35, color: '#D6B467' },
   ],
   facialHair: [
     { id: 'none', name: 'Sem bigode', level: 1, price: 0, color: '#DCE3F4' },
