@@ -80,6 +80,9 @@ export const avatarEquipment = {
     { id: 'cinema-3d', name: 'Óculos 3D de cinema', level: 7, price: 35, color: '#D55C68' },
     { id: 'lab-goggles', name: 'Óculos de laboratório', level: 10, price: 55, color: '#8BC4DF' },
     { id: 'ninja-mask', name: 'Máscara ninja', level: 15, price: 85, color: '#303342' },
+    { id: 'jason-mask', name: 'Máscara do Jason', level: 18, price: 110, color: '#D7C8AC' },
+    { id: 'green-mask', name: 'Máscara do Máskara', level: 20, price: 125, color: '#66AA4B' },
+    { id: 'hex-glasses', name: 'Óculos hexagonais', level: 10, price: 65, color: '#D6B467' },
   ],
   facialHair: [
     { id: 'none', name: 'Sem bigode', level: 1, price: 0, color: '#DCE3F4' },
@@ -94,6 +97,9 @@ export const avatarEquipment = {
     { id: 'wizard-ring-beard', name: 'Barba de mago com duas argolas', level: 20, price: 125, color: '#4A3029' },
     { id: 'dali-moustache', name: 'Bigode estilo Dalí', level: 8, price: 45, color: '#4A3029' },
     { id: 'ducktail-beard', name: 'Barba pontuda estilo ducktail', level: 13, price: 80, color: '#4A3029' },
+    { id: 'beard-stubble', name: 'Barba por fazer', level: 4, price: 15, color: '#4A3029' },
+    { id: 'imperial-beard', name: 'Barba imperial', level: 15, price: 85, color: '#4A3029' },
+    { id: 'wide-sideburns', name: 'Costeletas largas', level: 9, price: 45, color: '#4A3029' },
   ],
   shirt: [
     { id: 'blue', name: 'Regata azul', level: 1, price: 0, color: '#5277EC' },
@@ -143,6 +149,9 @@ export const avatarEquipment = {
     { id: 'coach-whistle', name: 'Cordão com apito de treinador', level: 6, price: 30, color: '#AEBBC8' },
     { id: 'neck-kerchief', name: 'Bandana no pescoço', level: 8, price: 40, color: '#A44D3E' },
     { id: 'crossbody-canteen', name: 'Cantil com alça transversal', level: 11, price: 65, color: '#6D794E' },
+    { id: 'neck-camera', name: 'Câmera pendurada no pescoço', level: 12, price: 75, color: '#7CA5A0' },
+    { id: 'gym-gloves', name: 'Luvas de musculação', level: 6, price: 35, color: '#424C64' },
+    { id: 'champion-sash', name: 'Faixa de campeão diagonal', level: 17, price: 95, color: '#4B62B2' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;
