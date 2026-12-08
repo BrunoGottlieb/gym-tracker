@@ -21,13 +21,13 @@ function funded() {
   return state;
 }
 
-it('claims the Christmas hat in November or December and keeps it after the offer in São Paulo', () => {
+it('claims the Christmas hat only in December and keeps it after the offer in São Paulo', () => {
   const november = Date.parse('2026-12-01T02:59:59Z');
   const december = november + 1000;
   const january = Date.parse('2027-01-01T03:00:00Z');
   const state = funded();
   const draft = { ...defaultAvatars.original, head: 'santa-hat' as const };
-  expect(outfitCart(avatarWallet(state), draft, november)[0].price).toBe(0);
+  expect(outfitCart(avatarWallet(state), draft, november)[0].price).toBe(60);
   expect(outfitCart(avatarWallet(state), draft, december)[0].price).toBe(0);
   expect(outfitCart(avatarWallet(state), draft, january - 1)[0].price).toBe(0);
   expect(outfitCart(avatarWallet(state), draft, january)[0].price).toBe(60);
