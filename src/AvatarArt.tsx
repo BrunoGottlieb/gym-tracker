@@ -90,7 +90,7 @@ function ForegroundHands({ file, sleeves }: { file: string; sleeves: boolean }) 
 
 export const AvatarArt = memo(function AvatarArt({ avatar, portrait = false, waistUp = false, className = '' }: { avatar: AvatarConfig; portrait?: boolean; waistUp?: boolean; className?: string }) {
   const layers = avatarLayers(avatar);
-  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'jester-hat', 'santa-hat'].includes(avatar.head)
+  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'jester-hat', 'santa-hat', 'firefighter-helmet', 'detective-hat'].includes(avatar.head)
     || (avatar.head === 'none' && ['long-topknot', 'punk-mohawk', 'retro-pompadour', 'high-pigtails'].includes(avatar.hair));
   return <span className={`avatar-art ${portrait ? 'avatar-portrait' : ''} ${waistUp ? 'avatar-waist-up' : ''} ${tallHead ? 'has-tall-head' : ''} ${className}`} aria-hidden="true" data-avatar-renderer="images" data-avatar-hair={avatar.hair} data-avatar-head={avatar.head}>
     <span className="avatar-composition">{layers.map(layer => {
