@@ -54,6 +54,9 @@ export const avatarEquipment = {
     { id: 'jester-hat', name: 'Chapéu de bobo da corte', level: 17, price: 110, color: '#8B60BA' },
     { id: 'engineer-cap', name: 'Boné de maquinista', level: 8, price: 45, color: '#6F86A7' },
     { id: 'detective-hat', name: 'Chapéu de detetive', level: 12, price: 75, color: '#8C623F' },
+    { id: 'firefighter-helmet', name: 'Capacete de bombeiro', level: 14, price: 100, color: '#BC3A38' },
+    { id: 'beekeeper-hat', name: 'Chapéu de apicultor', level: 12, price: 90, color: '#EEE3C6' },
+    { id: 'santa-hat', name: 'Gorro de Natal', level: 1, price: 60, color: '#C83E4B' },
   ],
   face: [
     { id: 'none', name: 'Sem acessório no rosto', level: 1, price: 0, color: '#DCE3F4' },
@@ -120,6 +123,9 @@ export const avatarEquipment = {
     { id: 'samurai-armor', name: 'Armadura samurai', level: 24, price: 130, color: '#8D343C' },
     { id: 'detective-coat', name: 'Casaco de detetive', level: 17, price: 120, color: '#B99165' },
     { id: 'baseball-uniform', name: 'Uniforme de beisebol', level: 12, price: 80, color: '#E4D9C6' },
+    { id: 'wizard-robe', name: 'Manto de mago', level: 19, price: 140, color: '#54417D' },
+    { id: 'yellow-raincoat', name: 'Jaqueta de chuva amarela', level: 12, price: 85, color: '#EFB841' },
+    { id: 'matrix-coat', name: 'Sobretudo estilo Matrix', level: 20, price: 150, color: '#292B31' },
   ],
   extra: [
     { id: 'none', name: 'Sem extra', level: 1, price: 0, color: '#DCE3F4' },
@@ -205,6 +211,9 @@ export interface AvatarWallet {
 export const COIN_XP = 10;
 export const equipmentKey = (slot: EquipmentSlot, id: string) => `${slot}:${id}`;
 export const equipmentItem = (slot: EquipmentSlot, id: string) => avatarEquipment[slot].find(item => item.id === id);
+const shopMonth = new Intl.DateTimeFormat('pt-BR', { month: '2-digit', timeZone: 'America/Sao_Paulo' });
+export const equipmentPrice = (item: { id: string; price: number }, now = Date.now()) =>
+  item.id === 'santa-hat' && shopMonth.format(now) === '11' ? 0 : item.price;
 export function avatarWallet(state: AppState, person = state.selectedPlan ?? 'original'): AvatarWallet {
   if (state.avatarWallets?.[person]) return state.avatarWallets[person];
   const awards: Record<string, number> = {};
@@ -219,21 +228,21 @@ export function ownsEquipment(wallet: AvatarWallet, slot: EquipmentSlot, id: str
   const item = equipmentItem(slot, id), key = equipmentKey(slot, id);
   return !!item && (item.price === 0 || Object.hasOwn(wallet.purchases, key) || wallet.gifts.includes(key));
 }
-export function outfitCart(wallet: AvatarWallet, avatar: AvatarConfig) {
+export function outfitCart(wallet: AvatarWallet, avatar: AvatarConfig, now = Date.now()) {
   return (Object.keys(avatarEquipment) as EquipmentSlot[]).flatMap(slot => {
     const item = equipmentItem(slot, avatar[slot] ?? 'none');
-    return item && !ownsEquipment(wallet, slot, item.id) ? [{ ...item, slot, key: equipmentKey(slot, item.id) }] : [];
+    return item && !ownsEquipment(wallet, slot, item.id) ? [{ ...item, price: equipmentPrice(item, now), slot, key: equipmentKey(slot, item.id) }] : [];
   });
 }
-export function buyAvatarOutfit(state: AppState, patch: Partial<AvatarConfig>): AppState {
+export function buyAvatarOutfit(state: AppState, patch: Partial<AvatarConfig>, { now = Date.now(), maxCost = Infinity } = {}): AppState {
   if (Object.keys(patch).some(key => !Object.hasOwn(defaultAvatars.original, key) && !Object.hasOwn(avatarEquipment, key))) return state;
   const person = state.selectedPlan ?? 'original';
   const avatar = { ...profileAvatar(state), ...patch };
   if (!validAvatar(avatar)) return state;
-  const wallet = avatarWallet(state), cart = outfitCart(wallet, avatar);
-  if (cart.reduce((sum, item) => sum + item.price, 0) > walletBalance(wallet)) return state;
+  const wallet = avatarWallet(state), cart = outfitCart(wallet, avatar, now);
+  if (cart.reduce((sum, item) => sum + item.price, 0) > Math.min(maxCost, walletBalance(wallet))) return state;
   const purchases = { ...wallet.purchases, ...Object.fromEntries(cart.map(item => [item.key, item.price])) };
-  return { ...state, avatars: { ...state.avatars, [person]: avatar }, avatarChangedAt: { ...state.avatarChangedAt, [person]: Date.now() }, avatarWallets: { ...state.avatarWallets, [person]: { ...wallet, purchases } } };
+  return { ...state, avatars: { ...state.avatars, [person]: avatar }, avatarChangedAt: { ...state.avatarChangedAt, [person]: now }, avatarWallets: { ...state.avatarWallets, [person]: { ...wallet, purchases } } };
 }
 export function awardWorkoutCoins(state: AppState, session: Session): AppState['avatarWallets'] {
   const person = session.person ?? 'original', wallet = avatarWallet(state, person);

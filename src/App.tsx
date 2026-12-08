@@ -266,11 +266,11 @@ export default function App() {
       setError('Não foi possível recomeçar a demonstração. Tente novamente.');
     }
   }
-  function customizeAvatar(patch: Partial<AvatarConfig>) {
+  function customizeAvatar(patch: Partial<AvatarConfig>, maxCost: number) {
     if (avatarSandbox.enabled) { avatarSandbox.change(patch); return true; }
     const current = stateRef.current;
     if (!current) return false;
-    const next = buyAvatarOutfit(current, patch);
+    const next = buyAvatarOutfit(current, patch, { maxCost });
     if (next === current) return false;
     commit(() => next);
     return true;

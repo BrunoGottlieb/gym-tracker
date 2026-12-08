@@ -26,13 +26,13 @@ function ForegroundHeadgear({ layer }: { layer: AvatarLayer }) {
   </svg>;
 }
 
-function SleevedBase({ layer, suit }: { layer: AvatarLayer; suit: boolean }) {
+function SleevedBase({ layer, suit, openFront = false }: { layer: AvatarLayer; suit: boolean; openFront?: boolean }) {
   const id = `sleeved-base-${useId().replace(/:/g, '')}`;
   return <svg className={layer.className} data-layer={layer.id} viewBox="0 0 1254 1254" aria-hidden="true">
     <defs>
       <filter id={`${id}-skin`} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  20 0 -20 0 0" /><feComponentTransfer><feFuncA type="discrete" tableValues="0 1" /></feComponentTransfer></filter>
       <clipPath id={`${id}-wrists`}><rect x="330" y="750" width="580" height="90" /></clipPath>
-      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="white" /><rect x="330" y="525" width="580" height="225" fill="black" /><image href={avatarAsset(layer.file)} width="1254" height="1254" filter={`url(#${id}-skin)`} clipPath={`url(#${id}-wrists)`} /><rect x="535" y="525" width="180" height="55" fill="white" /><ellipse cx="490" cy="742" rx="21" ry="29" fill="white" /><ellipse cx="789" cy="742" rx="21" ry="29" fill="white" />{suit && <rect x="448" y="827" width="355" height="200" fill="black" />}</mask>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="white" /><rect x="330" y="525" width="580" height="225" fill="black" /><image href={avatarAsset(layer.file)} width="1254" height="1254" filter={`url(#${id}-skin)`} clipPath={`url(#${id}-wrists)`} /><rect x="535" y="525" width="180" height="55" fill="white" />{openFront && <rect x="575" y="550" width="141" height="220" fill="white" />}<ellipse cx="490" cy="742" rx="21" ry="29" fill="white" /><ellipse cx="789" cy="742" rx="21" ry="29" fill="white" />{suit && <rect x="448" y="827" width="355" height="200" fill="black" />}</mask>
     </defs>
     <image href={avatarAsset(layer.file)} width="1254" height="1254" mask={`url(#${id})`} />
   </svg>;
@@ -90,7 +90,7 @@ function ForegroundHands({ file, sleeves }: { file: string; sleeves: boolean }) 
 
 export const AvatarArt = memo(function AvatarArt({ avatar, portrait = false, waistUp = false, className = '' }: { avatar: AvatarConfig; portrait?: boolean; waistUp?: boolean; className?: string }) {
   const layers = avatarLayers(avatar);
-  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'jester-hat'].includes(avatar.head)
+  const tallHead = ['top-hat', 'crown', 'bunny-ears', 'cowboy-hat', 'wizard-hat', 'beanie', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'jester-hat', 'santa-hat'].includes(avatar.head)
     || (avatar.head === 'none' && ['long-topknot', 'punk-mohawk', 'retro-pompadour', 'high-pigtails'].includes(avatar.hair));
   return <span className={`avatar-art ${portrait ? 'avatar-portrait' : ''} ${waistUp ? 'avatar-waist-up' : ''} ${tallHead ? 'has-tall-head' : ''} ${className}`} aria-hidden="true" data-avatar-renderer="images" data-avatar-hair={avatar.hair} data-avatar-head={avatar.head}>
     <span className="avatar-composition">{layers.map(layer => {
@@ -100,7 +100,7 @@ export const AvatarArt = memo(function AvatarArt({ avatar, portrait = false, wai
           {coverall ? <CoverallBase layer={layer} gloves={avatar.shirt === 'astronaut-suit'} /> : <SleevedBase layer={layer} suit />}
           <NeckSkin file={layer.file} deepV={avatar.shirt === 'jiu-jitsu-gi'} />
         </Fragment>;
-        if (longSleevedShirts.has(avatar.shirt)) return <SleevedBase key={layer.id} layer={layer} suit={false} />;
+        if (longSleevedShirts.has(avatar.shirt)) return <SleevedBase key={layer.id} layer={layer} suit={false} openFront={avatar.shirt === 'wizard-robe' || avatar.shirt === 'yellow-raincoat'} />;
       }
       if (layer.mask === 'head-skin') return <ForegroundHead key={layer.id} layer={layer} />;
       if (layer.mask === 'hands') return !portrait && <ForegroundHands key={layer.id} file={layer.file} sleeves={longSleevedShirts.has(avatar.shirt) || fullCoveralls.has(avatar.shirt)} />;

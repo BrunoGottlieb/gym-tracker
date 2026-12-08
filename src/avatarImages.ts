@@ -67,6 +67,12 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
   'jester-hat': [390, 39, 489, 295],
   'engineer-cap': [413, 128, 417, 217],
   'detective-hat': [404, 122, 436, 222],
+  'firefighter-helmet': [384, 113, 476, 236],
+  'beekeeper-hat': [357, 116, 558, 439],
+  'santa-hat': [405, 48, 489, 306],
+  'wizard-robe': [352, 520, 550, 475],
+  'yellow-raincoat': [365, 519, 516, 295],
+  'matrix-coat': [365, 520, 522, 492],
   'samurai-armor': [375, 521, 503, 292],
   'detective-coat': [365, 521, 516, 284],
   'baseball-uniform': [369, 528, 510, 279],
@@ -93,9 +99,9 @@ export const backCollarCutouts: Readonly<Record<string, string>> = {
   'adventurer-cape': 'M527 508H742V534Q728 536 716 555L707 563H589Q571 550 554 546L529 537Z',
 };
 
-const clothing = new Set(['hoodie', 'skull-tee', 'leather-jacket', 'poncho', 'plaid-shirt', 'varsity-jacket', 'hawaiian-shirt', 'formal-suit', 'explorer-vest', 'retro-tee', 'basketball-jersey', 'mechanic-coveralls', 'beach-shirt', 'astronaut-suit', 'jiu-jitsu-gi', 'adventurer-cape', 'aviator-jacket', 'lightning-band-tee', 'chef-apron', 'samurai-armor', 'detective-coat', 'baseball-uniform']);
+const clothing = new Set(['hoodie', 'skull-tee', 'leather-jacket', 'poncho', 'plaid-shirt', 'varsity-jacket', 'hawaiian-shirt', 'formal-suit', 'explorer-vest', 'retro-tee', 'basketball-jersey', 'mechanic-coveralls', 'beach-shirt', 'astronaut-suit', 'jiu-jitsu-gi', 'adventurer-cape', 'aviator-jacket', 'lightning-band-tee', 'chef-apron', 'samurai-armor', 'detective-coat', 'baseball-uniform', 'wizard-robe', 'yellow-raincoat', 'matrix-coat']);
 export const fullCoveralls = new Set<string>(['mechanic-coveralls', 'astronaut-suit', 'jiu-jitsu-gi']);
-export const longSleevedShirts = new Set<string>(['hoodie', 'leather-jacket', 'plaid-shirt', 'varsity-jacket', 'formal-suit', 'aviator-jacket', 'detective-coat']);
+export const longSleevedShirts = new Set<string>(['hoodie', 'leather-jacket', 'plaid-shirt', 'varsity-jacket', 'formal-suit', 'aviator-jacket', 'detective-coat', 'wizard-robe', 'yellow-raincoat', 'matrix-coat']);
 const wristbands = new Set(['wristbands', 'goldbands']);
 const extraFile = (id: string) => wristbands.has(id) ? 'wristbands' : id === 'necktie' ? 'necktie-front-v2' : id;
 
@@ -106,7 +112,7 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (avatar.head === 'crown' || avatar.head === 'headphones') layers.push({ id: 'head-back', file: headFile, className: `avatar-head-layer avatar-head-back head-${avatar.head}` });
   const covered = avatar.head === 'astronaut-helmet';
   const hasBack = !covered && ['long', 'bob', 'ponytail', 'long-straight', 'long-curly'].includes(avatar.hair);
-  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat', 'jester-hat', 'engineer-cap', 'detective-hat'].includes(avatar.head);
+  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat', 'jester-hat', 'engineer-cap', 'detective-hat', 'firefighter-helmet', 'beekeeper-hat', 'santa-hat'].includes(avatar.head);
   const hairClass = `hair-tone-${avatar.hairColor}${underCap ? ' under-cap' : ''}`;
   if (avatar.extra === 'trail-backpack') layers.push({ id: 'extra-back', file: avatar.extra, className: 'avatar-backpack-back' });
   if (hasBack) layers.push({ id: 'hair-back', file: `hair-${avatar.hair}`, className: `avatar-hair-back ${hairClass}` });
