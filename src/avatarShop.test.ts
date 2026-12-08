@@ -21,21 +21,24 @@ function funded() {
   return state;
 }
 
-it('claims and keeps the Christmas hat at no cost in November in São Paulo', () => {
+it('claims the Christmas hat in November or December and keeps it after the offer in São Paulo', () => {
   const november = Date.parse('2026-12-01T02:59:59Z');
   const december = november + 1000;
+  const january = Date.parse('2027-01-01T03:00:00Z');
   const state = funded();
   const draft = { ...defaultAvatars.original, head: 'santa-hat' as const };
   expect(outfitCart(avatarWallet(state), draft, november)[0].price).toBe(0);
-  expect(outfitCart(avatarWallet(state), draft, december)[0].price).toBe(60);
-  expect(buyAvatarOutfit(state, draft, { now: december, maxCost: 0 })).toBe(state);
-  const claimed = buyAvatarOutfit(state, draft, { now: november, maxCost: 0 });
+  expect(outfitCart(avatarWallet(state), draft, december)[0].price).toBe(0);
+  expect(outfitCart(avatarWallet(state), draft, january - 1)[0].price).toBe(0);
+  expect(outfitCart(avatarWallet(state), draft, january)[0].price).toBe(60);
+  expect(buyAvatarOutfit(state, draft, { now: january, maxCost: 0 })).toBe(state);
+  const claimed = buyAvatarOutfit(state, draft, { now: december, maxCost: 0 });
   const restored = parseBackup(createBackup(claimed));
   expect(walletBalance(avatarWallet(restored))).toBe(500);
   expect(avatarWallet(restored).purchases['head:santa-hat']).toBe(0);
-  expect(outfitCart(avatarWallet(restored), draft, december)).toEqual([]);
+  expect(outfitCart(avatarWallet(restored), draft, january)).toEqual([]);
   expect(profileAvatar(restored).head).toBe('santa-hat');
-  const paid = buyAvatarOutfit(state, draft, { now: december, maxCost: 60 });
+  const paid = buyAvatarOutfit(state, draft, { now: january, maxCost: 60 });
   expect(walletBalance(avatarWallet(paid))).toBe(440);
 });
 describe('avatar coin shop', () => {

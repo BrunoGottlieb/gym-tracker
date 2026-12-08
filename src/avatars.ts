@@ -213,7 +213,7 @@ export const equipmentKey = (slot: EquipmentSlot, id: string) => `${slot}:${id}`
 export const equipmentItem = (slot: EquipmentSlot, id: string) => avatarEquipment[slot].find(item => item.id === id);
 const shopMonth = new Intl.DateTimeFormat('pt-BR', { month: '2-digit', timeZone: 'America/Sao_Paulo' });
 export const equipmentPrice = (item: { id: string; price: number }, now = Date.now()) =>
-  item.id === 'santa-hat' && shopMonth.format(now) === '11' ? 0 : item.price;
+  item.id === 'santa-hat' && ['11', '12'].includes(shopMonth.format(now)) ? 0 : item.price;
 export function avatarWallet(state: AppState, person = state.selectedPlan ?? 'original'): AvatarWallet {
   if (state.avatarWallets?.[person]) return state.avatarWallets[person];
   const awards: Record<string, number> = {};

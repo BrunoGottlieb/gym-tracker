@@ -130,6 +130,10 @@
 /* Fit headgear to the skull/ears rather than letting it float above the head. */
 .avatar-head-layer.head-headphones{transform:translateY(.2%) scaleX(.92)}
 .avatar-head-layer.head-crown{transform:translateY(-4%) scale(.86);transform-origin:50% 26%}
+.avatar-head-layer.head-santa-hat {
+  transform: translate(1%, 1.1%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 61.5% 100%, 61.5% 26%, 59% 25%, 58.9% 24.4%, 57% 23%, 54% 22.1%, 51% 21.5%, 47% 21.3%, 43% 21.6%, 40% 22.1%, 38% 22.8%, 36.8% 23.5%, 35.5% 24.8%, 35.5% 100%, 0 100%);
+}
 .avatar-head-layer.head-cowboy-hat{transform:translateY(-6%) scale(.92);transform-origin:50% 26%}
 .avatar-head-layer.head-bunny-ears{transform:translateY(-1%) scaleY(.82);transform-origin:50% 22%}
 .avatar-face-layer.face-deal-with-it{transform:translateY(-6.2%) scaleX(.81);transform-origin:53% 37%}
