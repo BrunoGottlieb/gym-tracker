@@ -157,11 +157,15 @@ export const avatarEquipment = {
     { id: 'none', name: 'Fundo padrão', level: 1, price: 0, color: '#DBE6FF' },
     { id: 'pico-ao-amanhecer', name: 'Pico ao Amanhecer', level: 1, price: 60, color: '#B0A0DC' },
     { id: 'floresta-luminosa', name: 'Floresta Luminosa', level: 1, price: 75, color: '#568E70' },
+    { id: 'fundo-do-mar', name: 'Fundo do Mar', level: 1, price: 80, color: '#48A9A6' },
     { id: 'jardim-de-outono', name: 'Jardim de Outono', level: 1, price: 85, color: '#C47A43' },
     { id: 'praia-dourada', name: 'Praia Dourada', level: 1, price: 90, color: '#E5AC7D' },
     { id: 'vale-nevado', name: 'Vale Nevado', level: 1, price: 95, color: '#8BB8D8' },
+    { id: 'dojo-ao-entardecer', name: 'Dojo ao Entardecer', level: 1, price: 100, color: '#BD855A' },
     { id: 'noite-estrelada', name: 'Noite Estrelada', level: 1, price: 110, color: '#414373' },
+    { id: 'terraco-da-cidade', name: 'Terraço da Cidade', level: 1, price: 115, color: '#787BA7' },
     { id: 'orbita-lunar', name: 'Órbita Lunar', level: 1, price: 125, color: '#8273B9' },
+    { id: 'aurora-boreal', name: 'Aurora Boreal', level: 1, price: 130, color: '#427C83' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;
