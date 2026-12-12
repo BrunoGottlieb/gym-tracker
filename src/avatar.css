@@ -149,6 +149,7 @@
 .avatar-face-layer.face-earrings{transform:translate(-1.35%,-5%) scaleX(1.1)}
 .avatar-facial-hair-layer.facial-hair-short-beard{clip-path:none;transform:translate(1%,-3.2%)}
 .avatar-facial-hair-layer:is(.facial-hair-beard-stubble,.facial-hair-imperial-beard,.facial-hair-wide-sideburns){clip-path:none}
+.avatar-facial-hair-layer:is(.facial-hair-lumberjack-beard,.facial-hair-walrus-moustache,.facial-hair-horseshoe-moustache){clip-path:none}
 .avatar-facial-hair-layer.facial-hair-long-beard{clip-path:none;transform:translate(1%,-3.8%) scaleY(.85);transform-origin:53% 39%}
 .avatar-shirt-layer.shirt-tone-poncho{transform:translateY(-2.3%) scaleY(.7)}
 .avatar-extra-layer.extra-tone-necktie{transform:translateY(-5%) scale(.85,.7);transform-origin:52% 50%}

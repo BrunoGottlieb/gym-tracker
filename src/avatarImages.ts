@@ -91,6 +91,15 @@ const equipmentFrames: Record<string, [number, number, number, number]> = {
   'lab-goggles': [495, 328, 319, 106],
   'ninja-mask': [496, 381, 300, 143],
   'crossbody-canteen': [457, 543, 363, 492],
+  'explorer-hat': [365, 130, 520, 220],
+  'viking-helmet': [421, 138, 460, 281],
+  'military-beret': [409, 120, 433, 198],
+  'lumberjack-beard': [476, 424, 351, 218],
+  'walrus-moustache': [560, 408, 224, 97],
+  'horseshoe-moustache': [581, 404, 181, 119],
+  'lifting-belt': [487, 728, 308, 89],
+  'gym-id-badge': [538, 530, 217, 240],
+  'captain-armband': [433, 550, 139, 112],
 };
 export const equipmentViewBox = (file: string) => equipmentFrames[file]?.join(' ') ?? '0 0 1254 1254';
 
@@ -123,7 +132,7 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
   if (avatar.head === 'crown' || avatar.head === 'headphones') layers.push({ id: 'head-back', file: headFile, className: `avatar-head-layer avatar-head-back head-${avatar.head}` });
   const covered = avatar.head === 'astronaut-helmet';
   const hasBack = !covered && ['long', 'bob', 'ponytail', 'long-straight', 'long-curly'].includes(avatar.hair);
-  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat', 'jester-hat', 'engineer-cap', 'detective-hat', 'firefighter-helmet', 'beekeeper-hat', 'santa-hat'].includes(avatar.head);
+  const underCap = ['cap', 'top-hat', 'cowboy-hat', 'beanie', 'wizard-hat', 'knight-helmet', 'trail-bandana', 'snow-pom-hat', 'french-beret', 'bucket-hat', 'pirate-hat', 'chef-hat', 'grand-wizard-hat', 'sailor-hat', 'jester-hat', 'engineer-cap', 'detective-hat', 'firefighter-helmet', 'beekeeper-hat', 'santa-hat', 'explorer-hat', 'viking-helmet', 'military-beret'].includes(avatar.head);
   const hairClass = `hair-tone-${avatar.hairColor}${underCap ? ' under-cap' : ''}`;
   if (avatar.extra === 'trail-backpack') layers.push({ id: 'extra-back', file: avatar.extra, className: 'avatar-backpack-back' });
   if (hasBack) layers.push({ id: 'hair-back', file: `hair-${avatar.hair}`, className: `avatar-hair-back ${hairClass}` });
