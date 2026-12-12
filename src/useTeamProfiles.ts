@@ -1,9 +1,10 @@
 import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { database } from './storage';
 import { parseBackup } from './domain';
 import { profileAvatar, validTeamProfile, type TeamProfile } from './avatars';
 import { personalXP, LEVEL_XP } from './gamification';
+import { equippedProfileTitle } from './profileTitles';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import type { AppState, RoutinePlan } from './types';
 import { mergeSharedAvatars, useSharedAvatars } from './useSharedAvatars';
@@ -16,15 +17,17 @@ export function profileFromBackup(payload: string, person: RoutinePlan, updatedA
   const state = parseBackup(payload);
   if ((state.selectedPlan ?? 'original') !== person) throw Error('Perfil diferente do solicitado.');
   const xp = personalXP(state.history, person);
-  return { person, xp, avatar: profileAvatar(state, person), updatedAt };
+  return { person, xp, avatar: profileAvatar(state, person), updatedAt, title: equippedProfileTitle(state, person) };
 }
 export function teamMembers(state: AppState, remote: TeamProfile[]): TeamMember[] {
   const current = state.selectedPlan ?? 'original';
   return people.map(person => {
     const cloud = remote.find(profile => profile.person === person);
-    const local = { person, xp: personalXP(state.history, person), avatar: profileAvatar(state, person) };
     const fromLocal = person === current || !cloud;
-    return { ...(fromLocal ? local : cloud), current: person === current, known: person === current || !!cloud || state.history.some(s => (s.person ?? 'original') === person) };
+    const profile = fromLocal ? {
+      person, xp: personalXP(state.history, person), avatar: profileAvatar(state, person), title: equippedProfileTitle(state, person),
+    } : cloud;
+    return { ...profile, current: person === current, known: person === current || !!cloud || state.history.some(s => (s.person ?? 'original') === person) };
   });
 }
 
@@ -76,7 +79,7 @@ export function useTeamProfiles(state: AppState | null) {
     const timer = setInterval(update, 60000);
     return () => { clearInterval(timer); window.removeEventListener('online', reconnect); document.removeEventListener('visibilitychange', update); };
   }, [refresh]);
-  const members = state ? teamMembers(state, mergeSharedAvatars(profiles, shared.profiles)) : [];
+  const members = useMemo(() => state ? teamMembers(state, mergeSharedAvatars(profiles, shared.profiles)) : [], [state, profiles, shared.profiles]);
   return { members: APP_DEMO ? members.map(member => ({
     ...member, known: true, xp: member.xp || (member.current ? 0 : member.person === 'sheet' ? LEVEL_XP * 2 : LEVEL_XP * 3),
   })) : members, avatarStatus: shared.status, loading, offline, refresh: () => { void refresh(true); shared.refresh(); } };

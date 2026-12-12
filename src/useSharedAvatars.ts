@@ -26,7 +26,10 @@ export function mergeSharedAvatars(backups: TeamProfile[], direct: SharedAvatar[
     // A delayed whole-backup upload may contain an older appearance even with
     // a newer server timestamp. The dedicated channel owns the shared look.
     const newerBackup = backup?.updatedAt && profile.updatedAt && Date.parse(backup.updatedAt) > Date.parse(profile.updatedAt);
-    merged.set(profile.person, { ...profile, xp: newerBackup ? backup.xp : profile.xp });
+    merged.set(profile.person, {
+      ...profile, xp: newerBackup ? backup.xp : profile.xp,
+      ...(backup?.title ? { title: backup.title } : {}),
+    });
   }
   return [...merged.values()];
 }

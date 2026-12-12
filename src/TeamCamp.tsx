@@ -1,5 +1,6 @@
 import { Check, Flame, Moon, RefreshCw } from 'lucide-react';
 import { AvatarArt } from './AvatarArt';
+import { ProfileTitleBadge } from './ProfileTitlePanel';
 import { MinimalBonfire } from './MinimalBonfire';
 import { levelProgress } from './gamification';
 import { holidayName } from './holidays';
@@ -38,7 +39,7 @@ export function TeamCamp({ cloud, team, state }: { cloud: CloudStreakController;
     </div>
     <div className="camp-members">{members.map(member => <div className="camp-member" key={member.person}>
       <span className={`camp-member-status ${member.done ? 'done' : member.rest ? 'rest' : ''}`}>{member.done ? <Check size={15} /> : member.rest ? <Moon size={15} /> : <span className="camp-pending-dot" />}</span>
-      <div><strong>{planLabels[member.person]}</strong><span>{status(member)}</span></div>
+      <div><strong>{planLabels[member.person]}</strong><span>{status(member)}</span><ProfileTitleBadge id={member.title} /></div>
       {member.done && member.person !== person && <div className="camp-reaction-buttons" role="group" aria-label={`Reagir ao treino de ${planLabels[member.person]}`}>
         {(['fire', 'fist'] as const).map(reaction => <button key={reaction} type="button" disabled={pending}
           aria-pressed={reactions.some(entry => entry.sender === person && entry.recipient === member.person && entry.reaction === reaction)}

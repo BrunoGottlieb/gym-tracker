@@ -269,7 +269,7 @@ export function validAvatarWallets(value: unknown) {
   return value === undefined || (record(value) && Object.entries(value).every(([person, wallet]) => Object.hasOwn(defaultAvatars, person) && record(wallet) && record(wallet.awards) && Object.keys(wallet.awards).length <= 10000 && Object.entries(wallet.awards).every(([id, n]) => id.length > 0 && id.length <= 160 && amount(n)) && record(wallet.purchases) && Object.entries(wallet.purchases).every(([key, n]) => knownKey(key) && amount(n)) && Array.isArray(wallet.gifts) && wallet.gifts.every(key => typeof key === 'string' && knownKey(key)) && new Set(wallet.gifts).size === wallet.gifts.length && (wallet.rouletteNet === undefined || (typeof wallet.rouletteNet === 'number' && amount(Math.abs(wallet.rouletteNet)))) && validRouletteHistory(wallet.rouletteHistory) && walletBalance(wallet as unknown as AvatarWallet) >= 0));
 }
 
-export interface TeamProfile { person: RoutinePlan; avatar: AvatarConfig; xp: number; updatedAt?: string }
+export interface TeamProfile { person: RoutinePlan; avatar: AvatarConfig; xp: number; updatedAt?: string; title?: import('./profileTitles').ProfileTitleId }
 export function validTeamProfile(value: unknown): value is TeamProfile {
   return record(value) && typeof value.person === 'string' && Object.hasOwn(defaultAvatars, value.person) && validAvatar(value.avatar) && typeof value.xp === 'number' && Number.isSafeInteger(value.xp) && value.xp >= 0 && (value.updatedAt === undefined || (typeof value.updatedAt === 'string' && Number.isFinite(Date.parse(value.updatedAt))));
 }

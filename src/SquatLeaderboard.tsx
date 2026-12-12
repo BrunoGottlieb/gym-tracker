@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Bell, RefreshCw, Trophy, X } from 'lucide-react';
 import { APP_DEMO, APP_SANDBOX } from './appSandbox';
 import { AvatarArt } from './AvatarArt';
+import { ProfileTitleBadge } from './ProfileTitlePanel';
 import { defaultAvatars, type TeamProfile } from './avatars';
 import { planLabels } from './routinePlans';
 import { streakPeople } from './streaks';
@@ -21,11 +22,13 @@ export function SquatLeaderboard({ leaderboard, person, members }: { leaderboard
   const [period, setPeriod] = useState<RankingPeriod>('daily');
   const id = useId();
   const listing = leaderboard.rankings?.[period];
-  const rows = streakPeople.map(profile => ({
-    person: profile,
-    avatar: members.find(member => member.person === profile)?.avatar ?? defaultAvatars[profile],
-    score: listing?.find(entry => entry.person === profile)?.score ?? 0,
-  })).sort((a, b) => b.score - a.score);
+  const rows = streakPeople.map(profile => {
+    const member = members.find(member => member.person === profile);
+    return {
+      person: profile, avatar: member?.avatar ?? defaultAvatars[profile], title: member?.title,
+      score: listing?.find(entry => entry.person === profile)?.score ?? 0,
+    };
+  }).sort((a, b) => b.score - a.score);
   return <div className="squat-leaderboard">
     <div className="squat-leader-hero">
       <Trophy size={24} aria-hidden="true" />
@@ -53,7 +56,7 @@ export function SquatLeaderboard({ leaderboard, person, members }: { leaderboard
           return <li key={row.person}>
             <span className={rank === 1 ? 'first' : ''} aria-label={rank === null ? 'Sem pontuação' : undefined}>{rank === null ? '–' : `${rank}º`}</span>
             <div className="squat-leader-avatar"><AvatarArt avatar={row.avatar} portrait /></div>
-            <strong>{planLabels[row.person]} {row.person === person && <small>Tu</small>}</strong>
+            <div className="squat-leader-identity"><strong>{planLabels[row.person]} {row.person === person && <small>Tu</small>}</strong><ProfileTitleBadge id={row.title} /></div>
             <b>{listing ? <>{row.score} <small>{row.score === 1 ? 'ponto' : 'pontos'}</small></> : '–'}</b>
           </li>;
         })}
