@@ -19,6 +19,8 @@ export const auraRewards = [
   { id: 'rose', name: 'Brilho rosa', level: 12, color: '#FFA4CE' },
   { id: 'ocean', name: 'Brilho oceano', level: 15, color: '#6EE7F5' },
   { id: 'crimson', name: 'Brilho rubi', level: 20, color: '#FF8792' },
+  { id: 'olive', name: 'Brilho oliva', level: 25, color: '#B6C66B' },
+  { id: 'onyx', name: 'Brilho ônix', level: 30, color: '#24262C' },
 ] as const;
 export type RewardAura = typeof auraRewards[number]['id'];
 

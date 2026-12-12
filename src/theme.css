@@ -28,6 +28,8 @@
 .app-shell[data-aura-theme=rose] { --green: #9c366e; --theme-highlight: #a84a80; }
 .app-shell[data-aura-theme=ocean] { --green: #126d83; --theme-highlight: #237a92; }
 .app-shell[data-aura-theme=crimson] { --green: #a13048; --theme-highlight: #b2465b; }
+.app-shell[data-aura-theme=olive] { --green: #485617; --theme-highlight: #5f6d26; }
+.app-shell[data-aura-theme=onyx] { --green: #24262c; --theme-highlight: #474b56; }
 .app-shell[data-aura-theme]:not([data-aura-theme=blue]) {
   --green-dark: color-mix(in srgb, var(--green) 82%, black);
   --sage: var(--theme-tint);
@@ -194,6 +196,8 @@ h1 { letter-spacing: -1.1px; font-weight: 750; }
 .modal::backdrop { background: #13213d55; }
 .modal-heading h2 { font-weight: 700; }
 .alert { background: var(--theme-tint); color: var(--theme-link); border-radius: 12px; }
+.app-update-alert { border: 1px solid var(--theme-border); }
+.app-update-alert>button { color: inherit; font-weight: 700; min-height: 44px; transition: transform .16s; }
 .alert.error { background: #fff0e9; color: #a35d48; }
 .toast { background: var(--theme-deep); border-radius: 15px; }
 .form-field, .settings-workout small, .toggle-row small, .history-copy>span, .detail-exercise p, .version-label { color: #7b87a0; }
