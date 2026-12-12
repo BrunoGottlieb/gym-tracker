@@ -201,6 +201,28 @@
 }
 .avatar-head-layer.head-knight-helmet{transform:translateY(-2%)}
 .avatar-art[data-avatar-head="knight-helmet"] .avatar-hair-front{display:none}
+
+/* Let the sides of longer hair emerge from under each rim without a straight cut at the temples. */
+.avatar-art[data-avatar-head="viking-helmet"] .avatar-head-layer.head-viking-helmet {
+  transform: scaleX(1.08);
+  transform-origin: 52% 28%;
+}
+.avatar-art[data-avatar-head="military-beret"] .avatar-head-layer.head-military-beret {
+  transform: translateY(.95%) scaleX(1.07);
+  transform-origin: 50% 23%;
+}
+.avatar-art[data-avatar-head="viking-helmet"] {
+  --headgear-hairline: 0 28%, 34% 28%, 36% 24.5%, 40% 21%, 63% 21%, 66% 24%, 68% 28%, 100% 28%;
+}
+.avatar-art[data-avatar-head="military-beret"] {
+  --headgear-hairline: 0 29%, 34% 27.5%, 39% 24%, 49% 21.5%, 58% 20%, 66% 21.5%, 70% 24%, 100% 24%;
+}
+.avatar-art:is([data-avatar-head="viking-helmet"], [data-avatar-head="military-beret"]):is([data-avatar-hair="long"], [data-avatar-hair="long-curly"], [data-avatar-hair="long-straight"], [data-avatar-hair="wavy"]) .avatar-composition .under-cap {
+  clip-path: polygon(var(--headgear-hairline), 100% 100%, 0 100%);
+}
+.avatar-art:is([data-avatar-head="viking-helmet"], [data-avatar-head="military-beret"]):is([data-avatar-hair="long"], [data-avatar-hair="long-curly"], [data-avatar-hair="long-straight"]) .avatar-composition .has-back-layer.under-cap {
+  clip-path: polygon(var(--headgear-hairline), 100% 42%, 0 42%);
+}
 .avatar-shirt-layer.shirt-tone-plaid-shirt,.avatar-shirt-layer.shirt-tone-varsity-jacket{transform:translateY(-2%) scaleY(.94)}
 .avatar-shirt-layer.shirt-tone-hawaiian-shirt{transform:translateY(-1.5%) scaleY(.96)}
 .avatar-shirt-layer.shirt-tone-beach-shirt {
