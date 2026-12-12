@@ -5,24 +5,24 @@
   gap: 12px;
   padding: 16px;
   border-radius: 17px;
-  background: linear-gradient(135deg, #15234f, #324b9d);
+  background: linear-gradient(135deg, #15234f, var(--theme-deep));
   color: white;
 }
 .squat-leader-hero > svg { color: #ffde92; flex: none; }
 .squat-leader-hero strong, .squat-leader-hero small { display: block; }
 .squat-leader-hero small { color: #d6dfff; margin-top: 4px; font-size: .75rem; }
 .squat-leader-hero .icon-button { margin-left: auto; flex: none; color: white; background: #ffffff21; }
-.squat-leader-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; gap: 3px; border-radius: 12px; background: #eef2ff; }
+.squat-leader-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; gap: 3px; border-radius: 12px; background: var(--theme-tint); }
 .squat-leader-tabs button { border: 0; border-radius: 9px; background: transparent; color: #344578; min-height: 44px; font-weight: 700; }
-.squat-leader-tabs button[aria-selected="true"] { background: #405de5; color: white; }
+.squat-leader-tabs button[aria-selected="true"] { background: var(--green); color: white; }
 .squat-leader-list { padding: 0; list-style: none; display: grid; gap: 6px; margin: 13px 0; }
-.squat-leader-list li { display: grid; grid-template-columns: auto 38px minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid #e1e8fb; border-radius: 13px; padding: 9px; }
-.squat-leader-avatar { height: 38px; overflow: hidden; border-radius: 11px; background: #e8eeff; }
-.squat-leader-list li > span { background: #edf2ff; border-radius: 8px; min-width: 32px; padding: 6px; text-align: center; }
+.squat-leader-list li { display: grid; grid-template-columns: auto 38px minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid var(--theme-border); border-radius: 13px; padding: 9px; }
+.squat-leader-avatar { height: 38px; overflow: hidden; border-radius: 11px; background: var(--theme-tint); }
+.squat-leader-list li > span { background: var(--theme-tint); border-radius: 8px; min-width: 32px; padding: 6px; text-align: center; }
 .squat-leader-list li > span.first { background: #fff0c9; color: #704814; }
-.squat-leader-list li b { color: #2846b0; }
+.squat-leader-list li b { color: var(--theme-link); }
 .squat-leader-list li small { color: #635f7b; font-size: .7rem; font-weight: 500; }
-.squat-ranking-link { color: #ffe3a3; background: #26376d; border: 1px solid #5064a2; border-radius: 8px; padding: 6px 9px; font-size: .76rem; min-height: 36px; margin-top: 8px; }
+.squat-ranking-link { color: #ffe3a3; background: #26376d; border: 1px solid var(--theme-link); border-radius: 8px; padding: 6px 9px; font-size: .76rem; min-height: 36px; margin-top: 8px; }
 .squat-record-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin: 12px 0; background: #fff4da; border: 1px solid #ead29a; color: #583b13; border-radius: 13px; font-size: .8rem; }
 .squat-record-notice > div { flex: 1 1 150px; display: grid; gap: 3px; }
 .squat-record-notice > .text-button { font-weight: 700; }
