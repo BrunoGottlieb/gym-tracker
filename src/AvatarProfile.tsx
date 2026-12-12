@@ -14,6 +14,7 @@ import type { RoulettePick, RouletteResult, RouletteStake } from './roulette';
 import { ProfileTitleBadge, ProfileTitleCollection } from './ProfileTitlePanel';
 import type { ProfileTitleId } from './profileTitles';
 import './avatarBackgrounds.css';
+import { SavedOutfitsPanel } from './SavedOutfitsPanel';
 
 export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) {
   const image = equipmentImage(slot, id);
@@ -108,7 +109,7 @@ function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sand
   </dialog>;
 }
 
-export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectTitle, sandbox, sandboxAvailable, onSandbox, onResetSandbox }: { state: AppState; sandboxAvailable: boolean; team: TeamController; onChange: (patch: Partial<AvatarConfig>, maxCost: number) => boolean; onRouletteSpin: (picks: RoulettePick[], stake: RouletteStake) => RouletteResult | null; onSelectTitle: (id: ProfileTitleId | null) => void; sandbox: boolean; onSandbox: (enabled: boolean) => void; onResetSandbox: () => void }) {
+export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectTitle, onSaveOutfit, onEquipOutfit, onDeleteOutfit, sandbox, sandboxAvailable, onSandbox, onResetSandbox }: { state: AppState; sandboxAvailable: boolean; team: TeamController; onChange: (patch: Partial<AvatarConfig>, maxCost: number) => boolean; onRouletteSpin: (picks: RoulettePick[], stake: RouletteStake) => RouletteResult | null; onSelectTitle: (id: ProfileTitleId | null) => void; onSaveOutfit: (name: string) => boolean; onEquipOutfit: (id: string) => boolean; onDeleteOutfit: (id: string) => void; sandbox: boolean; onSandbox: (enabled: boolean) => void; onResetSandbox: () => void }) {
   const member = team.members.find(member => member.current)!;
   const [editing, setEditing] = useState<{ slot: WearableSlot | 'background' | null } | null>(null);
   const [roulettePerson, setRoulettePerson] = useState<TeamMember['person'] | null>(null);
@@ -125,6 +126,7 @@ export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectT
       const item = avatarEquipment[slot].find(item => item.id === (member.avatar[slot] ?? 'none'))!;
       return <button key={slot} onClick={() => setEditing({ slot })} aria-label={`Personalizar ${slotNames[slot]}, ${item.name}`}><strong>{slotNames[slot]}</strong><EquipmentArt slot={slot} id={item.id} /><small>{item.id === 'none' ? 'Escolher' : item.name}</small></button>;
     })}</div><button className="primary full-width" onClick={() => setEditing({ slot: null })}><Pencil size={17} />Personalizar avatar</button><p className="shop-earning-note">10 XP = 1 moeda ao finalizar um treino. O XP continua contando para o nível.</p></section>
+    <SavedOutfitsPanel key={member.person} outfits={state.preferences.savedOutfits?.[member.person] ?? []} sandboxPreview={sandbox} onSave={onSaveOutfit} onEquip={onEquipOutfit} onDelete={onDeleteOutfit} />
     {!APP_DEMO && <><p className={`avatar-share-status avatar-share-${team.avatarStatus}`} role="status">{({ local: 'Salve seu visual para compartilhar com a equipe.', syncing: 'Compartilhando avatar…', synced: 'Avatar compartilhado com a equipe.', offline: 'Avatar salvo neste aparelho. Será enviado ao reconectar.', error: 'Não foi possível compartilhar o avatar. Tentaremos novamente.', stale: 'Há um visual mais recente na nuvem. Salve seu avatar para atualizar.', sandbox: 'Avatar de teste: não é enviado à equipe.' })[team.avatarStatus]}{(team.avatarStatus === 'error' || team.avatarStatus === 'offline') && <button className="text-button" onClick={team.refresh}>Tentar novamente</button>}</p>
     </>}<AvatarTeam team={team} /><p className="team-backup-caption">{APP_DEMO ? 'Perfis fictícios da demonstração.' : 'Avatares e níveis atualizados automaticamente. Apenas o seu perfil pode ser personalizado.'}</p>
   </div>

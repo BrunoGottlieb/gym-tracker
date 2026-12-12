@@ -1,0 +1,6 @@
+.weekly-card-dialog { width: min(460px, calc(100vw - 24px)); max-height: 91dvh; }
+.weekly-card-preview { display: block; width: min(100%, 330px); height: auto; margin: 0 auto; border-radius: 16px; }
+.weekly-card-avatar-source { position: fixed; left: -3000px; top: 0; width: 1254px; height: 1254px; pointer-events: none; }
+.weekly-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.weekly-card-actions > * { flex: 1 1 135px; text-decoration: none; }
+.weekly-card-button { margin-top: 10px; }

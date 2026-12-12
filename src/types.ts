@@ -62,6 +62,7 @@ export interface Preferences {
   exerciseOrder?: Partial<Record<RoutinePlan, 'plan' | 'completion'>>;
   rewardAuras?: Partial<Record<RoutinePlan, import('./gamification').RewardAura>>;
   profileTitles?: Partial<Record<RoutinePlan, import('./profileTitles').ProfileTitleId | null>>;
+  savedOutfits?: Partial<Record<RoutinePlan, import('./savedOutfits').SavedOutfit[]>>;
   haptics?: boolean;
   celebrationTheme?: import('./celebrationThemes').CelebrationTheme;
   autoRest: boolean;

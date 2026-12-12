@@ -1,5 +1,6 @@
 import { auraRewards } from './gamification';
 import { isProfileTitleId } from './profileTitles';
+import { validSavedOutfits } from './savedOutfits';
 import { awardWorkoutCoins, validAvatarProfiles, validAvatarWallets } from './avatars';
 import { isCelebrationTheme } from './celebrationThemes';
 import type { AppState, Exercise, ExerciseLog, HoldSide, RestTimer, Session, Workout } from './types';
@@ -179,6 +180,7 @@ export function validateState(value: unknown): value is AppState {
 function validGamificationPreferences(p: Record<string, unknown>) {
   const profiles = ['original', 'sheet', 'ivan'];
   return (p.haptics === undefined || typeof p.haptics === 'boolean') &&
+    (p.savedOutfits === undefined || (object(p.savedOutfits) && Object.entries(p.savedOutfits).every(([person, outfits]) => profiles.includes(person) && validSavedOutfits(outfits)))) &&
     (p.weeklyGoals === undefined || (object(p.weeklyGoals) && Object.entries(p.weeklyGoals).every(([person, goal]) => profiles.includes(person) && integer(goal, 7) && goal >= 1))) &&
     (p.exerciseOrder === undefined || (object(p.exerciseOrder) && Object.entries(p.exerciseOrder).every(([person, order]) => profiles.includes(person) && (order === 'plan' || order === 'completion')))) &&
     (p.profileTitles === undefined || (object(p.profileTitles) && Object.entries(p.profileTitles).every(([person, title]) => profiles.includes(person) && (title === null || isProfileTitleId(title))))) &&
