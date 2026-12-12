@@ -162,10 +162,14 @@ export const avatarEquipment = {
     { id: 'praia-dourada', name: 'Praia Dourada', level: 1, price: 90, color: '#E5AC7D' },
     { id: 'vale-nevado', name: 'Vale Nevado', level: 1, price: 95, color: '#8BB8D8' },
     { id: 'dojo-ao-entardecer', name: 'Dojo ao Entardecer', level: 1, price: 100, color: '#BD855A' },
+    { id: 'academia-retro', name: 'Academia Retrô', level: 1, price: 105, color: '#A87156' },
     { id: 'noite-estrelada', name: 'Noite Estrelada', level: 1, price: 110, color: '#414373' },
     { id: 'terraco-da-cidade', name: 'Terraço da Cidade', level: 1, price: 115, color: '#787BA7' },
+    { id: 'biblioteca-aconchegante', name: 'Biblioteca Aconchegante', level: 1, price: 120, color: '#887455' },
     { id: 'orbita-lunar', name: 'Órbita Lunar', level: 1, price: 125, color: '#8273B9' },
     { id: 'aurora-boreal', name: 'Aurora Boreal', level: 1, price: 130, color: '#427C83' },
+    { id: 'castelo-medieval', name: 'Castelo Medieval', level: 1, price: 135, color: '#A99171' },
+    { id: 'cidade-futurista', name: 'Cidade Futurista', level: 1, price: 145, color: '#6557A6' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;
