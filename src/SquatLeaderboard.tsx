@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Bell, RefreshCw, Trophy, X } from 'lucide-react';
 import { APP_DEMO, APP_SANDBOX } from './appSandbox';
-import { AvatarArt } from './AvatarArt';
+import { AvatarArt, AvatarBackdrop } from './AvatarArt';
 import { ProfileTitleBadge } from './ProfileTitlePanel';
 import { defaultAvatars, type TeamProfile } from './avatars';
 import { planLabels } from './routinePlans';
@@ -55,7 +55,7 @@ export function SquatLeaderboard({ leaderboard, person, members }: { leaderboard
           const rank = row.score > 0 ? 1 + rows.filter(entry => entry.score > row.score).length : null;
           return <li key={row.person}>
             <span className={rank === 1 ? 'first' : ''} aria-label={rank === null ? 'Sem pontuação' : undefined}>{rank === null ? '–' : `${rank}º`}</span>
-            <div className="squat-leader-avatar"><AvatarArt avatar={row.avatar} portrait /></div>
+            <div className="squat-leader-avatar"><AvatarBackdrop background={row.avatar.background} /><AvatarArt avatar={row.avatar} portrait /></div>
             <div className="squat-leader-identity"><strong>{planLabels[row.person]} {row.person === person && <small>Tu</small>}</strong><ProfileTitleBadge id={row.title} /></div>
             <b>{listing ? <>{row.score} <small>{row.score === 1 ? 'ponto' : 'pontos'}</small></> : '–'}</b>
           </li>;

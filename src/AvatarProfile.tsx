@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, CircleDashed, CloudOff, Coins, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
-import { AvatarArt, AvatarGarmentImage } from './AvatarArt';
+import { AvatarArt, AvatarBackdrop, AvatarGarmentImage } from './AvatarArt';
 import { avatarEquipment, equipmentPrice, avatarWallet, outfitCart, ownsEquipment, walletBalance, hairColors, hairstyles, skinTones, type AvatarConfig, type EquipmentSlot, type AvatarWallet } from './avatars';
 import { avatarAsset, avatarBackgroundAsset, equipmentImage, equipmentViewBox } from './avatarImages';
 import { LEVEL_XP, levelProgress } from './gamification';
@@ -25,7 +25,7 @@ export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) 
 export function AvatarTeam({ team, onOpenProfile, compact = false }: { team: TeamController; onOpenProfile?: () => void; compact?: boolean }) {
   return <section className={`avatar-team ${compact ? 'compact-team' : ''}`} aria-label="Sua equipe"><div className="avatar-section-heading"><div><h2>Sua equipe</h2>{!compact && <p>Uma série de cada vez. Juntos.</p>}</div><button className="icon-button" onClick={team.refresh} disabled={team.loading} aria-label="Atualizar níveis da equipe"><RefreshCw size={16} className={team.loading ? 'spin' : ''} /></button></div><div className="avatar-team-list" role="list">{team.members.map(member => {
     const label = `${planLabels[member.person]}, ${member.known ? `nível ${levelProgress(member.xp).level}` : 'nível ainda não sincronizado'}`;
-    const content = <><span className={`team-portrait portrait-${member.person}`}><AvatarArt avatar={member.avatar} waistUp /></span><strong>{planLabels[member.person]}</strong><span className="avatar-level-badge">{member.known ? `Nível ${levelProgress(member.xp).level}` : 'Nível —'}</span>{!compact && <ProfileTitleBadge id={member.title} />}</>;
+    const content = <><span className={`team-portrait portrait-${member.person}`}><AvatarBackdrop background={member.avatar.background} /><AvatarArt avatar={member.avatar} waistUp /></span><strong>{planLabels[member.person]}</strong><span className="avatar-level-badge">{member.known ? `Nível ${levelProgress(member.xp).level}` : 'Nível —'}</span>{!compact && <ProfileTitleBadge id={member.title} />}</>;
     return <div key={member.person} role="listitem">{member.current && onOpenProfile ? <button className="team-person selected" data-person={member.person} onClick={onOpenProfile} aria-label={`Abrir meu perfil: ${label}`}>{content}</button> : <article className={`team-person ${member.current ? 'selected' : ''}`} data-person={member.person} data-readonly="true" aria-label={label}>{content}</article>}</div>;
   })}</div>{team.offline && <p className="team-sync-note"><CloudOff size={12} />Exibindo os últimos dados disponíveis.</p>}</section>;
 }
@@ -33,11 +33,6 @@ export function AvatarTeam({ team, onOpenProfile, compact = false }: { team: Tea
 const slotNames = { head: 'Cabeça', face: 'Rosto', facialHair: 'Bigode', shirt: 'Roupa', extra: 'Extra' };
 type WearableSlot = keyof typeof slotNames;
 const customizationTabs = [['hair', 'Cabelo'], ['colors', 'Cores'], ['equipment', 'Equipamentos'], ['background', 'Fundos']] as const;
-
-function AvatarBackdrop({ background }: { background: AvatarConfig['background'] }) {
-  const src = avatarBackgroundAsset(background);
-  return src ? <img className="avatar-backdrop" src={src} alt="" draggable={false} /> : null;
-}
 
 function BackgroundChoices({ selected, wallet, sandbox, onSelect }: {
   selected: AvatarConfig['background']; wallet: AvatarWallet; sandbox: boolean;
@@ -120,7 +115,7 @@ export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectT
   useEffect(() => { setEditing(null); }, [member.person]);
   const level = levelProgress(member.xp);
   const wallet = avatarWallet(state), balance = walletBalance(wallet);
-  return <div className="profile-page" data-profile-person={member.person}><div className="page-heading"><div><span className="eyebrow">SEU ESPAÇO</span><h1>Perfil<span className="accent">.</span></h1><p className="subtitle">Seu ritmo. Seu estilo.</p></div></div>
+  return <><div className="profile-page" data-profile-person={member.person}><div className="page-heading"><div><span className="eyebrow">SEU ESPAÇO</span><h1>Perfil<span className="accent">.</span></h1><p className="subtitle">Seu ritmo. Seu estilo.</p></div></div>
     {sandboxAvailable && <section className="avatar-sandbox-control"><label className="toggle-row"><span><strong>Liberar equipamentos para teste</strong><small>Teste todos os itens sem gastar as moedas do sandbox. Desative para simular compras normalmente.</small></span><input type="checkbox" role="switch" aria-label="Modo sandbox neste aparelho" checked={sandbox} onChange={event => onSandbox(event.target.checked)} /></label>{sandbox && <div className="sandbox-status"><span><Sparkles size={13} />Todos os itens liberados para testar</span><button className="text-button" onClick={onResetSandbox}>Voltar ao meu avatar</button></div>}</section>}<div className="profile-showcase"><AvatarBackdrop background={member.avatar.background} /><AvatarArt avatar={member.avatar} className="profile-miniature" /></div>
     <div className="profile-identity"><h2>{planLabels[member.person]}</h2><span className="avatar-level-badge">Nível {level.level}</span><span className="profile-you">Você</span><ProfileTitleBadge id={member.title} /></div>
     <div className="profile-xp"><div><span>{level.current} / {LEVEL_XP} XP</span><small>{member.xp.toLocaleString('pt-BR')} XP no total</small></div><div className="game-meter" role="progressbar" aria-label="Progresso do nível" aria-valuemin={0} aria-valuemax={LEVEL_XP} aria-valuenow={level.current}><span style={{ width: `${level.current / LEVEL_XP * 100}%` }} /></div></div>
@@ -132,7 +127,8 @@ export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectT
     })}</div><button className="primary full-width" onClick={() => setEditing({ slot: null })}><Pencil size={17} />Personalizar avatar</button><p className="shop-earning-note">10 XP = 1 moeda ao finalizar um treino. O XP continua contando para o nível.</p></section>
     {!APP_DEMO && <><p className={`avatar-share-status avatar-share-${team.avatarStatus}`} role="status">{({ local: 'Salve seu visual para compartilhar com a equipe.', syncing: 'Compartilhando avatar…', synced: 'Avatar compartilhado com a equipe.', offline: 'Avatar salvo neste aparelho. Será enviado ao reconectar.', error: 'Não foi possível compartilhar o avatar. Tentaremos novamente.', stale: 'Há um visual mais recente na nuvem. Salve seu avatar para atualizar.', sandbox: 'Avatar de teste: não é enviado à equipe.' })[team.avatarStatus]}{(team.avatarStatus === 'error' || team.avatarStatus === 'offline') && <button className="text-button" onClick={team.refresh}>Tentar novamente</button>}</p>
     </>}<AvatarTeam team={team} /><p className="team-backup-caption">{APP_DEMO ? 'Perfis fictícios da demonstração.' : 'Avatares e níveis atualizados automaticamente. Apenas o seu perfil pode ser personalizado.'}</p>
+  </div>
     {editing && <AvatarCustomizer key={member.person} member={member} wallet={wallet} onChange={onChange} onClose={() => setEditing(null)} initialSlot={editing.slot} sandbox={sandbox} />}
     {roulettePerson === member.person && <RouletteGame avatar={member.avatar} balance={balance} history={wallet.rouletteHistory ?? []} onSpin={onRouletteSpin} onClose={() => setRoulettePerson(null)} />}
-  </div>;
+  </>;
 }

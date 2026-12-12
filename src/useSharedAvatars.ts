@@ -25,11 +25,11 @@ export function mergeSharedAvatars(backups: TeamProfile[], direct: SharedAvatar[
   const merged = new Map(backups.map(profile => [profile.person, profile]));
   for (const profile of direct) {
     const backup = merged.get(profile.person);
-    // A delayed whole-backup upload may contain an older appearance even with
-    // a newer server timestamp. The dedicated channel owns the shared look.
+    // The avatar endpoint owns wearable layers. The backup carries the title and background.
     const newerBackup = backup?.updatedAt && profile.updatedAt && Date.parse(backup.updatedAt) > Date.parse(profile.updatedAt);
     merged.set(profile.person, {
       ...profile, xp: newerBackup ? backup.xp : profile.xp,
+      ...(backup?.avatar.background && { avatar: { ...profile.avatar, background: backup.avatar.background } }),
       ...(backup?.title ? { title: backup.title } : {}),
     });
   }

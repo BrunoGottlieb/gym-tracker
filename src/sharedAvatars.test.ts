@@ -35,4 +35,15 @@ describe('independent shared avatars', () => {
     const local = createInitialState(); local.avatarChangedAt = { sheet: 20 };
     expect(restoreProfile(local, payload).avatarChangedAt).toEqual({ original: state.avatarChangedAt!.original, sheet: 20 });
   });
+  it('shares the backed-up background for each profile and preserves the direct wearable layers', () => {
+    const avatar = { ...defaultAvatars.sheet, head: 'visor' as const };
+    const direct = { person: 'sheet' as const, avatar, xp: 800, changedAt: 1, updatedAt: '2026-12-12T12:00:00Z' };
+    const backup = { person: direct.person, avatar: { ...defaultAvatars.sheet, background: 'pico-ao-amanhecer' as const }, xp: 700, updatedAt: '2026-12-12T11:00:00Z' };
+    const unrelated = { ...backup, person: 'ivan' as const, avatar: { ...defaultAvatars.ivan, background: 'vale-nevado' as const } };
+    const merged = mergeSharedAvatars([backup, unrelated], [direct]);
+    expect(merged.find(member => member.person === 'sheet')?.avatar).toEqual({ ...avatar, background: 'pico-ao-amanhecer' });
+    expect(merged.find(member => member.person === 'ivan')?.avatar).toEqual(unrelated.avatar);
+    const cleared = { ...backup, avatar: { ...backup.avatar, background: 'none' as const } };
+    expect(mergeSharedAvatars([cleared], [direct])[0].avatar).toEqual({ ...avatar, background: 'none' });
+  });
 });

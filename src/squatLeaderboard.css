@@ -17,7 +17,7 @@
 .squat-leader-tabs button[aria-selected="true"] { background: var(--green); color: white; }
 .squat-leader-list { padding: 0; list-style: none; display: grid; gap: 6px; margin: 13px 0; }
 .squat-leader-list li { display: grid; grid-template-columns: auto 38px minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid var(--theme-border); border-radius: 13px; padding: 9px; }
-.squat-leader-avatar { height: 38px; overflow: hidden; border-radius: 11px; background: var(--theme-tint); }
+.squat-leader-avatar { position: relative; height: 38px; overflow: hidden; border-radius: 11px; background: var(--theme-tint); }
 .squat-leader-list li > span { background: var(--theme-tint); border-radius: 8px; min-width: 32px; padding: 6px; text-align: center; }
 .squat-leader-list li > span.first { background: #fff0c9; color: #704814; }
 .squat-leader-list li b { color: var(--theme-link); }

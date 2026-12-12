@@ -1,6 +1,11 @@
 import { Fragment, memo, useId } from 'react';
 import type { AvatarConfig } from './avatars';
-import { avatarAsset, avatarLayers, backCollarCutouts, fullCoveralls, longSleevedShirts, type AvatarLayer } from './avatarImages';
+import { avatarAsset, avatarBackgroundAsset, avatarLayers, backCollarCutouts, fullCoveralls, longSleevedShirts, type AvatarLayer } from './avatarImages';
+
+export function AvatarBackdrop({ background }: { background: AvatarConfig['background'] }) {
+  const src = avatarBackgroundAsset(background);
+  return src ? <img className="avatar-backdrop" src={src} alt="" draggable={false} /> : null;
+}
 
 export function AvatarGarmentImage({ file }: { file: string }) {
   const id = `garment-collar-${useId().replace(/:/g, '')}`;
