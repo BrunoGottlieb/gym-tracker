@@ -20,15 +20,19 @@ export function WeeklyMuscleSummary({ workouts, history, person, now, onSelect, 
       <span><strong>{counts[group]}</strong><small>{muscleLabels[group]}</small></span>
     </button>)}</div>
     <div className="weekly-actual-list"><div className="weekly-actual-heading"><h3>O que saiu do papel</h3><span>Esta semana</span></div>
-      <table><caption className="sr-only">Volume da ficha e realizado nesta semana. Três séries equivalem a um exercício.</caption><thead><tr><th scope="col">Grupo</th><th scope="col">Ficha</th><th scope="col">Feitos</th></tr></thead><tbody>{muscleOrder.filter(group => group !== 'other' || volume.other.plannedSets > 0 || volume.other.completedSets > 0).map(group => <tr key={group} data-muscle={group} data-completed={volume[group].completedSets / 3} data-sets={volume[group].completedSets} className="weekly-volume-row" onClick={() => onSelectVolume(group)}>
+      <table><caption className="sr-only">Volume da ficha e realizado nesta semana. Três séries equivalem a um exercício.</caption><thead><tr><th scope="col">Grupo</th><th scope="col">Ficha</th><th scope="col">Feitos</th></tr></thead><tbody>{muscleOrder.filter(group => group !== 'other' || volume.other.plannedSets > 0 || volume.other.completedSets > 0).map(group => {
+        const { completedSets, plannedSets } = volume[group];
+        const reached = completedSets > 0 && completedSets >= plannedSets;
+        return <tr key={group} data-muscle={group} data-completed={completedSets / 3} data-sets={completedSets} className="weekly-volume-row" onClick={() => onSelectVolume(group)}>
         <th scope="row"><button type="button" className="weekly-actual-group" aria-label={`Detalhar ${muscleLabels[group]}: ${volume[group].completedSets} de ${volume[group].plannedSets} séries`}><span className="stats-muscle-icon" style={{ color: muscleColors[group], backgroundColor: `${muscleColors[group]}15` }}><MuscleIcon muscle={group} size={21} /></span>{muscleLabels[group]}<ChevronRight size={12} /></button></th>
         <td className="weekly-actual-planned">{number(volume[group].plannedSets / 3)}<small>{volume[group].plannedSets} séries</small></td>
-        <td><span className={`weekly-actual-count ${volume[group].completedSets > volume[group].plannedSets ? 'has-completed' : ''}`}>
-          {volume[group].completedSets > volume[group].plannedSets && <Check size={15} aria-hidden="true" />}
+        <td><span className={`weekly-actual-count ${reached ? 'has-completed' : ''}`}>
+          {reached && <Check size={15} aria-hidden="true" />}
           {volume[group].completedSets === 0 && <Minus size={13} aria-hidden="true" />}
           {number(volume[group].completedSets / 3)}
         </span><small>{volume[group].completedSets} séries</small></td>
-      </tr>)}</tbody></table>
+      </tr>;
+      })}</tbody></table>
       <p><strong>3 séries = 1 exercício equivalente.</strong> Inclui séries extras e exercícios parciais em treinos finalizados, de domingo até hoje. Toque em um grupo para comparar os exercícios.</p>
     </div>
   </section>;

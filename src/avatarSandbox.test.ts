@@ -20,7 +20,7 @@ describe('device-local avatar sandbox', () => {
       expect(equippedAura(state).id).toBe('blue');
     }
     sandbox = changeSandboxAura(sandbox, 'sheet', 'violet');
-    expect(sandbox.auras).toEqual({ original: 'gold', sheet: 'violet' });
+    expect(sandbox.auras).toEqual({ original: auraRewards.at(-1)!.id, sheet: 'violet' });
     saveAvatarSandbox(local, sandbox); expect(readAvatarSandbox(local)).toEqual(sandbox);
     expect(JSON.stringify(JSON.parse(profileBackup(state)).data)).toBe(backup);
     const off = { ...sandbox, enabled: false };
