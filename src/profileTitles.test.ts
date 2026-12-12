@@ -13,7 +13,7 @@ function finished(id: string, date: string, person?: RoutinePlan): Session {
   const workout = beginWorkout(state, state.workouts[0], undefined, startedAt).active!;
   return {
     ...workout, id, person, startedAt, finishedAt: startedAt + 60_000,
-    exercises: [{ ...workout.exercises[0], plannedSets: 3, done: [true, true, true] }],
+    exercises: [{ ...workout.exercises[0], xpBoost: undefined, plannedSets: 3, done: [true, true, true] }],
   };
 }
 
