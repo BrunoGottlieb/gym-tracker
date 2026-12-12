@@ -34,7 +34,7 @@ export function saveAvatarSandbox(storage: LocalStore, sandbox: AvatarSandbox) {
   try { storage.setItem(AVATAR_SANDBOX_KEY, JSON.stringify(sandbox)); } catch { /* Preview still works for this visit. */ }
 }
 export function changeSandboxAvatar(sandbox: AvatarSandbox, person: RoutinePlan, fallback: AvatarConfig, patch: Partial<AvatarConfig>): AvatarSandbox {
-  const allowed = [...Object.keys(defaultAvatars.original), 'face', 'facialHair'];
+  const allowed = [...Object.keys(defaultAvatars.original), 'face', 'facialHair', 'background'];
   if (!sandbox.enabled || Object.keys(patch).some(key => !allowed.includes(key))) return sandbox;
   const avatar = { ...(sandbox.avatars[person] ?? fallback), ...patch };
   if (!validAvatar(avatar)) return sandbox;

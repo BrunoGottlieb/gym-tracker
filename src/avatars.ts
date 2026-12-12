@@ -153,6 +153,13 @@ export const avatarEquipment = {
     { id: 'gym-gloves', name: 'Luvas de musculação', level: 6, price: 35, color: '#424C64' },
     { id: 'champion-sash', name: 'Faixa de campeão diagonal', level: 17, price: 95, color: '#4B62B2' },
   ],
+  background: [
+    { id: 'none', name: 'Fundo padrão', level: 1, price: 0, color: '#DBE6FF' },
+    { id: 'pico-ao-amanhecer', name: 'Pico ao Amanhecer', level: 1, price: 60, color: '#B0A0DC' },
+    { id: 'floresta-luminosa', name: 'Floresta Luminosa', level: 1, price: 75, color: '#568E70' },
+    { id: 'praia-dourada', name: 'Praia Dourada', level: 1, price: 90, color: '#E5AC7D' },
+    { id: 'noite-estrelada', name: 'Noite Estrelada', level: 1, price: 110, color: '#414373' },
+  ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;
 export const MAX_AVATAR_LEVEL = Math.max(...Object.values(avatarEquipment).flatMap(items => items.map(item => item.level)));
@@ -165,6 +172,7 @@ export interface AvatarConfig {
   facialHair?: typeof avatarEquipment.facialHair[number]['id'];
   shirt: typeof avatarEquipment.shirt[number]['id'];
   extra: typeof avatarEquipment.extra[number]['id'];
+  background?: typeof avatarEquipment.background[number]['id'];
 }
 export const defaultAvatars: Record<RoutinePlan, AvatarConfig> = {
   original: { hair: 'wavy', hairColor: 'brown', skin: 'peach', head: 'none', shirt: 'blue', extra: 'none' },
@@ -176,7 +184,7 @@ export function validAvatar(value: unknown): value is AvatarConfig {
   if (!record(value)) return false;
   return hairstyles.some(item => item.id === value.hair) && hairColors.some(item => item.id === value.hairColor) && skinTones.some(item => item.id === value.skin) &&
     (Object.keys(avatarEquipment) as EquipmentSlot[]).every(slot =>
-      ((slot === 'face' || slot === 'facialHair') && value[slot] === undefined) || avatarEquipment[slot].some(item => item.id === value[slot]));
+      ((slot === 'face' || slot === 'facialHair' || slot === 'background') && value[slot] === undefined) || avatarEquipment[slot].some(item => item.id === value[slot]));
 }
 export function validAvatarProfiles(value: unknown) {
   return value === undefined || (record(value) && Object.entries(value).every(([person, avatar]) => Object.hasOwn(defaultAvatars, person) && validAvatar(avatar)));
@@ -229,7 +237,7 @@ export function avatarWallet(state: AppState, person = state.selectedPlan ?? 'or
   for (const session of state.history) if ((session.person ?? 'original') === person && session.finishedAt !== undefined && session.finishedAt >= xpStartAt(person) && !Object.hasOwn(awards, session.id)) awards[session.id] = Math.floor(sessionCoinXP(session) / COIN_XP);
   // Retain the outfit already legitimately equipped before the coin shop.
   const legacy = unlockedAvatar(state.avatars?.[person] ?? defaultAvatars[person], levelProgress(personalXP(state.history, person)).level);
-  const gifts = (Object.keys(avatarEquipment) as EquipmentSlot[]).filter(slot => (equipmentItem(slot, legacy[slot] ?? 'none')?.price ?? 0) > 0).map(slot => equipmentKey(slot, legacy[slot]!));
+  const gifts = (Object.keys(avatarEquipment) as EquipmentSlot[]).filter(slot => slot !== 'background' && (equipmentItem(slot, legacy[slot] ?? 'none')?.price ?? 0) > 0).map(slot => equipmentKey(slot, legacy[slot]!));
   return { awards, purchases: {}, gifts };
 }
 export const walletBalance = (wallet: AvatarWallet) => Object.values(wallet.awards).reduce((a, b) => a + b, 0) - Object.values(wallet.purchases).reduce((a, b) => a + b, 0) + (wallet.rouletteNet ?? 0);

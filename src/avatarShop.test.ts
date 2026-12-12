@@ -5,6 +5,7 @@ import { addSessionSet, beginWorkout, createBackup, editHistorySession, finishSe
 import { profileBackup, restoreProfile, canReplaceEmptyCloudSeed } from './CloudBackup';
 import { personalXP, sessionCoinXP, sessionXP, workoutResult, XP_FRESH_START } from './gamification';
 import { migrateState } from './migrations';
+import { sharedAvatarPayload } from './useSharedAvatars';
 import type { AppState } from './types';
 
 const now = XP_FRESH_START + 100000;
@@ -42,6 +43,25 @@ it('claims the Christmas hat only in December and keeps it after the offer in SÃ
   expect(walletBalance(avatarWallet(paid))).toBe(440);
 });
 describe('avatar coin shop', () => {
+  it('charges once for a background, includes it in a mixed outfit and restores it with ownership', () => {
+    const state = funded();
+    const draft = { ...defaultAvatars.original, background: 'pico-ao-amanhecer', extra: 'watch' } as const;
+    const cart = outfitCart(avatarWallet(state), draft, now);
+    expect(cart.map(item => item.key)).toEqual(['extra:watch', 'background:pico-ao-amanhecer']);
+    expect(buyAvatarOutfit(state, draft, { now, maxCost: 114 })).toBe(state);
+    const purchased = buyAvatarOutfit(state, draft, { now, maxCost: 115 });
+    expect(walletBalance(avatarWallet(purchased))).toBe(385);
+    expect(profileAvatar(purchased)).toMatchObject({ background: draft.background, extra: draft.extra });
+    const restored = restoreProfile(state, profileBackup(purchased));
+    expect(profileAvatar(restored).background).toBe(draft.background);
+    expect(sharedAvatarPayload(restored)?.avatar).not.toHaveProperty('background');
+    const reset = buyAvatarOutfit(restored, { background: 'none' }, { now, maxCost: 0 });
+    expect(profileAvatar(reset).background).toBe('none');
+    const reused = buyAvatarOutfit(reset, { background: draft.background }, { now, maxCost: 0 });
+    expect(profileAvatar(reused).background).toBe(draft.background);
+    expect(walletBalance(avatarWallet(reused))).toBe(385);
+  });
+
   it('makes the blue cap the cheapest head item and orders face prices as requested', () => {
     const heads = [...avatarEquipment.head].filter(item => item.price > 0).sort((a, b) => a.price - b.price);
     expect(heads[0].id).toBe('cap');

@@ -2,6 +2,8 @@ import type { AvatarConfig, EquipmentSlot } from './avatars';
 
 export interface AvatarLayer { id: string; file: string; className: string; mask?: 'head-skin' | 'hands' | 'crown-front' | 'headphones-front' }
 export const avatarAsset = (file: string) => `${import.meta.env.BASE_URL}avatars/layered-v1/${file}.png`;
+export const avatarBackgroundAsset = (id?: AvatarConfig['background']) =>
+  id && id !== 'none' ? `${import.meta.env.BASE_URL}avatars/backgrounds/${id}.webp` : undefined;
 
 // Frame the actual piece independently of card dimensions and the full-figure padding.
 const equipmentFrames: Record<string, [number, number, number, number]> = {
@@ -146,7 +148,7 @@ export function avatarLayers(avatar: AvatarConfig): AvatarLayer[] {
 }
 
 export function equipmentImage(slot: EquipmentSlot, id: string): { file: string; className: string } | null {
-  if (id === 'none') return null;
+  if (id === 'none' || slot === 'background') return null;
   if (slot === 'shirt') return { file: clothing.has(id) ? id : 'shirt-mint', className: `sample-shirt sample-${id} shirt-tone-${id}` };
   if (slot === 'extra') return { file: extraFile(id), className: `sample-extra sample-${id} extra-tone-${id}` };
   if (slot === 'face') return { file: id, className: `sample-face sample-${id}` };

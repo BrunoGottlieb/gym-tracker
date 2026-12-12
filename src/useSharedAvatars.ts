@@ -17,7 +17,9 @@ export function sharedAvatarPayload(state: AppState) {
   const person = state.selectedPlan ?? 'original';
   // Never publish a fresh installation's implicit default over an existing look.
   if (!state.avatars?.[person]) return null;
-  return { person, avatar: profileAvatar(state, person), xp: personalXP(state.history, person), changedAt: state.avatarChangedAt?.[person] ?? 0 };
+  // Backgrounds are part of the profile backup. The team avatar API only accepts wearable layers.
+  const { background: _background, ...avatar } = profileAvatar(state, person);
+  return { person, avatar, xp: personalXP(state.history, person), changedAt: state.avatarChangedAt?.[person] ?? 0 };
 }
 export function mergeSharedAvatars(backups: TeamProfile[], direct: SharedAvatar[]): TeamProfile[] {
   const merged = new Map(backups.map(profile => [profile.person, profile]));

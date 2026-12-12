@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Check, CircleDashed, CloudOff, Coins, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
 import { AvatarArt, AvatarGarmentImage } from './AvatarArt';
 import { avatarEquipment, equipmentPrice, avatarWallet, outfitCart, ownsEquipment, walletBalance, hairColors, hairstyles, skinTones, type AvatarConfig, type EquipmentSlot, type AvatarWallet } from './avatars';
-import { avatarAsset, equipmentImage, equipmentViewBox } from './avatarImages';
+import { avatarAsset, avatarBackgroundAsset, equipmentImage, equipmentViewBox } from './avatarImages';
 import { LEVEL_XP, levelProgress } from './gamification';
 import { planLabels } from './routinePlans';
 import type { AppState } from './types';
@@ -13,6 +13,7 @@ import { RouletteGame } from './RouletteGame';
 import type { RoulettePick, RouletteResult, RouletteStake } from './roulette';
 import { ProfileTitleBadge, ProfileTitleCollection } from './ProfileTitlePanel';
 import type { ProfileTitleId } from './profileTitles';
+import './avatarBackgrounds.css';
 
 export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) {
   const image = equipmentImage(slot, id);
@@ -30,6 +31,33 @@ export function AvatarTeam({ team, onOpenProfile, compact = false }: { team: Tea
 }
 
 const slotNames = { head: 'Cabeça', face: 'Rosto', facialHair: 'Bigode', shirt: 'Roupa', extra: 'Extra' };
+type WearableSlot = keyof typeof slotNames;
+const customizationTabs = [['hair', 'Cabelo'], ['colors', 'Cores'], ['equipment', 'Equipamentos'], ['background', 'Fundos']] as const;
+
+function AvatarBackdrop({ background }: { background: AvatarConfig['background'] }) {
+  const src = avatarBackgroundAsset(background);
+  return src ? <img className="avatar-backdrop" src={src} alt="" draggable={false} /> : null;
+}
+
+function BackgroundChoices({ selected, wallet, sandbox, onSelect }: {
+  selected: AvatarConfig['background']; wallet: AvatarWallet; sandbox: boolean;
+  onSelect: (id: NonNullable<AvatarConfig['background']>) => void;
+}) {
+  return <>
+    <div className="wardrobe-heading"><h3>Fundos do avatar</h3></div>
+    <div className="equipment-grid avatar-background-grid">{avatarEquipment.background.map(item => {
+      const active = (selected ?? 'none') === item.id;
+      const owned = ownsEquipment(wallet, 'background', item.id);
+      const src = avatarBackgroundAsset(item.id);
+      return <button key={item.id} type="button" className={active ? 'equipped' : ''} aria-pressed={active} aria-label={item.name} onClick={() => onSelect(item.id)}>
+        <span className="avatar-background-sample">{src && <img src={src} alt="" draggable={false} />}</span>
+        <strong>{item.name}</strong>
+        <small>{item.price === 0 ? 'Grátis' : owned ? <><Check size={10} /> Seu</> : sandbox ? 'Prévia de teste' : <><Coins size={11} /> {item.price} moedas</>}</small>
+        {active && <Check size={13} className="avatar-selected-check" aria-hidden="true" />}
+      </button>;
+    })}</div>
+  </>;
+}
 
 function PurchaseConfirmation({ cart, balance, onConfirm, onCancel }: { cart: ReturnType<typeof outfitCart>; balance: number; onConfirm: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -43,10 +71,10 @@ function PurchaseConfirmation({ cart, balance, onConfirm, onCancel }: { cart: Re
   </dialog>;
 }
 
-function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sandbox }: { wallet: AvatarWallet; sandbox: boolean; member: TeamMember; onChange: (patch: Partial<AvatarConfig>, maxCost: number) => boolean; onClose: () => void; initialSlot: EquipmentSlot | null }) {
+function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sandbox }: { wallet: AvatarWallet; sandbox: boolean; member: TeamMember; onChange: (patch: Partial<AvatarConfig>, maxCost: number) => boolean; onClose: () => void; initialSlot: WearableSlot | 'background' | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [tab, setTab] = useState<'hair' | 'colors' | 'equipment'>(initialSlot ? 'equipment' : 'hair');
-  const [slot, setSlot] = useState<EquipmentSlot>(initialSlot ?? 'head');
+  const [tab, setTab] = useState<typeof customizationTabs[number][0]>(initialSlot === 'background' ? 'background' : initialSlot ? 'equipment' : 'hair');
+  const [slot, setSlot] = useState<WearableSlot>(initialSlot && initialSlot !== 'background' ? initialSlot : 'head');
   const [draft, setDraft] = useState<AvatarConfig>(() => ({ ...member.avatar }));
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -62,12 +90,16 @@ function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sand
   const save = () => { setConfirming(false); if (onChange(draft, total)) onClose(); else setError('O saldo ou o preço mudou. Confira o valor e tente novamente.'); };
   return <dialog className="avatar-editor avatar-shop" ref={dialog} aria-labelledby="avatar-editor-title" onCancel={event => { event.preventDefault(); onClose(); }}>
     <div className="avatar-editor-heading"><div><h2 id="avatar-editor-title">Do seu jeito.</h2><p>Experimente tudo. Compre quando gostar.</p></div><span className="coin-balance" aria-label={`Saldo: ${balance} moedas`}><Coins size={16} /><b>{balance}</b></span><button className="icon-button" aria-label="Fechar personalização" onClick={onClose}><X size={21} /></button></div>
-    <div className="customizer-preview"><AvatarArt avatar={draft} /><span><Sparkles size={13} />{sandbox ? 'Prévia local' : 'Provador livre'}</span></div>
-    <div className="avatar-editor-tabs" role="group" aria-label="Personalização do avatar">{([['hair', 'Cabelo'], ['colors', 'Cores'], ['equipment', 'Equipamentos']] as const).map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{name}</button>)}</div>
+    <div className={`customizer-preview${tab === 'background' ? ' background-preview' : ''}`}>
+      <AvatarBackdrop background={draft.background} /><AvatarArt avatar={draft} />
+      <span className="avatar-preview-label"><Sparkles size={13} />{sandbox ? 'Prévia local' : 'Provador livre'}</span>
+    </div>
+    <div className="avatar-editor-tabs" role="group" aria-label="Personalização do avatar">{customizationTabs.map(([id, name]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{name}</button>)}</div>
     <div className="avatar-editor-content">
       {tab === 'hair' && <><div className="wardrobe-heading"><h3>Seu cabelo, sua escolha</h3><span>Todos grátis</span></div><div className="hairstyle-grid">{hairstyles.map(hair => <button key={hair.id} className={draft.hair === hair.id ? 'equipped' : ''} aria-pressed={draft.hair === hair.id} aria-label={`Cabelo ${hair.name}, grátis`} onClick={() => change({ hair: hair.id })}><AvatarArt avatar={{ ...draft, head: 'none', hair: hair.id }} portrait /><strong>{hair.name}</strong><small>Grátis</small>{draft.hair === hair.id && <Check size={13} className="avatar-selected-check" />}</button>)}</div></>}
       {tab === 'colors' && <><h3 className="palette-title">Cor do cabelo <span>Grátis</span></h3><div className="avatar-palette">{hairColors.map(color => <button key={color.id} style={{ '--swatch': color.color } as React.CSSProperties} className={draft.hairColor === color.id ? 'selected' : ''} aria-label={`Cabelo ${color.name}`} aria-pressed={draft.hairColor === color.id} onClick={() => change({ hairColor: color.id })}><i />{draft.hairColor === color.id && <Check size={15} />}<span>{color.name}</span></button>)}</div><h3 className="palette-title">Tom de pele <span>Grátis</span></h3><div className="avatar-palette">{skinTones.map(color => <button key={color.id} style={{ '--swatch': color.color } as React.CSSProperties} className={draft.skin === color.id ? 'selected' : ''} aria-label={color.name} aria-pressed={draft.skin === color.id} onClick={() => change({ skin: color.id })}><i />{draft.skin === color.id && <Check size={15} />}<span>{color.name.replace('Pele ', '')}</span></button>)}</div></>}
-      {tab === 'equipment' && <><div className="wardrobe-slots" role="group" aria-label="Tipo de equipamento">{(Object.keys(slotNames) as EquipmentSlot[]).map(id => <button key={id} aria-pressed={slot === id} onClick={() => setSlot(id)}>{slotNames[id]}</button>)}</div><div className="equipment-grid">{avatarEquipment[slot].map(item => ({ ...item, catalogPrice: item.price, price: equipmentPrice(item, shopTime) })).sort((a, b) => a.price - b.price).map(item => {
+      {tab === 'background' && <BackgroundChoices selected={draft.background} wallet={wallet} sandbox={sandbox} onSelect={background => change({ background })} />}
+      {tab === 'equipment' && <><div className="wardrobe-slots" role="group" aria-label="Tipo de equipamento">{(Object.keys(slotNames) as WearableSlot[]).map(id => <button key={id} aria-pressed={slot === id} onClick={() => setSlot(id)}>{slotNames[id]}</button>)}</div><div className="equipment-grid">{avatarEquipment[slot].map(item => ({ ...item, catalogPrice: item.price, price: equipmentPrice(item, shopTime) })).sort((a, b) => a.price - b.price).map(item => {
         const owned = ownsEquipment(wallet, slot, item.id), selected = (draft[slot] ?? 'none') === item.id;
         return <button key={item.id} className={`${selected ? 'equipped' : ''} ${owned ? 'owned' : 'for-sale'}`} aria-label={item.name} aria-pressed={selected} onClick={() => change({ [slot]: item.id })}><EquipmentArt slot={slot} id={item.id} /><strong>{item.name}</strong><small>{item.catalogPrice === 0 ? 'Grátis' : owned ? <><Check size={10} /> Seu</> : item.price === 0 ? 'Grátis em dezembro' : <><Coins size={11} /> {item.price}</>}</small>{selected && <Check size={13} className="avatar-selected-check" />}</button>;
       })}</div><p className="wardrobe-note">Monte o visual completo sem gastar. Apenas os itens selecionados entram na compra. Os seus podem ser usados sempre, sem pagar de novo.</p></>}
@@ -83,17 +115,18 @@ function AvatarCustomizer({ member, wallet, onChange, onClose, initialSlot, sand
 
 export function AvatarProfile({ state, team, onChange, onRouletteSpin, onSelectTitle, sandbox, sandboxAvailable, onSandbox, onResetSandbox }: { state: AppState; sandboxAvailable: boolean; team: TeamController; onChange: (patch: Partial<AvatarConfig>, maxCost: number) => boolean; onRouletteSpin: (picks: RoulettePick[], stake: RouletteStake) => RouletteResult | null; onSelectTitle: (id: ProfileTitleId | null) => void; sandbox: boolean; onSandbox: (enabled: boolean) => void; onResetSandbox: () => void }) {
   const member = team.members.find(member => member.current)!;
-  const [editing, setEditing] = useState<{ slot: EquipmentSlot | null } | null>(null);
+  const [editing, setEditing] = useState<{ slot: WearableSlot | 'background' | null } | null>(null);
   const [roulettePerson, setRoulettePerson] = useState<TeamMember['person'] | null>(null);
   useEffect(() => { setEditing(null); }, [member.person]);
   const level = levelProgress(member.xp);
   const wallet = avatarWallet(state), balance = walletBalance(wallet);
   return <div className="profile-page" data-profile-person={member.person}><div className="page-heading"><div><span className="eyebrow">SEU ESPAÇO</span><h1>Perfil<span className="accent">.</span></h1><p className="subtitle">Seu ritmo. Seu estilo.</p></div></div>
-    {sandboxAvailable && <section className="avatar-sandbox-control"><label className="toggle-row"><span><strong>Liberar equipamentos para teste</strong><small>Teste todos os itens sem gastar as moedas do sandbox. Desative para simular compras normalmente.</small></span><input type="checkbox" role="switch" aria-label="Modo sandbox neste aparelho" checked={sandbox} onChange={event => onSandbox(event.target.checked)} /></label>{sandbox && <div className="sandbox-status"><span><Sparkles size={13} />Todos os itens liberados para testar</span><button className="text-button" onClick={onResetSandbox}>Voltar ao meu avatar</button></div>}</section>}<div className="profile-showcase"><AvatarArt avatar={member.avatar} className="profile-miniature" /></div>
+    {sandboxAvailable && <section className="avatar-sandbox-control"><label className="toggle-row"><span><strong>Liberar equipamentos para teste</strong><small>Teste todos os itens sem gastar as moedas do sandbox. Desative para simular compras normalmente.</small></span><input type="checkbox" role="switch" aria-label="Modo sandbox neste aparelho" checked={sandbox} onChange={event => onSandbox(event.target.checked)} /></label>{sandbox && <div className="sandbox-status"><span><Sparkles size={13} />Todos os itens liberados para testar</span><button className="text-button" onClick={onResetSandbox}>Voltar ao meu avatar</button></div>}</section>}<div className="profile-showcase"><AvatarBackdrop background={member.avatar.background} /><AvatarArt avatar={member.avatar} className="profile-miniature" /></div>
     <div className="profile-identity"><h2>{planLabels[member.person]}</h2><span className="avatar-level-badge">Nível {level.level}</span><span className="profile-you">Você</span><ProfileTitleBadge id={member.title} /></div>
     <div className="profile-xp"><div><span>{level.current} / {LEVEL_XP} XP</span><small>{member.xp.toLocaleString('pt-BR')} XP no total</small></div><div className="game-meter" role="progressbar" aria-label="Progresso do nível" aria-valuemin={0} aria-valuemax={LEVEL_XP} aria-valuenow={level.current}><span style={{ width: `${level.current / LEVEL_XP * 100}%` }} /></div></div>
+    <button type="button" className="text-button profile-background-link" onClick={() => setEditing({ slot: 'background' })}>Trocar fundo</button>
     <ProfileTitleCollection key={member.person} history={state.history} person={member.person} equipped={member.title} onSelect={onSelectTitle} />
-    <section className="profile-equipment"><div className="avatar-section-heading"><h2>Equipamentos</h2><div className="profile-roulette-actions"><span className="coin-balance"><Coins size={14} /><b>{balance} moedas</b></span><button type="button" className="secondary roulette-link" onClick={() => setRoulettePerson(member.person)}>Roleta</button></div></div><div className="profile-equipment-slots no-next-reward">{(Object.keys(slotNames) as EquipmentSlot[]).map(slot => {
+    <section className="profile-equipment"><div className="avatar-section-heading"><h2>Equipamentos</h2><div className="profile-roulette-actions"><span className="coin-balance"><Coins size={14} /><b>{balance} moedas</b></span><button type="button" className="secondary roulette-link" onClick={() => setRoulettePerson(member.person)}>Roleta</button></div></div><div className="profile-equipment-slots no-next-reward">{(Object.keys(slotNames) as WearableSlot[]).map(slot => {
       const item = avatarEquipment[slot].find(item => item.id === (member.avatar[slot] ?? 'none'))!;
       return <button key={slot} onClick={() => setEditing({ slot })} aria-label={`Personalizar ${slotNames[slot]}, ${item.name}`}><strong>{slotNames[slot]}</strong><EquipmentArt slot={slot} id={item.id} /><small>{item.id === 'none' ? 'Escolher' : item.name}</small></button>;
     })}</div><button className="primary full-width" onClick={() => setEditing({ slot: null })}><Pencil size={17} />Personalizar avatar</button><p className="shop-earning-note">10 XP = 1 moeda ao finalizar um treino. O XP continua contando para o nível.</p></section>

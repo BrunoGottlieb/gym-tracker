@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { avatarLayers, equipmentImage } from './avatarImages';
-import { avatarEquipment, defaultAvatars, hairColors, hairstyles, skinTones, updateAvatar, type EquipmentSlot } from './avatars';
+import { avatarBackgroundAsset, avatarLayers, equipmentImage } from './avatarImages';
+import { avatarEquipment, defaultAvatars, hairColors, hairstyles, skinTones, updateAvatar, type AvatarConfig, type EquipmentSlot } from './avatars';
 import { createInitialState } from './data';
 
 const exists = (file: string) => existsSync(fileURLToPath(new URL(`../public/avatars/layered-v1/${file}.png`, import.meta.url)));
@@ -39,8 +39,13 @@ describe('the adopted image avatar library', () => {
     for (const slot of Object.keys(avatarEquipment) as EquipmentSlot[]) for (const item of avatarEquipment[slot]) {
       const avatar = { ...defaultAvatars.original, [slot]: item.id };
       expect(avatarLayers(avatar).every(layer => exists(layer.file))).toBe(true);
-      const thumbnail = equipmentImage(slot, item.id);
-      expect(thumbnail ? exists(thumbnail.file) : item.id === 'none').toBe(true);
+      if (slot === 'background') {
+        const url = avatarBackgroundAsset(item.id as AvatarConfig['background']);
+        expect(url ? existsSync(fileURLToPath(new URL(`../public/avatars/backgrounds/${item.id}.webp`, import.meta.url))) : item.id === 'none').toBe(true);
+      } else {
+        const thumbnail = equipmentImage(slot, item.id);
+        expect(thumbnail ? exists(thumbnail.file) : item.id === 'none').toBe(true);
+      }
     }
     for (const color of hairColors) expect(avatarLayers({ ...defaultAvatars.original, hairColor: color.id }).every(layer => exists(layer.file))).toBe(true);
   });
