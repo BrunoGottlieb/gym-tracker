@@ -1,11 +1,13 @@
 import { avatarBackgroundAsset } from './avatarImages';
 import type { AvatarConfig } from './avatars';
+import type { WorkoutResult } from './gamification';
 import type { weeklyReview } from './weeklyReviewStats';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 const size = 1254;
 const pt = new Intl.NumberFormat('pt-BR');
 type Review = ReturnType<typeof weeklyReview>;
+export type ShareCard = { review: Review; name: string } | { workout: WorkoutResult };
 
 async function bitmap(src: string) {
   const image = new Image();
@@ -56,14 +58,15 @@ async function avatarBitmap(element: HTMLElement) {
   return bitmap(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`);
 }
 
-export async function createWeeklyCard({ avatarElement, background, name, date, review }: {
-  avatarElement: HTMLElement; background: AvatarConfig['background']; name: string; date: string; review: Review;
+export async function createShareCard({ avatarElement, background, date, card }: {
+  avatarElement: HTMLElement; background: AvatarConfig['background']; date: string; card: ShareCard;
 }) {
+  const review = 'review' in card ? card.review : undefined;
   const backgroundUrl = avatarBackgroundAsset(background);
   const [avatar, backdrop] = await Promise.all([avatarBitmap(avatarElement), backgroundUrl ? bitmap(backgroundUrl) : undefined]);
   const canvas = document.createElement('canvas');
   canvas.width = 900;
-  canvas.height = review.records.length ? 978 + Math.min(review.records.length, 3) * 40 : 910;
+  canvas.height = review ? (review.records.length ? 978 + Math.min(review.records.length, 3) * 40 : 910) : 784;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Não foi possível desenhar o cartão');
   const rect = (x: number, y: number, w: number, h: number, radius: number, fill: string | CanvasGradient) => {
@@ -86,7 +89,7 @@ export async function createWeeklyCard({ avatarElement, background, name, date, 
   rect(34, 34, 832, canvas.height - 68, 36, '#ffffff');
   rect(64, 64, 52, 8, 4, '#4969ee');
   label('GYM TRACKER', 64, 112, 'bold 22px Arial', '#73809b');
-  label(`Semana de ${name}`, 64, 174, 'bold 48px Arial', '#202c49', 760);
+  label('review' in card ? `Semana de ${card.name}` : card.workout.session.workoutName, 64, 174, 'bold 48px Arial', '#202c49', 760);
   label(date, 64, 215, '24px Arial', '#7c89a2', 760);
 
   rect(64, 246, 772, 330, 28, '#edf2ff');
@@ -101,32 +104,38 @@ export async function createWeeklyCard({ avatarElement, background, name, date, 
   ctx.drawImage(avatar, 190, 224, 520, 520);
   ctx.restore();
 
-  const numbers = [
-    [review.sessions.length, review.sessions.length === 1 ? 'treino' : 'treinos'],
-    [review.sets, review.sets === 1 ? 'série feita' : 'séries feitas'],
-    [review.records.length, review.records.length === 1 ? 'recorde' : 'recordes'],
-  ] as const;
+  const numbers = 'review' in card ? [
+    [pt.format(card.review.sessions.length), card.review.sessions.length === 1 ? 'treino' : 'treinos'],
+    [pt.format(card.review.sets), card.review.sets === 1 ? 'série feita' : 'séries feitas'],
+    [pt.format(card.review.records.length), card.review.records.length === 1 ? 'recorde' : 'recordes'],
+  ] : [
+    [pt.format(card.workout.xp.sets), card.workout.xp.sets === 1 ? 'série feita' : 'séries feitas'],
+    [`+${pt.format(card.workout.xp.xp)}`, 'XP'],
+    [`+${pt.format(card.workout.coins)}`, card.workout.coins === 1 ? 'moeda' : 'moedas'],
+  ];
   numbers.forEach(([value, title], index) => {
     const x = 64 + index * 260;
     rect(x, 604, 244, 116, 22, '#f5f7fc');
-    label(pt.format(value), x + 18, 658, 'bold 44px Arial', '#263657', 208);
+    label(value, x + 18, 658, 'bold 44px Arial', '#263657', 208);
     label(title, x + 18, 697, '21px Arial', '#78849c', 208);
   });
-  label('Meta da semana', 64, 780, 'bold 25px Arial', '#263657');
-  ctx.textAlign = 'right';
-  label(`${review.days} de ${review.target} dias`, 836, 780, '23px Arial', '#596987');
-  ctx.textAlign = 'left';
-  rect(64, 800, 772, 12, 6, '#e8edf6');
-  if (review.days) rect(64, 800, 772 * Math.min(review.days / review.target, 1), 12, 6, '#4c70ef');
-  if (review.records.length) {
-    label('Novas marcas', 64, 870, 'bold 23px Arial', '#263657');
-    review.records.slice(0, 3).forEach((record, index) => {
-      const y = 912 + index * 40;
-      label(record.name, 64, y, '21px Arial', '#78849c', 550);
-      ctx.textAlign = 'right';
-      label(`${pt.format(record.value)} ${record.unit}`, 836, y, 'bold 21px Arial', '#263657');
-      ctx.textAlign = 'left';
-    });
+  if (review) {
+    label('Meta da semana', 64, 780, 'bold 25px Arial', '#263657');
+    ctx.textAlign = 'right';
+    label(`${review.days} de ${review.target} dias`, 836, 780, '23px Arial', '#596987');
+    ctx.textAlign = 'left';
+    rect(64, 800, 772, 12, 6, '#e8edf6');
+    if (review.days) rect(64, 800, 772 * Math.min(review.days / review.target, 1), 12, 6, '#4c70ef');
+    if (review.records.length) {
+      label('Novas marcas', 64, 870, 'bold 23px Arial', '#263657');
+      review.records.slice(0, 3).forEach((record, index) => {
+        const y = 912 + index * 40;
+        label(record.name, 64, y, '21px Arial', '#78849c', 550);
+        ctx.textAlign = 'right';
+        label(`${pt.format(record.value)} ${record.unit}`, 836, y, 'bold 21px Arial', '#263657');
+        ctx.textAlign = 'left';
+      });
+    }
   }
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => {
     if (blob) resolve(blob); else reject(new Error('Falha ao exportar o PNG'));

@@ -8,7 +8,7 @@ import { muscleColors, muscleOrder } from './trainingStats';
 import { planLabels } from './routinePlans';
 import { weeklyReview, weekStart, shiftWeek } from './weeklyReviewStats';
 import type { AppState, Session } from './types';
-import { WeeklyCardDialog } from './WeeklyCardDialog';
+import { ShareCardDialog } from './WeeklyCardDialog';
 import './weeklyReview.css';
 import './weekComparison.css';
 
@@ -79,7 +79,7 @@ export function WeeklyReview({ state, avatar, now, onBack, onSession }: { state:
     <div className="review-numbers"><div><strong>{review.sessions.length}</strong><span>treinos</span></div><div><strong>{review.sets}</strong><span>séries feitas</span></div><div><strong>{review.minutes}</strong><span>min de treino</span></div></div>
     <section className="review-section">
       <button className="secondary full-width" type="button" onClick={() => setCardOpen(true)}><Image size={17} /> Gerar cartão da semana</button>
-      {cardOpen && <WeeklyCardDialog avatar={avatar} name={planLabels[person]} review={review} onClose={() => setCardOpen(false)} />}
+      {cardOpen && <ShareCardDialog avatar={avatar} card={{ name: planLabels[person], review }} onClose={() => setCardOpen(false)} />}
       <button className="secondary full-width weekly-card-button" aria-expanded={comparing} onClick={() => setComparing(value => !value)}>{comparing ? 'Fechar comparação' : 'Comparar semanas'}</button>
       {comparing && <WeekComparison state={state} now={now} review={review} weeks={weeks} date={date} />}
     </section>
