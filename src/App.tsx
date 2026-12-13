@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CalendarDays, Check, ChevronRight, CircleCheck, CloudOff, Download, Dumbbell, History, Leaf, LayoutGrid, LoaderCircle, MoreHorizontal, Pause, Pencil, Play, Plus, RotateCcw, Settings, ShieldCheck, Timer, Trash2, TrendingUp, Upload, UserRound, X, ZoomIn, ZoomOut, Zap } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { AppNews, newsPages, seenNews } from './AppNews';
 import { recordHold, addSessionExercise, hasRecordedHold, holdSides, holdSideLabels, swapSessionExercise, editHistorySession, toggleSeriesCompletion, addSessionSet, removeSessionSet, MAX_SESSION_SETS, beginWorkout, createSession, finishSession, formatTime, getProgress, getWorkoutGoalProgress, createBackup, parseBackup, timerSeconds } from './domain';
 import { loadState, resetSandboxState, saveState } from './storage';
 import { APP_DEMO, APP_SANDBOX, DEMO_RANKING_KEY, squatRecordKey } from './appSandbox';
@@ -45,6 +46,7 @@ import { XP_PER_SET, equippedAura, exerciseXP, levelProgress, personalXP, sessio
 import { GamificationDashboard, GamificationSettings, RestDayNote, SessionXP, WorkoutResults, XPFeedback, type XPFeedbackData } from './GamificationPanel';
 
 const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const newsStorageKey = 'gym-tracker.news-seen.v1';
 const imageUrl = (image: number, id?: string) => exerciseIllustrationUrl(id, image);
 type View = 'weekly' | 'home' | 'workout' | 'history' | 'settings' | 'progress' | 'profile';
 type SetAdjustment = { exerciseId: string; change: 1 | -1 };
@@ -168,6 +170,19 @@ export default function App() {
   }
   const [squatRest, setSquatRest] = useState({ round: 0, earnedAt: 0, available: false });
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
+  const [unreadNews] = useState(() => {
+    if (APP_SANDBOX || APP_DEMO) return [];
+    const seen = new Set(seenNews(newsStorageKey));
+    return newsPages.filter(page => !seen.has(page.id));
+  });
+  const [newsClosed, setNewsClosed] = useState(false);
+  const [newsPreview, setNewsPreview] = useState(false);
+  const markNewsSeen = useCallback((id: string) => {
+    if (APP_SANDBOX || APP_DEMO) return;
+    try { localStorage.setItem(newsStorageKey, JSON.stringify([...new Set([...seenNews(newsStorageKey), id])])); }
+    catch { /* The panel can still be read if storage is unavailable. */ }
+  }, []);
+  const showNews = newsPreview || (!newsClosed && unreadNews.length > 0 && !needRefresh && !dialog && !preview);
 
   useEffect(() => { let mounted = true; loadState().then(value => { if (!mounted) return; stateRef.current = value; setState(value); }).catch(() => { if (mounted) setLoadError('Não foi possível abrir os dados do aparelho. Verifique se o armazenamento do navegador está disponível. Seus dados não foram apagados.'); }); return () => { mounted = false; }; }, []);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 250); const visibility = () => setNow(Date.now()); document.addEventListener('visibilitychange', visibility); return () => { clearInterval(id); document.removeEventListener('visibilitychange', visibility); }; }, []);
@@ -481,6 +496,7 @@ export default function App() {
         <section className="settings-section"><h2><Timer size={19} />Descanso</h2><label className="toggle-row"><span><strong>Iniciar ao concluir uma série</strong><small>O cronômetro começa com um toque na série.</small></span><input type="checkbox" role="switch" checked={state.preferences.autoRest} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, autoRest: e.target.checked } }))} /></label><label className="toggle-row"><span><strong>Aviso sonoro</strong><small>Um toque curto quando o descanso terminar.</small></span><input type="checkbox" role="switch" checked={state.preferences.sound} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, sound: e.target.checked } }))} /></label><p className="subtle">O som depende das permissões do navegador. A contagem é retomada ao reabrir o app.</p></section>
         <section className="settings-section"><h2><Dumbbell size={19} />Meus treinos</h2><p className="subtle">Edite nomes, dias, exercícios, séries e metas.</p>{state.workouts.map(w => <div className="settings-workout" key={w.id}><span className="settings-letter">{w.id.length === 1 ? w.id.toUpperCase() : <Dumbbell size={15} />}</span><span><strong>{w.name}</strong><small>{days[w.day]} · {w.exercises.length} exercícios</small></span><button className="icon-button" aria-label={`Editar ${w.name}`} disabled={active?.workoutId === w.id} title={active?.workoutId === w.id ? 'Finalize ou descarte o treino antes de editar.' : 'Editar treino'} onClick={() => setDialog({ type: 'edit', workout: w })}><Pencil size={17} /></button></div>)}{active && <p className="subtle">Finalize ou descarte o treino em andamento para editar sua estrutura.</p>}</section>
         <GamificationSettings sandbox={avatarSandbox.enabled} previewAura={avatarSandbox.aura?.id} state={state} onGoal={setWeeklyGoal} onAura={equipReward} onHaptics={haptics => commit(s => ({ ...s, preferences: { ...s.preferences, haptics } }))} />
+        {APP_SANDBOX && !APP_DEMO && <section className="settings-section"><h2>Novidades do app</h2><button className="secondary" type="button" onClick={() => setNewsPreview(true)}>Simular painel de novidades</button></section>}
         <CelebrationSettings theme={state.preferences.celebrationTheme} onChange={celebrationTheme => commit(current => ({ ...current, preferences: { ...current.preferences, celebrationTheme } }))} onPreview={() => setStreakPreview(value => value + 1)} />
         <StreakSettings key={cloudStreak.code} cloud={cloudStreak} onPreview={() => setStreakPreview(value => value + 1)} />
         <div id="cloud-backup-anchor" /><section className="settings-section"><h2><ShieldCheck size={19} />Seus dados</h2><p className="subtle">Tudo fica salvo neste aparelho, sem cadastro. Limpar os dados do navegador ou trocar de endereço do app pode remover o acesso aos registros. Exporte backups regularmente.</p><div className="backup-actions"><button className="secondary" onClick={exportBackup}><Download size={17} />Exportar backup</button><button className="secondary" onClick={() => importRef.current?.click()}><Upload size={17} />Importar backup</button></div><p className="subtle">A importação substitui os dados atuais após sua confirmação.</p><button className="text-button" onClick={async () => { try { const granted = await navigator.storage?.persist?.(); setNotice(granted ? 'O navegador concedeu proteção extra ao armazenamento.' : 'O navegador decide automaticamente a proteção dos dados. Mantenha seus backups.'); } catch { setNotice('A proteção depende do navegador. Mantenha seus backups.'); } }}><ShieldCheck size={15} />Solicitar proteção do armazenamento</button></section>
@@ -533,7 +549,8 @@ export default function App() {
       }} />
     </Modal>}
     {swapTarget && state.active && <Modal title="Trocar só neste treino" onClose={()=>setSwapTarget(null)} wide><p className="subtle">A ficha original será mantida. Escolha o substituto; sua carga salva será preenchida.</p><ExercisePicker exercises={state.active.exercises.map(snapshotExercise)} replacing={state.active.exercises.findIndex(e=>e.exerciseId===swapTarget)} onClose={()=>setSwapTarget(null)} onSelect={preset=>{commit(s=>swapSessionExercise(s,swapTarget,copyPreset(preset)));setSwapTarget(null);setNotice('Exercício trocado só para hoje.');}} /></Modal>}
-    <StreakCelebration aura={activeAura.color} theme={state.preferences.celebrationTheme} cloud={cloudStreak} person={state.selectedPlan ?? 'original'} blocked={!!dialog || !!preview} previewRequest={streakPreview} selfCompletion={selfCompletion} />
+    <StreakCelebration aura={activeAura.color} theme={state.preferences.celebrationTheme} cloud={cloudStreak} person={state.selectedPlan ?? 'original'} blocked={!!dialog || !!preview || showNews} previewRequest={streakPreview} selfCompletion={selfCompletion} />
+    {showNews && <AppNews pages={newsPreview ? newsPages : unreadNews} onSeen={markNewsSeen} onClose={() => { setNewsPreview(false); setNewsClosed(true); }} />}
     {preview && <ImagePreview image={preview.image} title={preview.title} motion={preview.motion ?? sharedExerciseMotionId(preview.exerciseId, preview.image)} onClose={() => setPreview(null)} note={preview.exerciseId ? state.exerciseNotes?.[canonicalExerciseId(preview.exerciseId)] : undefined} onNote={preview.exerciseId ? note => commit(s => ({ ...s, exerciseNotes: { ...s.exerciseNotes, [canonicalExerciseId(preview.exerciseId!)]: note } })) : undefined} />}
   </div>;
 }
