@@ -66,7 +66,9 @@ export async function createShareCard({ avatarElement, background, date, card }:
   const [avatar, backdrop] = await Promise.all([avatarBitmap(avatarElement), backgroundUrl ? bitmap(backgroundUrl) : undefined]);
   const canvas = document.createElement('canvas');
   canvas.width = 900;
-  canvas.height = review ? (review.records.length ? 978 + Math.min(review.records.length, 3) * 40 : 910) : 784;
+  const statsTop = 930;
+  const records = review?.records.slice(0, 3) ?? [];
+  canvas.height = review ? (records.length ? 1248 + records.length * 40 : 1240) : 1120;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Não foi possível desenhar o cartão');
   const rect = (x: number, y: number, w: number, h: number, radius: number, fill: string | CanvasGradient) => {
@@ -83,26 +85,34 @@ export async function createShareCard({ avatarElement, background, date, card }:
     }
     ctx.fillText(value, x, y);
   };
-  const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  bg.addColorStop(0, '#f7f9ff'); bg.addColorStop(1, '#eaf0fb');
-  rect(0, 0, canvas.width, canvas.height, 0, bg);
-  rect(34, 34, 832, canvas.height - 68, 36, '#ffffff');
-  rect(64, 64, 52, 8, 4, '#4969ee');
-  label('GYM TRACKER', 64, 112, 'bold 22px Arial', '#73809b');
-  label('review' in card ? `Semana de ${card.name}` : card.workout.session.workoutName, 64, 174, 'bold 48px Arial', '#202c49', 760);
-  label(date, 64, 215, '24px Arial', '#7c89a2', 760);
-
-  rect(64, 246, 772, 330, 28, '#edf2ff');
-  ctx.save();
-  ctx.clip();
   if (backdrop) {
-    const scale = Math.max(772 / backdrop.naturalWidth, 330 / backdrop.naturalHeight);
+    const scale = Math.max(canvas.width / backdrop.naturalWidth, canvas.height / backdrop.naturalHeight);
     const width = backdrop.naturalWidth * scale;
     const height = backdrop.naturalHeight * scale;
-    ctx.drawImage(backdrop, 64 - (width - 772) / 2, 246 - (height - 330) * .35, width, height);
+    ctx.drawImage(backdrop, (canvas.width - width) / 2, (canvas.height - height) * .4, width, height);
+  } else {
+    const glow = ctx.createRadialGradient(570, 390, 35, 460, 440, 800);
+    glow.addColorStop(0, '#91bdb4');
+    glow.addColorStop(.55, '#416d71');
+    glow.addColorStop(1, '#183743');
+    rect(0, 0, canvas.width, canvas.height, 0, glow);
   }
-  ctx.drawImage(avatar, 190, 224, 520, 520);
-  ctx.restore();
+  const shade = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  shade.addColorStop(0, '#101f2be8');
+  shade.addColorStop(.24, '#101f2b99');
+  shade.addColorStop(.42, '#101f2b00');
+  shade.addColorStop(.66, '#101f2b00');
+  shade.addColorStop(1, '#101f2bc7');
+  rect(0, 0, canvas.width, canvas.height, 0, shade);
+
+  ctx.drawImage(avatar, review ? 54 : 96, 185, 792, 792);
+  const white = '#fbfcf7';
+  const soft = '#e1ebe7';
+  const accent = '#c9e5aa';
+  rect(55, 52, 44, 7, 4, accent);
+  label('GYM TRACKER', 114, 64, 'bold 22px Arial', soft);
+  label(date, 55, 120, '24px Arial', soft);
+  label('review' in card ? `Semana de ${card.name}` : card.workout.session.workoutName, 51, 200, 'bold 72px Georgia, serif', white, 794);
 
   const numbers = 'review' in card ? [
     [pt.format(card.review.sessions.length), card.review.sessions.length === 1 ? 'treino' : 'treinos'],
@@ -113,26 +123,28 @@ export async function createShareCard({ avatarElement, background, date, card }:
     [`+${pt.format(card.workout.xp.xp)}`, 'XP'],
     [`+${pt.format(card.workout.coins)}`, card.workout.coins === 1 ? 'moeda' : 'moedas'],
   ];
+  rect(48, statsTop, 804, canvas.height - statsTop - 44, 27, '#12252eea');
   numbers.forEach(([value, title], index) => {
-    const x = 64 + index * 260;
-    rect(x, 604, 244, 116, 22, '#f5f7fc');
-    label(value, x + 18, 658, 'bold 44px Arial', '#263657', 208);
-    label(title, x + 18, 697, '21px Arial', '#78849c', 208);
+    const x = 80 + index * 258;
+    if (index) rect(x - 24, statsTop + 31, 2, 72, 1, '#c9e5aa70');
+    label(value, x, statsTop + 66, 'bold 47px Arial', white, 215);
+    label(title, x, statsTop + 103, '23px Arial', soft, 215);
   });
   if (review) {
-    label('Meta da semana', 64, 780, 'bold 25px Arial', '#263657');
+    const goalY = statsTop + 171;
+    label('Meta da semana', 80, goalY, 'bold 25px Arial', white);
     ctx.textAlign = 'right';
-    label(`${review.days} de ${review.target} dias`, 836, 780, '23px Arial', '#596987');
+    label(`${review.days} de ${review.target} dias`, 820, goalY, '23px Arial', soft);
     ctx.textAlign = 'left';
-    rect(64, 800, 772, 12, 6, '#e8edf6');
-    if (review.days) rect(64, 800, 772 * Math.min(review.days / review.target, 1), 12, 6, '#4c70ef');
-    if (review.records.length) {
-      label('Novas marcas', 64, 870, 'bold 23px Arial', '#263657');
-      review.records.slice(0, 3).forEach((record, index) => {
-        const y = 912 + index * 40;
-        label(record.name, 64, y, '21px Arial', '#78849c', 550);
+    rect(80, goalY + 20, 740, 10, 5, '#ffffff38');
+    if (review.days) rect(80, goalY + 20, 740 * Math.min(review.days / review.target, 1), 10, 5, accent);
+    if (records.length) {
+      label('Novas marcas', 80, goalY + 90, 'bold 23px Arial', white);
+      records.forEach((record, index) => {
+        const y = goalY + 128 + index * 40;
+        label(record.name, 80, y, '21px Arial', soft, 550);
         ctx.textAlign = 'right';
-        label(`${pt.format(record.value)} ${record.unit}`, 836, y, 'bold 21px Arial', '#263657');
+        label(`${pt.format(record.value)} ${record.unit}`, 820, y, 'bold 21px Arial', white);
         ctx.textAlign = 'left';
       });
     }
