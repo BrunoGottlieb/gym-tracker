@@ -63,7 +63,7 @@ export async function createWeeklyCard({ avatarElement, background, name, date, 
   const [avatar, backdrop] = await Promise.all([avatarBitmap(avatarElement), backgroundUrl ? bitmap(backgroundUrl) : undefined]);
   const canvas = document.createElement('canvas');
   canvas.width = 900;
-  canvas.height = 1120;
+  canvas.height = review.records.length ? 978 + Math.min(review.records.length, 3) * 40 : 910;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Não foi possível desenhar o cartão');
   const rect = (x: number, y: number, w: number, h: number, radius: number, fill: string | CanvasGradient) => {
@@ -80,23 +80,25 @@ export async function createWeeklyCard({ avatarElement, background, name, date, 
     }
     ctx.fillText(value, x, y);
   };
-  const bg = ctx.createLinearGradient(0, 0, 900, 1120);
-  bg.addColorStop(0, '#131e42'); bg.addColorStop(1, '#252b62');
-  rect(0, 0, 900, 1120, 0, bg);
-  label('GYM TRACKER', 48, 66, 'bold 26px Arial', '#a7bdff');
-  label(`Semana de ${name}`, 46, 136, 'bold 64px Arial', '#ffffff', 810);
-  label(date, 48, 184, '29px Arial', '#d3ddff', 810);
+  const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  bg.addColorStop(0, '#f7f9ff'); bg.addColorStop(1, '#eaf0fb');
+  rect(0, 0, canvas.width, canvas.height, 0, bg);
+  rect(34, 34, 832, canvas.height - 68, 36, '#ffffff');
+  rect(64, 64, 52, 8, 4, '#4969ee');
+  label('GYM TRACKER', 64, 112, 'bold 22px Arial', '#73809b');
+  label(`Semana de ${name}`, 64, 174, 'bold 48px Arial', '#202c49', 760);
+  label(date, 64, 215, '24px Arial', '#7c89a2', 760);
 
-  const hero = ctx.createLinearGradient(48, 220, 850, 600);
-  hero.addColorStop(0, '#aebcfa'); hero.addColorStop(1, '#e8ddfc');
-  rect(48, 220, 804, 390, 30, hero);
+  rect(64, 246, 772, 330, 28, '#edf2ff');
   ctx.save();
   ctx.clip();
   if (backdrop) {
-    const cut = backdrop.height * 390 / 804;
-    ctx.drawImage(backdrop, 0, (backdrop.height - cut) * .35, backdrop.width, cut, 48, 220, 804, 390);
+    const scale = Math.max(772 / backdrop.naturalWidth, 330 / backdrop.naturalHeight);
+    const width = backdrop.naturalWidth * scale;
+    const height = backdrop.naturalHeight * scale;
+    ctx.drawImage(backdrop, 64 - (width - 772) / 2, 246 - (height - 330) * .35, width, height);
   }
-  ctx.drawImage(avatar, 128, 190, 644, 644);
+  ctx.drawImage(avatar, 190, 224, 520, 520);
   ctx.restore();
 
   const numbers = [
@@ -105,24 +107,26 @@ export async function createWeeklyCard({ avatarElement, background, name, date, 
     [review.records.length, review.records.length === 1 ? 'recorde' : 'recordes'],
   ] as const;
   numbers.forEach(([value, title], index) => {
-    const x = 48 + index * 272;
-    rect(x, 635, 260, 128, 24, '#333e73');
-    label(pt.format(value), x + 20, 696, 'bold 50px Arial', '#fff', 220);
-    label(title, x + 20, 735, '27px Arial', '#d6dffe', 220);
+    const x = 64 + index * 260;
+    rect(x, 604, 244, 116, 22, '#f5f7fc');
+    label(pt.format(value), x + 18, 658, 'bold 44px Arial', '#263657', 208);
+    label(title, x + 18, 697, '21px Arial', '#78849c', 208);
   });
-  label('Meta da semana', 48, 819, 'bold 30px Arial', '#fff');
-  label(`${review.days} de ${review.target} dias`, 630, 819, '27px Arial', '#e0e8ff', 222);
-  rect(48, 839, 804, 14, 7, '#445284');
-  if (review.days) rect(48, 839, 804 * Math.min(review.days / review.target, 1), 14, 7, '#99b4ff');
+  label('Meta da semana', 64, 780, 'bold 25px Arial', '#263657');
+  ctx.textAlign = 'right';
+  label(`${review.days} de ${review.target} dias`, 836, 780, '23px Arial', '#596987');
+  ctx.textAlign = 'left';
+  rect(64, 800, 772, 12, 6, '#e8edf6');
+  if (review.days) rect(64, 800, 772 * Math.min(review.days / review.target, 1), 12, 6, '#4c70ef');
   if (review.records.length) {
-    label('Novas marcas', 48, 916, 'bold 30px Arial', '#fff');
+    label('Novas marcas', 64, 870, 'bold 23px Arial', '#263657');
     review.records.slice(0, 3).forEach((record, index) => {
-      const y = 962 + index * 43;
-      label(record.name, 48, y, '28px Arial', '#e0e8ff', 612);
-      label(`${pt.format(record.value)} ${record.unit}`, 680, y, 'bold 28px Arial', '#fff', 171);
+      const y = 912 + index * 40;
+      label(record.name, 64, y, '21px Arial', '#78849c', 550);
+      ctx.textAlign = 'right';
+      label(`${pt.format(record.value)} ${record.unit}`, 836, y, 'bold 21px Arial', '#263657');
+      ctx.textAlign = 'left';
     });
-  } else {
-    label('Nenhum recorde registrado nesta semana.', 48, 923, '27px Arial', '#d3ddff', 804);
   }
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => {
     if (blob) resolve(blob); else reject(new Error('Falha ao exportar o PNG'));

@@ -1,4 +1,6 @@
-import { Award, Check, Coins, LockKeyhole, Sparkles, Target, Trophy, Zap } from 'lucide-react';
+import { Award, Check, Coins, LockKeyhole, Share2, Sparkles, Target, Trophy, Zap } from 'lucide-react';
+import { WeeklyCardDialog } from './WeeklyCardDialog';
+import { weeklyReview } from './weeklyReviewStats';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { LEVEL_XP, auraRewards, equippedAura, levelProgress, personalXP, sessionXP, weeklyGoal, type RewardAura, type WorkoutResult } from './gamification';
 import { planLabels } from './routinePlans';
@@ -80,14 +82,23 @@ function ResultXPProgress({ before, after }: { before: number; after: number }) 
   </div>;
 }
 
-export function WorkoutResults({ result, avatar, equipped, onEquip, onClose }: { result: WorkoutResult; avatar: AvatarConfig; equipped: RewardAura; onEquip: (aura: RewardAura) => void; onClose: () => void }) {
+export function WorkoutResults({ result, state, avatar, equipped, onEquip, onClose }: { result: WorkoutResult; state: AppState; avatar: AvatarConfig; equipped: RewardAura; onEquip: (aura: RewardAura) => void; onClose: () => void }) {
   const rewards = auraRewards.filter(reward => reward.level > result.levelBefore && reward.level <= result.levelAfter);
+  const [card, setCard] = useState<ReturnType<typeof weeklyReview>>();
+  const person = result.session.person ?? 'original';
   return <div className="workout-results"><div className="result-scroll"><div className="result-avatar"><AvatarArt avatar={avatar} waistUp /></div><p className="result-workout">{result.session.workoutName}</p><strong className="result-xp">+{number(result.xp.xp)}<span> XP</span></strong><div className="result-coins"><Coins size={18} /><strong>+{result.coins} moedas</strong><span>para o seu próximo visual</span></div><ResultXPProgress before={result.xpBefore} after={result.xpAfter} /><div className="result-stats"><span><b>{result.xp.sets}</b>{result.xp.sets === 1 ? 'série realizada' : 'séries realizadas'}</span><span><b>{result.xp.extra}</b>{result.xp.extra === 1 ? 'série extra' : 'séries extras'}</span><span><b>{Math.max(1, Math.round((result.session.finishedAt! - result.session.startedAt) / 60000))}</b>minutos</span></div><p className="result-breakdown">{result.xp.xp === 0 ? 'Treino registrado. A data informada é anterior ao reinício do XP.' : <>{result.xp.sets * 10} XP em séries{result.xp.extra ? ` + ${result.xp.extra * 5} XP de bônus` : ''}{result.session.exercises.some(e => e.xpBoost) ? ` + ${result.session.exercises.filter(e => e.xpBoost).reduce((sum,e) => sum + e.done.filter(Boolean).length * 5, 0)} XP Boost` : ''}{result.session.xpRules !== 2 ? ' + 50 XP ao finalizar' : ''}</>}</p>
     {result.goalReached && <div className="result-highlight"><Target size={18} /><strong>Meta semanal alcançada!</strong></div>}
     {result.levelAfter > result.levelBefore && <div className="result-level-up"><Award size={27} /><strong>Você chegou ao nível {result.levelAfter}!</strong><p>Uma série de cada vez. Olha onde você chegou.</p></div>}
     {rewards.map(reward => <div className="reward-unlocked" key={reward.id}><i style={{ background: reward.color, boxShadow: `0 0 25px ${reward.color}` }} /><div><small>NOVA RECOMPENSA</small><strong>{reward.name}</strong></div><button className="secondary compact" disabled={equipped === reward.id} onClick={() => onEquip(reward.id)}>{equipped === reward.id ? 'Equipado' : 'Equipar'}</button></div>)}
     {!!result.records.length && <section className="result-records"><h3><Trophy size={17} />Novos recordes</h3>{result.records.map(record => <div key={record.name}><span>{record.name}<small>{record.assistance ? 'Menor assistência' : record.unit === 's' ? 'Maior sustentação' : 'Maior carga registrada'}</small></span><b>{number(record.previous)} → {number(record.value)} {record.unit}</b></div>)}</section>}
-    </div><button className="primary full-width result-continue" onClick={onClose}>Continuar</button>
+    </div>
+    <div className="result-continue result-actions">
+      <button className="secondary full-width" type="button" aria-haspopup="dialog" onClick={() => setCard(weeklyReview(state, result.session.finishedAt!, Date.now()))}>
+        <Share2 size={17} />Compartilhar cartão
+      </button>
+      <button className="primary full-width" type="button" onClick={onClose}>Continuar</button>
+    </div>
+    {card && <WeeklyCardDialog avatar={avatar} name={planLabels[person]} review={card} onClose={() => setCard(undefined)} />}
   </div>;
 }
 

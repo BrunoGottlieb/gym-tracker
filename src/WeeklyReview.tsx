@@ -65,7 +65,6 @@ export function WeeklyReview({ state, avatar, now, onBack, onSession }: { state:
   const current = selected === weekStart(now);
   const earliest = Math.min(weekStart(now), ...state.history.filter(s => (s.person ?? 'original') === person && s.finishedAt !== undefined).map(s => weekStart(s.finishedAt!)));
   const date = (value: number) => new Date(value).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
-  const cardDate = (value: number) => new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const maxSets = Math.max(1, ...muscleOrder.map(group => review.volume[group].completedSets));
   const weeks = [...new Set([weekStart(now), shiftWeek(review.start, -1), ...state.history.flatMap(session =>
     (session.person ?? 'original') === person && session.finishedAt !== undefined && session.finishedAt <= now
@@ -80,7 +79,7 @@ export function WeeklyReview({ state, avatar, now, onBack, onSession }: { state:
     <div className="review-numbers"><div><strong>{review.sessions.length}</strong><span>treinos</span></div><div><strong>{review.sets}</strong><span>séries feitas</span></div><div><strong>{review.minutes}</strong><span>min de treino</span></div></div>
     <section className="review-section">
       <button className="secondary full-width" type="button" onClick={() => setCardOpen(true)}><Image size={17} /> Gerar cartão da semana</button>
-      {cardOpen && <WeeklyCardDialog avatar={avatar} name={planLabels[person]} date={`${cardDate(review.start)} — ${cardDate(review.end - 1)}`} review={review} onClose={() => setCardOpen(false)} />}
+      {cardOpen && <WeeklyCardDialog avatar={avatar} name={planLabels[person]} review={review} onClose={() => setCardOpen(false)} />}
       <button className="secondary full-width weekly-card-button" aria-expanded={comparing} onClick={() => setComparing(value => !value)}>{comparing ? 'Fechar comparação' : 'Comparar semanas'}</button>
       {comparing && <WeekComparison state={state} now={now} review={review} weeks={weeks} date={date} />}
     </section>

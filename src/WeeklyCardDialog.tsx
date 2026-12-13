@@ -7,14 +7,16 @@ import { createWeeklyCard } from './weeklyCardImage';
 import type { weeklyReview } from './weeklyReviewStats';
 import './weeklyCard.css';
 
-export function WeeklyCardDialog({ avatar, name, date, review, onClose }: {
-  avatar: AvatarConfig; name: string; date: string; review: ReturnType<typeof weeklyReview>; onClose: () => void;
+const cardDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+export function WeeklyCardDialog({ avatar, name, review, onClose }: {
+  avatar: AvatarConfig; name: string; review: ReturnType<typeof weeklyReview>; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const avatarSource = useRef<HTMLDivElement>(null);
   const [output, setOutput] = useState<{ file: File; url: string }>();
   const [error, setError] = useState('');
-  const [snapshot] = useState(() => ({ avatar, name, date, review }));
+  const [snapshot] = useState(() => ({ avatar, name, review, date: `${cardDate.format(review.start)} — ${cardDate.format(review.end - 1)}` }));
 
   useEffect(() => { const node = dialog.current!; node.showModal(); return () => { if (node.open) node.close(); }; }, []);
   useEffect(() => {
@@ -34,7 +36,7 @@ export function WeeklyCardDialog({ avatar, name, date, review, onClose }: {
   const shareData = output && { files: [output.file], title: 'Resumo semanal · Gym Tracker' };
   const canShare = !!(shareData && typeof navigator.share === 'function' && navigator.canShare?.(shareData));
   return <dialog className="modal weekly-card-dialog" ref={dialog} aria-labelledby="weekly-card-title"
-    onCancel={event => { event.preventDefault(); onClose(); }}>
+    onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
     <div className="modal-heading"><h2 id="weekly-card-title">Cartão da semana</h2><button type="button" className="icon-button" aria-label="Fechar cartão" onClick={onClose}><X size={20} /></button></div>
     <div className="weekly-card-avatar-source" ref={avatarSource}><AvatarArt avatar={snapshot.avatar} /></div>
     {output ? <>
