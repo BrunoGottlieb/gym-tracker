@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_SANDBOX, cloudFetch } from './appSandbox';
 import { profileAvatar, validTeamProfile, type AvatarConfig, type TeamProfile } from './avatars';
 import { personalXP } from './gamification';
+import { equippedProfileTitle, isProfileTitleId, type ProfileTitleId } from './profileTitles';
 import { database } from './storage';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import type { AppState, RoutinePlan } from './types';
@@ -9,28 +10,31 @@ import type { AppState, RoutinePlan } from './types';
 const api = 'https://gym-tracker-streaks-brunogottlieb.darthgottlieb.chatgpt.site/api/avatars';
 const cacheKey = 'shared-avatars-v1';
 const appearanceKey = (a: AvatarConfig) => [a.hair, a.hairColor, a.skin, a.head, a.shirt, a.extra, a.face ?? 'none', a.facialHair ?? 'none'].join('|');
-export interface SharedAvatar extends TeamProfile { changedAt: number }
+export interface SharedAvatar extends Omit<TeamProfile, 'title'> { changedAt: number; title?: ProfileTitleId | null }
 export function validSharedAvatar(value: unknown): value is SharedAvatar {
-  return validTeamProfile(value) && typeof (value as SharedAvatar).changedAt === 'number' && Number.isSafeInteger((value as SharedAvatar).changedAt) && (value as SharedAvatar).changedAt >= 0;
+  if (!validTeamProfile(value)) return false;
+  const shared = value as SharedAvatar;
+  return Number.isSafeInteger(shared.changedAt) && shared.changedAt >= 0 && (shared.title == null || isProfileTitleId(shared.title));
 }
 export function sharedAvatarPayload(state: AppState) {
   const person = state.selectedPlan ?? 'original';
   // Never publish a fresh installation's implicit default over an existing look.
-  if (!state.avatars?.[person]) return null;
-  // Backgrounds are part of the profile backup. The team avatar API only accepts wearable layers.
-  const { background: _background, ...avatar } = profileAvatar(state, person);
-  return { person, avatar, xp: personalXP(state.history, person), changedAt: state.avatarChangedAt?.[person] ?? 0 };
+  if (!state.avatars?.[person] && state.preferences.profileTitles?.[person] === undefined) return null;
+  const { background = 'none', ...avatar } = profileAvatar(state, person);
+  return { person, avatar, background, title: equippedProfileTitle(state, person) ?? null, xp: personalXP(state.history, person), changedAt: state.avatarChangedAt?.[person] ?? 0 };
 }
 export function mergeSharedAvatars(backups: TeamProfile[], direct: SharedAvatar[]): TeamProfile[] {
   const merged = new Map(backups.map(profile => [profile.person, profile]));
   for (const profile of direct) {
     const backup = merged.get(profile.person);
-    // The avatar endpoint owns wearable layers. The backup carries the title and background.
     const newerBackup = backup?.updatedAt && profile.updatedAt && Date.parse(backup.updatedAt) > Date.parse(profile.updatedAt);
+    const { title: sharedTitle, ...appearance } = profile;
+    const background = profile.avatar.background ?? backup?.avatar.background;
+    const title = sharedTitle === undefined ? backup?.title : sharedTitle;
     merged.set(profile.person, {
-      ...profile, xp: newerBackup ? backup.xp : profile.xp,
-      ...(backup?.avatar.background && { avatar: { ...profile.avatar, background: backup.avatar.background } }),
-      ...(backup?.title ? { title: backup.title } : {}),
+      ...appearance, xp: newerBackup ? backup.xp : profile.xp,
+      ...(background !== undefined && { avatar: { ...profile.avatar, background } }),
+      ...(title && { title }),
     });
   }
   return [...merged.values()];
@@ -86,7 +90,7 @@ export function useSharedAvatars(state: AppState | null) {
     try {
       const receipt = receipts.current[copy.person] ?? (await database.sync.get(receiptKey))?.value;
       const remote = remoteProfiles.current?.find(profile => profile.person === copy.person);
-      const confirmed = remoteProfiles.current === null || !!remote && remote.changedAt === copy.changedAt && appearanceKey(remote.avatar) === appearanceKey(copy.avatar) && remote.xp === copy.xp;
+      const confirmed = remoteProfiles.current === null || !!remote && remote.changedAt === copy.changedAt && appearanceKey(remote.avatar) === appearanceKey(copy.avatar) && remote.xp === copy.xp && remote.avatar.background === copy.background && remote.title === copy.title;
       if (receipt === signature && confirmed) { if ((stateRef.current?.selectedPlan ?? 'original') === copy.person) setStatus('synced'); return; }
       setStatus('syncing');
       const response = await cloudFetch(api, { method: 'POST', headers: { Authorization: `Bearer ${STREAK_GROUP_KEY}`, 'Content-Type': 'application/json' }, body: signature, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) });
@@ -97,11 +101,12 @@ export function useSharedAvatars(state: AppState | null) {
       setProfiles(previous => mergeSnapshots(previous, [data.profile]));
       // A rejected legacy edit must not be automatically retried over a newer
       // explicit change. Saving a new outfit generates a fresh timestamp.
-      if (data.accepted) {
+      const synced = data.accepted && data.profile.avatar.background === copy.background && data.profile.title === copy.title;
+      if (synced) {
         receipts.current[copy.person] = signature;
         await database.sync.put({ id: receiptKey, value: signature });
       }
-      if ((stateRef.current?.selectedPlan ?? 'original') === copy.person) setStatus(data.accepted ? 'synced' : 'stale');
+      if ((stateRef.current?.selectedPlan ?? 'original') === copy.person) setStatus(synced ? 'synced' : data.accepted ? 'error' : 'stale');
     } catch { setStatus(navigator.onLine ? 'error' : 'offline'); }
     finally { uploading.current = false; if (uploadAgain.current) { uploadAgain.current = false; void publish(); } }
   }, []);

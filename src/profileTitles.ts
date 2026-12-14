@@ -143,5 +143,6 @@ export function selectProfileTitle(state: AppState, id: ProfileTitleId | null): 
   const person = state.selectedPlan ?? 'original';
   if (id === (state.preferences.profileTitles?.[person] ?? null)) return state;
   if (id && !profileTitleProgress(state.history, person).some(title => title.id === id && title.unlocked)) return state;
-  return { ...state, preferences: { ...state.preferences, profileTitles: { ...state.preferences.profileTitles, [person]: id } } };
+  const changedAt = Math.max(Date.now(), (state.avatarChangedAt?.[person] ?? 0) + 1);
+  return { ...state, avatarChangedAt: { ...state.avatarChangedAt, [person]: changedAt }, preferences: { ...state.preferences, profileTitles: { ...state.preferences.profileTitles, [person]: id } } };
 }

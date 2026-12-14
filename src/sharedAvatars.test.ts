@@ -46,4 +46,13 @@ describe('independent shared avatars', () => {
     const cleared = { ...backup, avatar: { ...backup.avatar, background: 'none' as const } };
     expect(mergeSharedAvatars([cleared], [direct])[0].avatar).toEqual({ ...avatar, background: 'none' });
   });
+  it('uses the live title and background even when a backup still has the old choices', () => {
+    const backup = { person: 'sheet', avatar: { ...defaultAvatars.sheet, background: 'vale-nevado' }, xp: 10, title: 'first-step' } as const;
+    const live = { ...backup, changedAt: 10, title: 'iron-rhythm', avatar: { ...backup.avatar, background: 'pico-ao-amanhecer' } } as const;
+    expect(mergeSharedAvatars([], [live])[0]).toMatchObject({ title: 'iron-rhythm', avatar: { background: 'pico-ao-amanhecer' } });
+    expect(mergeSharedAvatars([backup], [live])[0]).toMatchObject({ title: 'iron-rhythm', avatar: { background: 'pico-ao-amanhecer' } });
+    const cleared = { ...live, title: null, avatar: { ...live.avatar, background: 'none' } } as const;
+    expect(mergeSharedAvatars([backup], [cleared])[0]).not.toHaveProperty('title');
+    expect(mergeSharedAvatars([backup], [cleared])[0].avatar.background).toBe('none');
+  });
 });

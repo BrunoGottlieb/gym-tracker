@@ -4,6 +4,7 @@ import { EquipmentArt } from './AvatarProfile';
 import { avatarBackgroundAsset } from './avatarImages';
 import { avatarEquipment, type AvatarConfig, type EquipmentSlot } from './avatars';
 import { profileTitles } from './profileTitles';
+import { auraRewards } from './gamification';
 import './appNews.css';
 
 // Keep IDs stable across releases. Add a page with a new ID for each announcement.
@@ -12,6 +13,7 @@ export const newsPages = [
   { id: 'profile-titles', title: 'Títulos que tu conquistou', description: 'Teu histórico de treino desbloqueia títulos. Equipa o teu favorito no Perfil para ele aparecer junto do avatar.' },
   { id: 'explorer-equipment', title: 'Novos itens na loja', description: 'Experimenta chapéus, barbas e acessórios no provador e usa as moedas dos teus treinos para desbloquear os favoritos.' },
   { id: 'workout-share-cards', title: 'Teu treino em um cartão', description: 'Compartilha o treino do dia na tela de XP e moedas ou a semana inteira pelo Resumo semanal. Os dois cartões usam teu avatar e o fundo equipado.' },
+  { id: 'custom-app-colors', title: 'O app nas tuas cores', description: 'Em Ajustes, vai em XP e recompensas → Brilhos da celebração. A cor que tu escolher muda a chama e o tema do app. Novas cores são liberadas conforme tu sobe de nível.' },
 ] as const;
 
 type NewsPage = typeof newsPages[number];
@@ -44,6 +46,11 @@ function NewsPreview({ id }: { id: NewsPage['id'] }) {
         <img src={`${import.meta.env.BASE_URL}news/${file}.png`} alt={`Exemplo de cartão de ${name.toLowerCase()}`} />
         <figcaption>{name}</figcaption>
       </figure>)}</div>;
+    case 'custom-app-colors':
+      return <ul className="news-gallery news-colors">{auraRewards.map(({ id, name, color, level }) => <li key={id}>
+        <i style={{ backgroundColor: color }} aria-hidden="true" />
+        <span>{name}<small>Nível {level}</small></span>
+      </li>)}</ul>;
   }
 }
 

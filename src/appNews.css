@@ -32,6 +32,9 @@
 .news-cards figure { width: min(43%, 190px); margin: 0; text-align: center; }
 .news-cards img { display: block; width: 100%; height: auto; }
 .news-cards figcaption { margin-top: 7px; font-size: 12px; font-weight: 650; }
+.news-colors li { padding: 8px 2px 3px; }
+.news-colors i { display: block; width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 1px solid #18284221; }
+.news-colors small { display: block; margin-top: 2px; color: var(--muted); }
 .news-footer { background: #fff; border-top: 1px solid var(--theme-border); }
 .news-back { min-width: 44px; padding-inline: 10px; }
 .news-dots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
