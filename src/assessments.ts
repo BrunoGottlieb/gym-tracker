@@ -12,6 +12,7 @@ export interface BodyAssessment {
   id: string; person: RoutinePlan; date: string; validUntil: string; title: string;
   location: string; evaluator: string; age: number | null; method: string;
   values: Record<string, number | null>;
+  estimatedFields?: string[];
   classifications: { fat: string; bmi: string; bai: string; whr: string };
   references: string; notes: string;
 }
@@ -28,7 +29,7 @@ export const secondBrunoAssessment: BodyAssessment = {
   values:{weight:70.6,fatPercent:15.2,fatKg:10.7,leanPercent:84.8,leanKg:59.9,bmi:21.8,bai:19,whr:0.86,armRelaxedLeft:29,armRelaxedRight:29,armFlexedLeft:33,armFlexedRight:33,forearmLeft:0,forearmRight:0,thighLeft:52,thighRight:52,calfLeft:34,calfRight:34,chestRelaxed:95,chestInspired:97,waist:77,abdomen:81,hip:90,neck:0,shoulder:0,subscapular:16,triceps:8.5,biceps:0,thorax:0,midaxillary:0,suprailiac:11,abdominal:26,medialThigh:0,medialCalf:0},
   notes:'Transcrita das três imagens da segunda avaliação. IAC (19%) e RCQ (0,86) foram mantidos conforme o relatório. Os valores 0 constam assim na origem.',
 };
-export const thirdBrunoAssessment: BodyAssessment = {
+const decemberBrunoAssessment: BodyAssessment = {
   id: 'bruno-assessment-2026-12-17', person: 'original', date: '2026-12-17', title: 'Avaliação #3',
   validUntil: '', location: '', evaluator: 'Douglas', age: null, method: '4 dobras cutâneas e perimetria',
   values: {
@@ -41,10 +42,44 @@ export const thirdBrunoAssessment: BodyAssessment = {
   classifications: { fat: '', bmi: '', bai: '', whr: '' },
   references: '', notes: 'Medidas transcritas da ficha de 17/12. A ficha traz o peso, os perímetros e as quatro dobras cutâneas.',
 };
+export function completeDecemberBrunoAssessment(assessment: BodyAssessment): BodyAssessment {
+  const values = { ...assessment.values };
+  const { weight, subscapular, triceps, suprailiac, abdominal, waist, hip } = values;
+  // Both previous weight/IMC pairs imply approximately 1.80 m.
+  const height = 1.8;
+  const added: string[] = [];
+  const fill = (field: string, value: number | null | undefined, digits = 1) => {
+    if (values[field] != null || value == null || !Number.isFinite(value) || value < 0) return;
+    values[field] = Number(value.toFixed(digits));
+    added.push(field);
+  };
+  for (const [left, right] of [['armRelaxedLeft', 'armRelaxedRight'], ['armFlexedLeft', 'armFlexedRight']]) {
+    fill(left, values[right]);
+    fill(right, values[left]);
+  }
+  if (subscapular != null && triceps != null && suprailiac != null && abdominal != null) {
+    const fatPercent = 5.783 + 0.153 * (subscapular + triceps + suprailiac + abdominal);
+    fill('fatPercent', fatPercent);
+    fill('leanPercent', 100 - fatPercent);
+    if (weight != null && weight > 0) {
+      const fatKg = weight * fatPercent / 100;
+      fill('fatKg', fatKg);
+      fill('leanKg', weight - fatKg);
+    }
+  }
+  if (weight != null && weight > 0) fill('bmi', weight / height ** 2);
+  if (hip != null && hip > 0) {
+    fill('bai', hip / height ** 1.5 - 18);
+    if (waist != null && waist > 0) fill('whr', waist / hip, 2);
+  }
+  return added.length ? { ...assessment, values, estimatedFields: [...new Set([...(assessment.estimatedFields ?? []), ...added])] } : assessment;
+}
+export const thirdBrunoAssessment = completeDecemberBrunoAssessment(decemberBrunoAssessment);
 export const brunoAssessmentSeeds = import.meta.env.MODE === 'demo' ? [] : [firstBrunoAssessment, secondBrunoAssessment, thirdBrunoAssessment];
 export function validAssessment(value: unknown): value is BodyAssessment {
   if (!value || typeof value !== 'object') return false;
   const a = value as BodyAssessment;
+  if (a.estimatedFields !== undefined && (!Array.isArray(a.estimatedFields) || a.estimatedFields.length > assessmentFields.length || a.estimatedFields.some(id => !assessmentFields.some(field => field.id === id)))) return false;
   const date = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s+'T12:00:00Z')) && new Date(s+'T12:00:00Z').toISOString().slice(0,10) === s;
   return ['original','sheet','ivan'].includes(a.person) && date(a.date) && (a.validUntil === '' || date(a.validUntil)) && ['id','title','location','evaluator','method','references','notes'].every(k => typeof a[k as keyof BodyAssessment] === 'string' && String(a[k as keyof BodyAssessment]).length <= 4000) && !!a.id && (a.age === null || Number.isInteger(a.age) && a.age >= 0 && a.age <= 120) && !!a.values && typeof a.values === 'object' && !Array.isArray(a.values) && Object.entries(a.values).every(([k,v]) => assessmentFields.some(f=>f.id===k) && (v===null || typeof v==='number' && Number.isFinite(v) && v>=0 && v<=10000)) && !!a.classifications && ['fat','bmi','bai','whr'].every(k=>typeof a.classifications[k as keyof typeof a.classifications]==='string' && a.classifications[k as keyof typeof a.classifications].length<=200);
 }

@@ -55,6 +55,7 @@
 .gauge-ticks { position:relative;height:29px;margin:0 4px; }
 .gauge-ticks span { position:absolute;top:9px;transform:translateX(-50%);font-size:10px;color:#7885a0; }
 .gauge-explanation { margin-top:14px; }
+.assessment-estimates { margin: 6px 0 16px; }
 @media(max-width:600px) { .assessment-gauges { grid-template-columns:minmax(0,1fr);gap:12px; }.composition-card { gap:14px; }.composition-donut { width:100px;padding:13px; }.composition-donut strong { font-size:20px; }.composition-legend>div { font-size:12px; }.composition-card h2 { font-size:15px; }.composition-card .subtle { font-size:11px; } }
 @media(max-width:350px) { .composition-card { flex-direction:column;align-items:flex-start; }.composition-donut { align-self:center;width:120px; } }
 .assessment-editor fieldset { border:0;border-top:1px solid #e5eaf5;padding:20px 0;margin:24px 0 0; }

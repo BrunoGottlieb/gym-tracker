@@ -1,7 +1,7 @@
 import { getMuscle } from './catalog';
 import { avatarWallet } from './avatars';
 import { machineAbCrunch } from './abdominalExercises';
-import { brunoAssessmentSeeds } from './assessments';
+import { brunoAssessmentSeeds, completeDecemberBrunoAssessment } from './assessments';
 import type { AppState, Exercise, ExerciseLog } from './types';
 import { articulatedChestPress, declineSitup, militarySitup, parallelBarDips, horizontalLegPress, leverSquat, preacherCurl, initialWorkouts, optionalHomeWorkout, hipAbduction, ropeCurl, machineShoulderPress } from './data';
 
@@ -213,6 +213,12 @@ export function migrateLegacyState(original: AppState): AppState {
       state.assessments.push(structuredClone(thirdBrunoAssessment));
     }
     state.thirdAssessmentRevision = 1;
+  }
+  if (state.decemberAssessmentEstimatesRevision !== 1) {
+    if (thirdBrunoAssessment) state.assessments = state.assessments.map(assessment =>
+      assessment.id === thirdBrunoAssessment.id && assessment.person === 'original' && assessment.date === thirdBrunoAssessment.date
+        ? completeDecemberBrunoAssessment(assessment) : assessment);
+    state.decemberAssessmentEstimatesRevision = 1;
   }
   return state;
 }

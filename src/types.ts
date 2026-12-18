@@ -77,6 +77,7 @@ export interface AppState {
   assessments?: import('./assessments').BodyAssessment[];
   secondAssessmentRevision?: 1;
   thirdAssessmentRevision?: 1;
+  decemberAssessmentEstimatesRevision?: 1;
   version: 1;
   selectedPlan?: RoutinePlan;
   planSnapshots?: Partial<Record<RoutinePlan, Workout[]>>;

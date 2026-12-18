@@ -78,6 +78,18 @@ it('adds the December report once and preserves a manually entered Bruno report 
   expect(migrateState({ ...state, assessments: [...state.assessments, manual] }).assessments).toEqual([...state.assessments, manual]);
   expect(assessmentDelta(secondBrunoAssessment.values.weight, thirdBrunoAssessment.values.weight)).toBe(0.7);
 });
+it('fills only missing estimates on an existing December report', () => {
+  const old = createInitialState();
+  delete old.decemberAssessmentEstimatesRevision;
+  const recorded = structuredClone(thirdBrunoAssessment);
+  for (const field of recorded.estimatedFields!) delete recorded.values[field];
+  delete recorded.estimatedFields;
+  recorded.values.armRelaxedLeft = 31;
+  old.assessments = [recorded];
+  const updated = migrateState(old).assessments![0];
+  expect(updated.values).toMatchObject({ armRelaxedLeft: 31, armRelaxedRight: 30, armFlexedLeft: 34, fatPercent: 16.3, leanPercent: 83.7, fatKg: 11.6, leanKg: 59.7, bmi: 22, bai: 20.1, whr: .84 });
+  expect(updated.estimatedFields).not.toContain('armRelaxedLeft');
+});
 it('places report pointers in the correct bands and clamps off-scale values',()=>{
  for(const scale of reportScales){
   expect(reportPosition(-1,scale.bounds)).toBe(0);expect(reportPosition(10000,scale.bounds)).toBe(100);
