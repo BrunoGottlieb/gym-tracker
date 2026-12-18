@@ -202,11 +202,17 @@ export function migrateLegacyState(original: AppState): AppState {
     }
     state.brunoFridayRevision = 1;
   }
-  const [firstBrunoAssessment, secondBrunoAssessment] = brunoAssessmentSeeds;
+  const [firstBrunoAssessment, secondBrunoAssessment, thirdBrunoAssessment] = brunoAssessmentSeeds;
   state.assessments ??= firstBrunoAssessment ? [structuredClone(firstBrunoAssessment)] : [];
   if (state.secondAssessmentRevision !== 1) {
     if (secondBrunoAssessment && !state.assessments.some(a=>a.id===secondBrunoAssessment.id || a.person==='original' && a.date===secondBrunoAssessment.date)) state.assessments.push(structuredClone(secondBrunoAssessment));
     state.secondAssessmentRevision = 1;
+  }
+  if (state.thirdAssessmentRevision !== 1) {
+    if (thirdBrunoAssessment && !state.assessments.some(assessment => assessment.id === thirdBrunoAssessment.id || (assessment.person === thirdBrunoAssessment.person && assessment.date === thirdBrunoAssessment.date))) {
+      state.assessments.push(structuredClone(thirdBrunoAssessment));
+    }
+    state.thirdAssessmentRevision = 1;
   }
   return state;
 }

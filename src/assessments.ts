@@ -28,7 +28,20 @@ export const secondBrunoAssessment: BodyAssessment = {
   values:{weight:70.6,fatPercent:15.2,fatKg:10.7,leanPercent:84.8,leanKg:59.9,bmi:21.8,bai:19,whr:0.86,armRelaxedLeft:29,armRelaxedRight:29,armFlexedLeft:33,armFlexedRight:33,forearmLeft:0,forearmRight:0,thighLeft:52,thighRight:52,calfLeft:34,calfRight:34,chestRelaxed:95,chestInspired:97,waist:77,abdomen:81,hip:90,neck:0,shoulder:0,subscapular:16,triceps:8.5,biceps:0,thorax:0,midaxillary:0,suprailiac:11,abdominal:26,medialThigh:0,medialCalf:0},
   notes:'Transcrita das três imagens da segunda avaliação. IAC (19%) e RCQ (0,86) foram mantidos conforme o relatório. Os valores 0 constam assim na origem.',
 };
-export const brunoAssessmentSeeds = import.meta.env.MODE === 'demo' ? [] : [firstBrunoAssessment, secondBrunoAssessment];
+export const thirdBrunoAssessment: BodyAssessment = {
+  id: 'bruno-assessment-2026-12-17', person: 'original', date: '2026-12-17', title: 'Avaliação #3',
+  validUntil: '', location: '', evaluator: 'Douglas', age: null, method: '4 dobras cutâneas e perimetria',
+  values: {
+    weight: 71.3,
+    armRelaxedRight: 30, armFlexedRight: 34,
+    thighRight: 48, thighLeft: 50, calfRight: 34, calfLeft: 34,
+    chestRelaxed: 93, chestInspired: 94, waist: 77, abdomen: 82, hip: 92,
+    subscapular: 13.5, triceps: 11, suprailiac: 16.5, abdominal: 27.5,
+  },
+  classifications: { fat: '', bmi: '', bai: '', whr: '' },
+  references: '', notes: 'Medidas transcritas da ficha de 17/12. A ficha traz o peso, os perímetros e as quatro dobras cutâneas.',
+};
+export const brunoAssessmentSeeds = import.meta.env.MODE === 'demo' ? [] : [firstBrunoAssessment, secondBrunoAssessment, thirdBrunoAssessment];
 export function validAssessment(value: unknown): value is BodyAssessment {
   if (!value || typeof value !== 'object') return false;
   const a = value as BodyAssessment;

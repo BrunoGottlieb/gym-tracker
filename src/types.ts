@@ -76,6 +76,7 @@ export interface AppState {
   avatars?: Partial<Record<RoutinePlan, import('./avatars').AvatarConfig>>;
   assessments?: import('./assessments').BodyAssessment[];
   secondAssessmentRevision?: 1;
+  thirdAssessmentRevision?: 1;
   version: 1;
   selectedPlan?: RoutinePlan;
   planSnapshots?: Partial<Record<RoutinePlan, Workout[]>>;

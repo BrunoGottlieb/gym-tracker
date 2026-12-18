@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { assessmentFields,firstBrunoAssessment,secondBrunoAssessment,assessmentDelta,validAssessment } from './assessments';
+import { assessmentFields,firstBrunoAssessment,secondBrunoAssessment,thirdBrunoAssessment,assessmentDelta,validAssessment } from './assessments';
 import { createInitialState } from './data';
 import { createBackup,parseBackup,validateState } from './domain';
 import { reportPosition, reportScales } from './AssessmentCharts';
@@ -33,9 +33,9 @@ describe('body assessments',()=>{
  it('roundtrips backup, isolates profile exports and preserves other profiles on restore',()=>{
   const s=createInitialState();s.assessments!.push({...structuredClone(firstBrunoAssessment),id:'nick',person:'sheet'});
   expect(parseBackup(createBackup(s)).assessments).toEqual(s.assessments);
-  expect(JSON.parse(profileBackup(s)).data.assessments).toEqual([firstBrunoAssessment,secondBrunoAssessment]);
+  expect(JSON.parse(profileBackup(s)).data.assessments).toEqual([firstBrunoAssessment,secondBrunoAssessment,thirdBrunoAssessment]);
   s.selectedPlan='sheet';const payload=profileBackup(s);expect(JSON.parse(payload).data.assessments.map((a:{id:string})=>a.id)).toEqual(['nick']);
-  const result=restoreProfile(s,payload);expect(result.assessments).toHaveLength(3);
+  const result=restoreProfile(s,payload);expect(result.assessments).toHaveLength(4);
  });
  it('compares decimal changes without treating absent/zero measurements as gains',()=>{
   expect(assessmentDelta(15.8,14.3)).toBe(-1.5);expect(assessmentDelta(68.8,70)).toBe(1.2);
@@ -59,11 +59,24 @@ it('adds the second assessment once without overwriting edited or manually enter
  const m=migrateState(s);expect(m.assessments).toEqual([firstBrunoAssessment,secondBrunoAssessment]);
  m.assessments![1].values.weight=71;expect(migrateState(m).assessments![1].values.weight).toBe(71);
  const manual=createInitialState();delete manual.secondAssessmentRevision;manual.assessments![1].id='manual';
- expect(migrateState(manual).assessments).toHaveLength(2);
+ expect(migrateState(manual).assessments!.filter(assessment => assessment.date <= secondBrunoAssessment.date)).toHaveLength(2);
  expect(validAssessment(secondBrunoAssessment)).toBe(true);
  expect(Object.keys(secondBrunoAssessment.values)).toHaveLength(34);
  expect(assessmentDelta(firstBrunoAssessment.values.leanKg,secondBrunoAssessment.values.leanKg)).toBe(2);
  expect(assessmentDelta(firstBrunoAssessment.values.fatPercent,secondBrunoAssessment.values.fatPercent)).toBe(-0.6);
+});
+
+it('adds the December report once and preserves a manually entered Bruno report for that date', () => {
+  const state = createInitialState();
+  delete state.thirdAssessmentRevision;
+  state.assessments = [firstBrunoAssessment, secondBrunoAssessment];
+  const migrated = migrateState(state);
+  expect(validAssessment(thirdBrunoAssessment)).toBe(true);
+  expect(migrated.assessments).toEqual([firstBrunoAssessment, secondBrunoAssessment, thirdBrunoAssessment]);
+  expect(migrateState(migrated).assessments).toEqual(migrated.assessments);
+  const manual = { ...thirdBrunoAssessment, id: 'manual', values: { weight: 71.5 } };
+  expect(migrateState({ ...state, assessments: [...state.assessments, manual] }).assessments).toEqual([...state.assessments, manual]);
+  expect(assessmentDelta(secondBrunoAssessment.values.weight, thirdBrunoAssessment.values.weight)).toBe(0.7);
 });
 it('places report pointers in the correct bands and clamps off-scale values',()=>{
  for(const scale of reportScales){
