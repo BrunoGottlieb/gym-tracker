@@ -1,6 +1,8 @@
 import { getMuscle } from './catalog';
 import { avatarWallet } from './avatars';
 import { machineAbCrunch } from './abdominalExercises';
+import { createIvanOptionalWorkout } from './routinePlans';
+import { APP_DEMO } from './appSandbox';
 import { brunoAssessmentSeeds, completeDecemberBrunoAssessment } from './assessments';
 import type { AppState, Exercise, ExerciseLog } from './types';
 import { articulatedChestPress, declineSitup, militarySitup, parallelBarDips, horizontalLegPress, leverSquat, preacherCurl, initialWorkouts, optionalHomeWorkout, hipAbduction, ropeCurl, machineShoulderPress } from './data';
@@ -300,6 +302,16 @@ export function migrateState(original: AppState): AppState {
       legs.exercises.splice(before < 0 ? legs.exercises.length : before, 0, { ...machineAbCrunch, sets: 4 });
     }
     state.ivanMachineAbsRevision = 1;
+  }
+  if (state.ivanOptionalWorkoutRevision !== 1) {
+    if (!APP_DEMO) {
+      const plans = [state.selectedPlan === 'ivan' ? state.workouts : undefined, state.planSnapshots?.ivan];
+      const alternative = createIvanOptionalWorkout();
+      for (const workouts of plans) {
+        if (workouts && !workouts.some(workout => workout.id === alternative.id)) workouts.push(structuredClone(alternative));
+      }
+    }
+    state.ivanOptionalWorkoutRevision = 1;
   }
   state.avatarWallets = Object.fromEntries((['original', 'sheet', 'ivan'] as const).map(person => [person, avatarWallet(state, person)]));
   return state;

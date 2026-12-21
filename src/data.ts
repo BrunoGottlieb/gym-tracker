@@ -121,6 +121,7 @@ export function createLegacyState(): AppState {
 export function createInitialState(): AppState {
   return {
     ivanMachineAbsRevision: 1,
+    ivanOptionalWorkoutRevision: 1,
     avatarWallets: Object.fromEntries((['original', 'sheet', 'ivan'] as const).map(person => [person, { awards: {}, purchases: {}, gifts: [] }])),
     version: 1, secondAssessmentRevision: 1, thirdAssessmentRevision: 1, decemberAssessmentEstimatesRevision: 1, assessments: structuredClone(brunoAssessmentSeeds), brunoPlankRevision: 1, brunoAdditionsRevision: 1, brunoSeriesRevision: 1, brunoHomeRevision: 1, brunoPlanRevision: 1, routineRevision: 12, brunoFridayRevision: 1, exerciseNotes: {}, workouts: structuredClone(initialWorkouts), weights: {}, active: null, history: [],
     brunoShoulderPressRevision: 1,

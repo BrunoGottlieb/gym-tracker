@@ -27,7 +27,10 @@ export function workoutMuscleSets(session: Session, workout: Workout) {
 /** Count appearances in the weekly plan: the same exercise on two days counts twice. */
 export function plannedMuscleCounts(workouts: Workout[]): Record<MuscleGroup, number> {
   const counts = emptyCounts();
-  for (const workout of workouts) for (const exercise of workout.exercises) counts[getMuscle(exercise)]++;
+  for (const workout of workouts) {
+    if (workout.day === null) continue;
+    for (const exercise of workout.exercises) counts[getMuscle(exercise)]++;
+  }
   return counts;
 }
 
@@ -54,10 +57,13 @@ export function weeklyMuscleVolume(workouts: Workout[], history: Session[], pers
     if (!entry) { entry = { id, name, image, plannedSets: 0, completedSets: 0, plannedIn: [], sessions: [] }; entries.set(key, entry); groups[group].exercises.push(entry); }
     return entry;
   };
-  for (const workout of workouts) for (const exercise of workout.exercises) {
-    const group = getMuscle(exercise), entry = ensure(group, exercise.id, exercise.name, exercise.image);
-    entry.plannedSets += exercise.sets; groups[group].plannedSets += exercise.sets;
-    entry.plannedIn.push({ name: workout.name, day: workout.day, sets: exercise.sets, optional: !!workout.optional });
+  for (const workout of workouts) {
+    if (workout.day === null) continue;
+    for (const exercise of workout.exercises) {
+      const group = getMuscle(exercise), entry = ensure(group, exercise.id, exercise.name, exercise.image);
+      entry.plannedSets += exercise.sets; groups[group].plannedSets += exercise.sets;
+      entry.plannedIn.push({ name: workout.name, day: workout.day, sets: exercise.sets, optional: !!workout.optional });
+    }
   }
   const seen = new Set<string>();
   for (const session of sessionsThisWeek(history, now, person)) {
@@ -113,7 +119,7 @@ export function completedWorkoutAverages(history:Session[],workouts:Workout[],pe
   const rows=new Map<string,WorkoutAverage>();
   const ensure=(id:string,name:string)=>{
     let row=rows.get(id);
-    if(!row){row={workoutId:id,name,label:id==='home'?'CASA':/^[a-z]$/i.test(id)?id.toUpperCase():name,sessions:0,totals:emptyCounts(),averages:emptyCounts(),total:0};rows.set(id,row);}
+    if(!row){row={workoutId:id,name,label:id==='home'?'CASA':id==='alternative'?'ALT.':/^[a-z]$/i.test(id)?id.toUpperCase():name,sessions:0,totals:emptyCounts(),averages:emptyCounts(),total:0};rows.set(id,row);}
     return row;
   };
   for(const workout of workouts)ensure(workout.id,workout.name);

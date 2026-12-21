@@ -60,8 +60,22 @@ export function createSheetWorkouts(): Workout[] {
   ];
 }
 
+const ivanExercise = (id: string, sets: number, instructions?: string): Exercise => ({ ...exercise(id, sets, '12', instructions), rest: 90 });
+
+export function createIvanOptionalWorkout(): Workout {
+  return {
+    id: 'alternative', name: 'Corpo inteiro · Alternativo', day: null, optional: true, image: 1,
+    exercises: [
+      ivanExercise('machine-chest-press', 3), ivanExercise('lateral-raise', 5),
+      ivanExercise('alternating-curl', 2), ivanExercise('lat-pulldown', 3),
+      ivanExercise('cable-row', 3), ivanExercise('leg-press', 3),
+      ivanExercise('leg-curl', 3), ivanExercise('hip-thrust', 3),
+    ],
+  };
+}
+
 export function createIvanWorkouts(): Workout[] {
-  const entry = (id: string, sets: number, instructions?: string): Exercise => ({ ...exercise(id, sets, '12', instructions), rest: 90 });
+  const entry = ivanExercise;
   const plank = (): Exercise => ({ ...entry('front-plank', 3, 'Meta de 60 segundos, editável nos ajustes da ficha.'), target: '60', kind: 'seconds' });
   const flexor = (): Exercise => entry('leg-curl', 3, 'Alternativa: stiff (3 séries de 12). Escolha um dos dois; substitua pelo catálogo na edição do treino.');
   return [
@@ -80,6 +94,7 @@ export function createIvanWorkouts(): Workout[] {
     { id: 'e', name: 'Lower · Pernas + abdômen', day: 6, image: 63, exercises: [
       entry('deadlift', 3), entry('smith-squat', 3), entry('calf-raise', 3), flexor(), entry('hip-abduction', 3), plank(), entry('roman-chair-extension', 3),
     ] },
+    createIvanOptionalWorkout(),
   ];
 }
 

@@ -16,7 +16,7 @@ export interface Workout {
   optional?: boolean;
   id: string;
   name: string;
-  day: number;
+  day: number | null;
   image: number;
   exercises: Exercise[];
 }
@@ -71,6 +71,7 @@ export interface Preferences {
 }
 export interface AppState {
   ivanMachineAbsRevision?: 1;
+  ivanOptionalWorkoutRevision?: 1;
   avatarChangedAt?: Partial<Record<RoutinePlan, number>>;
   avatarWallets?: Partial<Record<RoutinePlan, import('./avatars').AvatarWallet>>;
   avatars?: Partial<Record<RoutinePlan, import('./avatars').AvatarConfig>>;

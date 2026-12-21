@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createInitialState } from './data';
 import { createBackup, createSession, parseBackup, validateState } from './domain';
 import { migrateState } from './migrations';
-import { createIvanWorkouts, createSheetWorkouts, planLabels, selectRoutinePlan } from './routinePlans';
+import { createIvanWorkouts, createIvanOptionalWorkout, createSheetWorkouts, planLabels, selectRoutinePlan } from './routinePlans';
+import { sharedExerciseMotionId } from './motionCatalog';
+import { scheduledTrainingDays } from './streaks';
+import { plannedMuscleCounts } from './trainingStats';
 
 describe('local routine choice', () => {
   it('uses 60-second Ivan planks and corrects only identifiable provisional saved defaults', () => {
@@ -33,9 +36,9 @@ describe('local routine choice', () => {
     const nick = selectRoutinePlan(state, 'sheet');
     const nickWorkouts = structuredClone(nick.workouts);
     const ivan = selectRoutinePlan(nick, 'ivan');
-    expect(ivan.workouts.map(w => w.day)).toEqual([1, 2, 3, 5, 6]);
-    expect(ivan.workouts.map(w => w.exercises.reduce((total, e) => total + e.sets, 0))).toEqual([19, 19, 22, 21, 21]);
-    expect(ivan.workouts.map(w => w.exercises.length)).toEqual([5, 6, 7, 7, 7]);
+    expect(ivan.workouts.map(w => w.day)).toEqual([1, 2, 3, 5, 6, null]);
+    expect(ivan.workouts.map(w => w.exercises.reduce((total, e) => total + e.sets, 0))).toEqual([19, 19, 22, 21, 21, 25]);
+    expect(ivan.workouts.map(w => w.exercises.length)).toEqual([5, 6, 7, 7, 7, 8]);
     expect(ivan.workouts[0].exercises.find(e => e.id === 'lateral-raise')?.sets).toBe(5);
     expect(ivan.workouts.flatMap(w => w.exercises).filter(e => e.kind === 'reps' && e.id !== 'machine-ab-crunch').every(e => e.target === '12')).toBe(true);
     expect(ivan.workouts[2].exercises.find(e => e.id === 'leg-curl')?.instructions).toContain('Alternativa: stiff');
@@ -45,6 +48,24 @@ describe('local routine choice', () => {
     ivan.workouts[0].name = 'Push personalizado';
     expect(selectRoutinePlan(selectRoutinePlan(ivan, 'original'), 'ivan').workouts[0].name).toBe('Push personalizado');
     expect(createIvanWorkouts()[0].name).not.toBe('Push personalizado');
+  });
+  it('adds the unscheduled optional workout to existing Ivan plans without counting it in the weekly plan', () => {
+    const ivan = selectRoutinePlan(createInitialState(), 'ivan');
+    delete ivan.ivanOptionalWorkoutRevision;
+    const scheduled = ivan.workouts.filter(workout => workout.day !== null);
+    ivan.workouts = scheduled;
+    const inactive = selectRoutinePlan(ivan, 'original');
+    const migrated = migrateState(inactive);
+    expect(migrated.workouts).toEqual(inactive.workouts);
+    expect(migrateState(migrated)).toEqual(migrated);
+    const next = selectRoutinePlan(migrated, 'ivan');
+    const optional = createIvanOptionalWorkout();
+    expect(next.workouts).toEqual([...scheduled, optional]);
+    expect(migrateState(ivan).workouts).toEqual(next.workouts);
+    expect(optional.exercises.map(exercise => exercise.sets)).toEqual([3, 5, 2, 3, 3, 3, 3, 3]);
+    expect(optional.exercises.every(exercise => !!sharedExerciseMotionId(exercise.id, exercise.image))).toBe(true);
+    expect(scheduledTrainingDays(next.workouts)).toEqual([1, 2, 3, 5, 6]);
+    expect(plannedMuscleCounts(next.workouts)).toEqual(plannedMuscleCounts(scheduled));
   });
   it('leaves the existing routine untouched until an explicit choice', () => {
     const state = createInitialState();

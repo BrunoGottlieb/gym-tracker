@@ -61,7 +61,7 @@ export function sharedStreak(days: StreakDay[], schedules: Record<RoutinePlan, n
   return { ...streakSummary(dates, trainingDays, today), dates, trainingDays, peopleToday, today };
 }
 
-export const scheduledTrainingDays = (workouts: Workout[]) => [...new Set(workouts.filter(workout => !workout.optional).map(workout => workout.day))].sort();
+export const scheduledTrainingDays = (workouts: Workout[]) => [...new Set(workouts.flatMap(workout => workout.day === null || workout.optional ? [] : [workout.day]))].sort();
 
 /** Reconcile acknowledged completions against the server: local receipts alone do not prove a cloud date still exists. */
 export function pendingCompletionEvents(events:CompletionEvent[], acknowledgements:Record<string,string>, snapshot:CloudSnapshot) {
