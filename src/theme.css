@@ -357,3 +357,27 @@ h1 { letter-spacing: -1.1px; font-weight: 750; }
 .weekly-volume-totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.weekly-volume-totals>div{border:1px solid #e4eafa;border-radius:15px;background:#f6f8fe;padding:14px 12px}.weekly-volume-totals>div:last-child{background:#eff9f3;border-color:#dbf1e5}.weekly-volume-totals small{font-size:10px;color:#8796b3}.weekly-volume-totals strong{display:block;font-size:25px;color:var(--theme-link);margin-top:6px}.weekly-volume-totals>div:last-child strong{color:#319369}.weekly-volume-totals strong>span{font-size:11px;font-weight:500}.weekly-volume-totals p{font-size:10px;line-height:1.6;color:#8796b3;margin-top:5px}.weekly-volume-help{font-size:11px;line-height:1.7;color:#8b98af;margin:12px 0 18px}.weekly-volume-exercises{display:grid;gap:12px}.weekly-volume-exercise{border:1px solid #e7ecf7;border-radius:16px;padding:13px}.volume-exercise-header{display:flex;align-items:center;gap:11px}.volume-exercise-header>img{width:55px;height:55px;background:#edf3ff;border-radius:11px;object-fit:contain;flex-shrink:0}.volume-exercise-header h3{font-size:12px;line-height:1.5;color:#364c71}.volume-exercise-status{display:inline-block;margin-top:5px;font-size:9px;color:#568a73;background:#edf8f1;border-radius:6px;padding:3px 6px}.volume-extra .volume-exercise-status{background:var(--theme-tint);color:var(--theme-link)}.volume-missing .volume-exercise-status{background:#f2f4f8;color:#8e9aaf}.volume-exercise-numbers{display:flex;gap:18px;font-size:10px;color:#8694ad;margin-top:12px;flex-wrap:wrap}.volume-exercise-numbers b{font-size:15px;color:#7288b5;margin:0 3px}.volume-exercise-numbers>span:last-child b{color:#409b71}.volume-exercise-plan{font-size:9px;color:#98a5bb;line-height:1.7;margin-top:7px}.weekly-volume-exercise details{border-top:1px solid #edf0f8;margin-top:10px;padding-top:9px}.weekly-volume-exercise summary{font-size:10px;color:var(--theme-link);cursor:pointer}.weekly-volume-exercise ul{list-style:none;padding:0;margin:7px 0 0}.weekly-volume-exercise li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:9px;color:#91a0b7;line-height:1.7;padding:6px 0}.weekly-volume-exercise li>b{white-space:nowrap;font-weight:600;color:var(--theme-link)}
 .volume-partial .volume-exercise-status{background:#fff5e5;color:#b38941}
 .modal.weekly-volume-modal{display:flex;flex-direction:column;overflow:hidden}.weekly-volume-modal>.modal-heading{flex-shrink:0}.weekly-volume-modal>.weekly-volume-details{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding-right:3px}
+
+/* Bi-set label sits over the existing divider between exercise rows. */
+.bi-set-divider {
+  position: relative;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 1;
+  pointer-events: none;
+}
+.bi-set-divider > span {
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  border-radius: 7px;
+  padding: 4px 10px;
+  background: var(--theme-tint, #e5edff);
+  color: var(--theme-link, #345da0);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.3;
+}
