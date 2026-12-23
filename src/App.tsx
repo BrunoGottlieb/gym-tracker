@@ -365,6 +365,14 @@ export default function App() {
     try { if (file.size > 20 * 1024 * 1024) throw new Error('O arquivo é muito grande. Escolha um backup de até 20 MB.'); setDialog({ type: 'import', data: parseBackup(await file.text()) }); } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível importar este arquivo.'); }
   }
 
+  const themeId = state ? (avatarSandbox.aura ?? equippedAura(state)).id : 'blue';
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>('.app-shell');
+    const color = shell ? getComputedStyle(shell).getPropertyValue('--green').trim() : '#4161f3';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta && color) meta.content = color;
+  }, [themeId, !!state]);
+
   if (!state) return <main className="loading-screen"><Dumbbell size={38} /><h1>gym tracker.</h1>{loadError ? <><p role="alert">{loadError}</p><button className="primary" onClick={() => location.reload()}>Tentar novamente</button><label className="secondary">Restaurar backup<input type="file" accept=".json,application/json" hidden onChange={async e => { const file = e.target.files?.[0]; if (!file) return; try { const value = parseBackup(await file.text()); if (!confirm('Restaurar este backup e substituir os dados locais?')) return; await saveState(value); location.reload(); } catch (error) { setLoadError(error instanceof Error ? error.message : 'Falha ao restaurar backup.'); } }} /></label></> : <><LoaderCircle className="spin" size={22} /><p>Abrindo seus treinos…</p></>}</main>;
 
   const activeAura = avatarSandbox.aura ?? equippedAura(state);

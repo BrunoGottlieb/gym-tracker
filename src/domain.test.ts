@@ -39,6 +39,11 @@ describe('workout sessions', () => {
     expect(original).toEqual(Array(count).fill(false));
     expect(toggleSeriesCompletion(result, count - 1)).toEqual([...Array(count - 1).fill(true), false]);
   });
+  it('unmarks the selected series and all later series', () => {
+    expect(toggleSeriesCompletion([true, true, true, true, true], 2)).toEqual([true, true, false, false, false]);
+    expect(toggleSeriesCompletion([true, false, true, true], 0)).toEqual([false, false, false, false]);
+    expect(toggleSeriesCompletion([true, true, false, true], 1)).toEqual([true, false, false, false]);
+  });
   it('fills previous gaps without changing later marked series, and ignores an invalid index', () => {
     const done = [false, false, false, false, true];
     expect(toggleSeriesCompletion(done, 2)).toEqual([true, true, true, false, true]);

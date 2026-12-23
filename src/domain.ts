@@ -45,7 +45,7 @@ function validHoldSides(log: Record<string, unknown>) {
 
 export function toggleSeriesCompletion(done: boolean[], index: number): boolean[] {
   if (!Number.isInteger(index) || index < 0 || index >= done.length) return done;
-  return done[index] ? done.map((value, i) => i === index ? false : value) : done.map((value, i) => i <= index || value);
+  return done[index] ? done.map((value, i) => i >= index ? false : value) : done.map((value, i) => i <= index || value);
 }
 
 export function removeSessionSet(state: AppState, exerciseId: string): AppState {
