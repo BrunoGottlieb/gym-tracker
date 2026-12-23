@@ -371,6 +371,12 @@ export default function App() {
     const color = shell ? getComputedStyle(shell).getPropertyValue('--green').trim() : '#4161f3';
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta && color) meta.content = color;
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (manifest) {
+      const file = themeId === 'blue' ? 'manifest.webmanifest' : `theme-manifest-${themeId}.webmanifest`;
+      const url = new URL(file, new URL(import.meta.env.BASE_URL, location.origin));
+      if (manifest.href !== url.href) manifest.href = url.href;
+    }
   }, [themeId, !!state]);
 
   if (!state) return <main className="loading-screen"><Dumbbell size={38} /><h1>gym tracker.</h1>{loadError ? <><p role="alert">{loadError}</p><button className="primary" onClick={() => location.reload()}>Tentar novamente</button><label className="secondary">Restaurar backup<input type="file" accept=".json,application/json" hidden onChange={async e => { const file = e.target.files?.[0]; if (!file) return; try { const value = parseBackup(await file.text()); if (!confirm('Restaurar este backup e substituir os dados locais?')) return; await saveState(value); location.reload(); } catch (error) { setLoadError(error instanceof Error ? error.message : 'Falha ao restaurar backup.'); } }} /></label></> : <><LoaderCircle className="spin" size={22} /><p>Abrindo seus treinos…</p></>}</main>;
