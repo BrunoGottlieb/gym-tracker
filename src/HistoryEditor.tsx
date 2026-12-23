@@ -1,3 +1,4 @@
+import { exerciseIllustrationUrl } from './motionCatalog';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { ExerciseLog, HoldSide, Session } from './types';
@@ -54,7 +55,7 @@ export function HistoryEditor({ session, onSave, onClose }: { session: Session; 
     }} />}
     {draft.exercises.map((log, index) => <fieldset className="editor-exercise history-editor-exercise" key={log.exerciseId}>
       <legend>Exercício {index + 1}</legend>
-      <div className="editor-main"><img src={`${import.meta.env.BASE_URL}images/exercise-${log.image}.webp`} alt={`Ilustração de ${log.name}`} /><label className="form-field">Nome do exercício<input required maxLength={140} value={log.name} onChange={e => update(index, { name: e.target.value })} /></label></div>
+      <div className="editor-main"><img src={exerciseIllustrationUrl(log.exerciseId, log.image)} alt={`Ilustração de ${log.name}`} /><label className="form-field">Nome do exercício<input required maxLength={140} value={log.name} onChange={e => update(index, { name: e.target.value })} /></label></div>
       <MuscleBadge muscle={getMuscle(log)} />
       <button type="button" className="text-button choose-preset" onClick={() => setPicker(index)}>Substituir exercício registrado</button>
       <div className="form-grid"><label className="form-field">Carga registrada (kg)<input required type="number" inputMode="decimal" min={0} max={5000} step="any" value={log.weight} onChange={e => update(index, { weight: Number(e.target.value) })} /></label><label className="form-field">Meta registrada<input required maxLength={30} value={log.target} onChange={e => update(index, { target: e.target.value })} /></label></div>

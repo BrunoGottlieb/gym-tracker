@@ -70,6 +70,8 @@ export interface Preferences {
   restDuration: number;
 }
 export interface AppState {
+  nickCDERevision?: 1;
+  nickABRevision?: 1;
   ivanMachineAbsRevision?: 1;
   ivanOptionalWorkoutRevision?: 1;
   avatarChangedAt?: Partial<Record<RoutinePlan, number>>;

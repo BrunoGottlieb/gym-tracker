@@ -22,41 +22,60 @@ const bisetAbs = 'Bi-set: abdominal oblíquo unilateral + prancha lateral, em se
 const trisetAbs = 'Tri-set: supra com anilha + supra com pernas a 90° + prancha frontal, em sequência.';
 const maximum = 'MAX: máximo de repetições conforme a orientação da ficha.';
 
+const nickTricepsPair = 'Bi-set: tríceps corda + tríceps na polia com barra, em sequência.';
+const nickCurlPair = 'Bi-set: rosca direta com barra + rosca corda, em sequência.';
+const nickAbsPair = 'Bi-set: abdominal infra + abdominal supra com pernas a 90°, em sequência.';
+export function nickABExercises(): { a: Exercise[]; b: Exercise[] } {
+  const e = (id: string, rest = 60, instructions?: string): Exercise => ({
+    ...exercise(id, 3, '6–9', instructions), rest,
+  });
+  return {
+    a: [
+      e('incline-dumbbell', 45), e('bench-press', 45), e('articulated-chest-press', 45),
+      e('shoulder-press'), e('lateral-raise'),
+      e('rope-pushdown', 45, nickTricepsPair), e('bar-pushdown', 45, nickTricepsPair),
+      { ...e('decline-situp'), target: 'MAX' },
+    ],
+    b: [
+      e('lat-pulldown', 45), e('triangle-pulldown'), e('chest-supported-row', 45),
+      e('unilateral-row'), e('face-pull'),
+      e('straight-bar-cable-curl', 45, nickCurlPair), e('rope-curl', 45, nickCurlPair),
+      { ...e('infra-crunch', 60, nickAbsPair), target: 'MAX' },
+      { ...e('legs-up-crunch', 60, nickAbsPair), target: 'MAX' },
+    ],
+  };
+}
+
+export function nickCDEExercises(): { c: Exercise[]; d: Exercise[]; e: Exercise[] } {
+  const e = (id: string, rest = 60, instructions?: string): Exercise => ({ ...exercise(id, 3, '6–9', instructions), rest });
+  const max = (id: string, rest: number, instructions?: string): Exercise => ({ ...e(id, rest, instructions), target: 'MAX' });
+  const absPair = 'Bi-set: abdominal infra + abdominal supra com pernas a 90°, em sequência.';
+  return {
+    c: [
+      e('leg-extension', 45), e('leg-press', 45), e('sumo-deadlift', 45),
+      e('leg-curl', 45), e('bulgarian-split-squat', 45), e('standing-calf-raise'),
+      max('decline-situp', 60),
+    ],
+    d: [
+      e('incline-dumbbell'), e('pec-deck'), e('crossover'),
+      e('front-raise', 45), e('lateral-raise', 45), e('cable-reverse-fly'),
+      max('infra-crunch', 60, absPair), max('legs-up-crunch', 60, absPair),
+    ],
+    e: [
+      e('dumbbell-overhead-triceps'), max('bench-dips', 60), e('bar-pushdown'),
+      e('machine-preacher-curl'), e('ez-bar-curl'), e('rope-curl'), max('decline-situp', 45),
+    ],
+  };
+}
+
 /** A transcription of the supplied sheet, not a migration of the original routine. */
 export function createSheetWorkouts(): Workout[] {
   return [
-    { id: 'a', name: 'Peito + tríceps', day: 1, image: 21, exercises: [
-      exercise('incline-dumbbell', 4, pyramid), exercise('bench-press', 4, pyramid),
-      exercise('pec-deck', 3, drop), exercise('articulated-chest-press', 4, pyramid),
-      exercise('parallel-bar-dips', 4, 'MAX', maximum),
-      exercise('rope-pushdown', 3, '8–12', bisetTriceps), exercise('bar-pushdown', 3, '8–12', bisetTriceps),
-      exercise('overhead-extension', 3, drop),
-    ] },
-    { id: 'b', name: 'Costas + bíceps', day: 2, image: 31, exercises: [
-      exercise('pullup', 4, 'MAX', maximum), exercise('lat-pulldown', 4, pyramid), exercise('bent-over-row', 4, pyramid),
-      { id: 'machine-row', name: 'Remada no aparelho', sets: 3, target: drop, image: 8, muscle: 'back', kind: 'reps', rest: 45, instructions: 'A ficha não especifica o modelo do aparelho. Ajuste a ilustração na edição se necessário.' },
-      exercise('chest-supported-row', 4, pyramid), exercise('machine-preacher-curl', 3, drop),
-      exercise('straight-bar-cable-curl', 3, '8–12', bisetBiceps), exercise('rope-curl', 3, '8–12', bisetBiceps),
-      exercise('alternating-curl', 4, pyramid),
-    ] },
-    { id: 'c', name: 'Pernas', day: 3, image: 40, exercises: [
-      exercise('leg-extension', 3, drop), exercise('linear-hack-squat', 4, pyramid),
-      exercise('walking-lunge', 3, '10 cada lado', bisetLegs),
-      { ...exercise('wall-sit', 3, '45', bisetLegs), kind: 'seconds' },
-      exercise('leg-press', 4, pyramid), exercise('leg-press-calf-raise', 4, '15'),
-      exercise('lying-leg-curl', 3, drop), exercise('bulgarian-split-squat', 4, pyramid),
-    ] },
-    { id: 'd', name: 'Peito + ombros', day: 4, image: 47, exercises: [
-      exercise('pushup', 4, 'MAX', maximum), exercise('incline-machine', 4, pyramid),
-      exercise('vertical-chest-press', 3, drop), exercise('crossover', 3, drop),
-      exercise('dumbbell-shoulder-press', 4, pyramid), exercise('front-raise', 4, pyramid), exercise('lateral-raise', 3, drop),
-    ] },
-    { id: 'e', name: 'Abdômen', day: 5, image: 49, exercises: [
-      exercise('hanging-leg-raise', 4, 'MAX', maximum), exercise('decline-situp', 4, 'MAX', maximum),
-      exercise('oblique-crunch', 3, 'MAX', bisetAbs), { ...exercise('side-plank', 3, 'MAX', bisetAbs), kind: 'seconds' },
-      exercise('weighted-crunch', 3, '15–20', trisetAbs), exercise('legs-up-crunch', 3, 'MAX', trisetAbs),
-      { ...exercise('front-plank', 3, '60', trisetAbs), kind: 'seconds' }, exercise('cable-crunch', 4, '8–12'),
-    ] },
+    { id: 'a', name: 'Peito + tríceps', day: 1, image: 21, exercises: nickABExercises().a },
+    { id: 'b', name: 'Costas + bíceps', day: 2, image: 26, exercises: nickABExercises().b },
+    { id: 'c', name: 'Pernas + abdômen', day: 3, image: 12, exercises: nickCDEExercises().c },
+    { id: 'd', name: 'Peito + ombros', day: 4, image: 21, exercises: nickCDEExercises().d },
+    { id: 'e', name: 'Bíceps + tríceps + abdômen', day: 5, image: 38, exercises: nickCDEExercises().e },
   ];
 }
 

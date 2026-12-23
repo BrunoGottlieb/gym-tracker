@@ -1,7 +1,7 @@
 import { getMuscle } from './catalog';
 import { avatarWallet } from './avatars';
 import { machineAbCrunch } from './abdominalExercises';
-import { createIvanOptionalWorkout } from './routinePlans';
+import { createIvanOptionalWorkout, nickABExercises, nickCDEExercises, createSheetWorkouts } from './routinePlans';
 import { APP_DEMO } from './appSandbox';
 import { brunoAssessmentSeeds, completeDecemberBrunoAssessment } from './assessments';
 import type { AppState, Exercise, ExerciseLog } from './types';
@@ -312,6 +312,30 @@ export function migrateState(original: AppState): AppState {
       }
     }
     state.ivanOptionalWorkoutRevision = 1;
+  }
+  if (state.nickABRevision !== 1) {
+    const plans = [...(state.selectedPlan === 'sheet' ? [state.workouts] : []), ...(state.planSnapshots?.sheet ? [state.planSnapshots.sheet] : [])];
+    const updated = nickABExercises();
+    for (const plan of plans) for (const id of ['a', 'b'] as const) {
+      const workout = plan.find(w => w.id === id);
+      if (!workout) continue;
+      workout.exercises = structuredClone(updated[id]);
+      workout.image = id === 'a' ? 21 : 26;
+    }
+    state.nickABRevision = 1;
+  }
+  if (state.nickCDERevision !== 1) {
+    const plans = [...(state.selectedPlan === 'sheet' ? [state.workouts] : []), ...(state.planSnapshots?.sheet ? [state.planSnapshots.sheet] : [])];
+    const updated = nickCDEExercises();
+    for (const plan of plans) for (const id of ['c', 'd', 'e'] as const) {
+      const workout = plan.find(w => w.id === id);
+      if (!workout) continue;
+      const seed = createSheetWorkouts().find(w => w.id === id)!;
+      workout.exercises = structuredClone(updated[id]);
+      workout.image = seed.image;
+      if (['Pernas', 'Peito + ombros', 'Abdômen'].includes(workout.name)) workout.name = seed.name;
+    }
+    state.nickCDERevision = 1;
   }
   state.avatarWallets = Object.fromEntries((['original', 'sheet', 'ivan'] as const).map(person => [person, avatarWallet(state, person)]));
   return state;

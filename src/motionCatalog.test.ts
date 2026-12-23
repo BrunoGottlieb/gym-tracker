@@ -34,7 +34,10 @@ describe('shared updated exercise illustrations', () => {
         }
       }
       expect(updated).toBeGreaterThan(15);
-      if (person === 'sheet') expect(updated).toBe(workouts.reduce((total, workout) => total + workout.exercises.length, 0));
+      if (person === 'sheet') {
+        const staticIds = workouts.flatMap(w => w.exercises).filter(e => !exerciseMotionId(person, '', e.id, e.image)).map(e => e.id);
+        expect(staticIds).toEqual(['triangle-pulldown', 'unilateral-row', 'infra-crunch', 'sumo-deadlift', 'standing-calf-raise', 'cable-reverse-fly', 'infra-crunch', 'dumbbell-overhead-triceps', 'bench-dips', 'ez-bar-curl']);
+      }
       expect(workouts).toEqual(before);
     }
   });

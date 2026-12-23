@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustração em construção">
+  <rect width="400" height="300" rx="20" fill="#dcecff"/>
+  <circle cx="200" cy="120" r="70" fill="#c6dfff"/>
+  <path d="M175 66 Q177 61 183 61 H217 Q223 61 225 66 L261 157 H139Z" fill="#ffb52e" stroke="#d68416" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M158 111 H242 L250 131 H150Z" fill="#fff1cf"/>
+  <rect x="128" y="153" width="144" height="16" rx="7" fill="#e59622"/>
+  <text x="200" y="226" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#365b86">Em construção</text>
+</svg>

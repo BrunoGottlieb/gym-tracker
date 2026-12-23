@@ -7,7 +7,9 @@ import { copyPreset, exerciseLibrary } from './exerciseLibrary';
 describe('Sustentação, trocas e backup',()=>{
  it('registra os lados da prancha separadamente e só inicia o descanso ao completar os dois',()=>{
   const nick=selectRoutinePlan(createInitialState(),'sheet');
-  let state=beginWorkout(nick,nick.workouts.find(workout=>workout.id==='e')!);
+  const workout=structuredClone(nick.workouts.find(workout=>workout.id==='e')!);
+  workout.exercises.push(copyPreset(exerciseLibrary.find(e=>e.id==='side-plank')!));
+  let state=beginWorkout(nick,workout);
   state.preferences.autoRest=true;
   state=recordHold(state,'side-plank',0,20,45,1000,'left');
   expect(state.timer.started).toBe(false);

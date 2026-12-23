@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import './exercise-motion.css';
+import { exerciseIllustrationUrl } from './motionCatalog';
 
 export { exerciseMotionId, sharedExerciseMotionId, workoutCoverUrl } from './motionCatalog';
 
@@ -41,7 +42,7 @@ export function ExerciseMotion({ id, image, title, controls = false }: { id: str
   }, [ready, playing, visible, foreground]);
 
   return <div ref={ref} className={`exercise-motion ${controls ? 'motion-preview' : ''}`} data-motion={id} data-position={frame + 1}>
-    <img className={controls ? undefined : 'exercise-image'} src={ready ? `${base}motion/${id}-${frame + 1}.webp` : `${base}exercise-${image}.webp`} alt={`Demonstração de ${title}`} />
+    <img className={controls ? undefined : 'exercise-image'} src={ready ? `${base}motion/${id}-${frame + 1}.webp` : exerciseIllustrationUrl(id, image)} alt={`Demonstração de ${title}`} />
     {controls && ready && <div className="motion-controls" role="group" aria-label="Demonstração do movimento">
       <button className="secondary" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pausar movimento' : 'Reproduzir movimento'}>{playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'Pausar' : 'Reproduzir'}</button>
       <div className="motion-positions">{[0, 1].map(position => <button key={position} aria-label={`Ver posição ${position + 1}`} aria-pressed={frame === position} onClick={() => { setPlaying(false); setFrame(position); }}>{position + 1}</button>)}</div>

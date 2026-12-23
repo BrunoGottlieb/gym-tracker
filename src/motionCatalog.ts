@@ -38,7 +38,15 @@ export function sharedExerciseMotionId(id: string | undefined, image: number) {
 export function exerciseMotionId(_plan: string | undefined, _workout: string, id: string, image: number) {
   return sharedExerciseMotionId(id, image);
 }
+// These variants await their own illustrations. Remove an ID when its artwork is ready.
+const pendingIllustrations = new Set([
+  'triangle-pulldown', 'unilateral-row', 'infra-crunch', 'sumo-deadlift',
+  'standing-calf-raise', 'cable-reverse-fly', 'dumbbell-overhead-triceps',
+  'bench-dips', 'ez-bar-curl',
+]);
 export function exerciseIllustrationUrl(id: string | undefined, image: number) {
+  if (id && pendingIllustrations.has(id)) return `${import.meta.env.BASE_URL}images/under-construction.svg`;
+
   const animation = sharedExerciseMotionId(id, image);
   return `${import.meta.env.BASE_URL}images/${animation ? `motion/${animation}-1` : `exercise-${image}`}.webp`;
 }

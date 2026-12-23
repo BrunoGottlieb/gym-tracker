@@ -78,17 +78,16 @@ describe('local routine choice', () => {
   });
   it('transcribes all five sheet routines, series, targets, rest and combinations', () => {
     const workouts = createSheetWorkouts();
-    expect(workouts.map(w => w.exercises.length)).toEqual([8, 9, 8, 7, 8]);
-    expect(workouts[0].exercises.map(e => e.sets)).toEqual([4, 4, 3, 4, 4, 3, 3, 3]);
-    expect(workouts[1].exercises.map(e => e.sets)).toEqual([4, 4, 4, 3, 4, 3, 3, 3, 4]);
-    expect(workouts[2].exercises.map(e => e.sets)).toEqual([3, 4, 3, 3, 4, 4, 3, 4]);
-    expect(workouts[3].exercises.map(e => e.sets)).toEqual([4, 4, 3, 3, 4, 4, 3]);
-    expect(workouts[4].exercises.map(e => e.sets)).toEqual([4, 4, 3, 3, 3, 3, 3, 4]);
-    expect(workouts.flatMap(w => w.exercises).every(e => e.rest === 45)).toBe(true);
-    expect(workouts[2].exercises[3]).toMatchObject({ kind: 'seconds', target: '45' });
-    expect(workouts[4].exercises[6]).toMatchObject({ kind: 'seconds', target: '60' });
-    expect(workouts[0].exercises[5].instructions).toMatch(/Bi-set/);
-    expect(workouts[4].exercises[4].instructions).toMatch(/Tri-set/);
+    expect(workouts.map(w => w.exercises.length)).toEqual([8, 9, 7, 8, 7]);
+    expect(workouts[0].exercises.map(e => e.id)).toEqual(['incline-dumbbell','bench-press','articulated-chest-press','shoulder-press','lateral-raise','rope-pushdown','bar-pushdown','decline-situp']);
+    expect(workouts[1].exercises.map(e => e.id)).toEqual(['lat-pulldown','triangle-pulldown','chest-supported-row','unilateral-row','face-pull','straight-bar-cable-curl','rope-curl','infra-crunch','legs-up-crunch']);
+    expect(workouts[2].exercises.map(e => e.id)).toEqual(['leg-extension','leg-press','sumo-deadlift','leg-curl','bulgarian-split-squat','standing-calf-raise','decline-situp']);
+    expect(workouts[3].exercises.map(e => e.id)).toEqual(['incline-dumbbell','pec-deck','crossover','front-raise','lateral-raise','cable-reverse-fly','infra-crunch','legs-up-crunch']);
+    expect(workouts[4].exercises.map(e => e.id)).toEqual(['dumbbell-overhead-triceps','bench-dips','bar-pushdown','machine-preacher-curl','ez-bar-curl','rope-curl','decline-situp']);
+    expect(workouts.flatMap(w => w.exercises).every(e => e.sets === 3)).toBe(true);
+    expect(workouts[2].exercises.at(-1)).toMatchObject({target:'MAX', rest:60});
+    expect(workouts[3].exercises[6].instructions).toMatch(/Bi-set/);
+    expect(workouts[4].exercises.at(-1)).toMatchObject({target:'MAX', rest:45});
   });
   it('preserves customizations to both routines, loads, notes and historical snapshots', () => {
     const state = createInitialState();
@@ -115,7 +114,7 @@ describe('local routine choice', () => {
   it('roundtrips both configurations in backups and does not normalize sheet series on reload', () => {
     const state = selectRoutinePlan(createInitialState(), 'sheet');
     state.active = createSession(state.workouts[0], state.weights);
-    expect(state.active.exercises[0].done).toHaveLength(4);
+    expect(state.active.exercises[0].done).toHaveLength(3);
     expect(state.active.exercises[5].instructions).toMatch(/Bi-set/);
     expect(validateState(state)).toBe(true);
     expect(migrateState(state)).toEqual(state);
