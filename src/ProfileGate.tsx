@@ -7,7 +7,7 @@ import type { AppState, RoutinePlan } from './types';
 import type { TeamMember } from './useTeamProfiles';
 import './profileGate.css';
 import { PinEntry } from './PinEntry';
-import { equippedAura } from './gamification';
+import { equippedAura, levelProgress } from './gamification';
 
 const people: RoutinePlan[] = ['original', 'sheet', 'ivan'];
 
@@ -32,7 +32,7 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
     finally { setBusy(false); }
   }
   if (chosen) return <div className="app-shell" data-aura-theme={equippedAura(state).id}><PinEntry name={planLabels[chosen]} value={pin} onChange={value => { setPin(value); setError(''); }} onSubmit={() => void submit({ preventDefault() {} } as FormEvent)} onBack={() => { setChosen(null); setPin(''); setError(''); }} busy={busy} error={error} sandbox={sandbox} /></div>;
-  return <main className="profile-gate">
+  return <div className="app-shell" data-aura-theme={equippedAura(state).id}><main className="profile-gate">
     <div className="profile-gate-glow" aria-hidden="true" />
     <section className="profile-gate-panel">
       <div className="profile-gate-brand"><span><Dumbbell size={21} /></span><b>gym tracker<span>.</span></b></div>
@@ -42,11 +42,12 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
       <div className="profile-gate-grid" aria-label="Perfis disponíveis">
         {people.map(person => {
           const avatar: AvatarConfig = avatars.get(person) ?? profileAvatar(state, person);
+          const member = members.find(item => item.person === person);
           const active = chosen === person;
           return <button key={person} type="button" className={`profile-gate-card ${active ? 'selected' : ''}`} aria-pressed={active} onClick={() => { setChosen(person); setPin(''); setError(''); }}>
             <span className="profile-gate-portrait"><AvatarBackdrop background={avatar.background} /><AvatarArt avatar={avatar} waistUp /></span>
             <span className="profile-gate-name">{planLabels[person]}</span>
-            <span className="profile-gate-card-note"><LockKeyhole size={13} /> Perfil protegido</span>
+            <span className="profile-gate-card-note">{member?.known ? `Nível ${levelProgress(member.xp).level}` : 'Nível indisponível'}</span>
             <span className="profile-gate-arrow"><ArrowRight size={17} /></span>
           </button>;
         })}
@@ -65,5 +66,5 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
       </form>}
       {sandbox && <p className="profile-gate-sandbox">Prévia sandbox: qualquer PIN de quatro números funciona.</p>}
     </section>
-  </main>;
+  </main></div>;
 }
