@@ -40,6 +40,12 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
       <h1>Quem vai treinar hoje?</h1>
       <p className="profile-gate-intro">Escolha um perfil para abrir seus treinos e seu progresso.</p>
       <div className="profile-gate-grid" aria-label="Perfis disponíveis">
+        <button type="button" className="profile-gate-card visitor-card" onClick={onVisitor}>
+          <span className="profile-gate-visitor-art"><UserRound size={43} strokeWidth={1.5} /></span>
+          <span className="profile-gate-name">Visitante</span>
+          <span className="profile-gate-card-note">Explorar demonstração</span>
+          <span className="profile-gate-arrow"><ArrowRight size={17} /></span>
+        </button>
         {people.map(person => {
           const avatar: AvatarConfig = avatars.get(person) ?? profileAvatar(state, person);
           const member = members.find(item => item.person === person);
@@ -51,12 +57,6 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
             <span className="profile-gate-arrow"><ArrowRight size={17} /></span>
           </button>;
         })}
-        <button type="button" className="profile-gate-card visitor-card" onClick={onVisitor}>
-          <span className="profile-gate-visitor-art"><UserRound size={43} strokeWidth={1.5} /></span>
-          <span className="profile-gate-name">Visitante</span>
-          <span className="profile-gate-card-note">Explorar demonstração</span>
-          <span className="profile-gate-arrow"><ArrowRight size={17} /></span>
-        </button>
       </div>
       {chosen && <form className="profile-gate-pin" onSubmit={event => void submit(event)}>
         <div><LockKeyhole size={19} /><span><strong>PIN de {planLabels[chosen]}</strong><small>Digite os quatro números para continuar.</small></span></div>
