@@ -37,8 +37,8 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
     <section className="profile-gate-panel">
       <div className="profile-gate-brand"><span><Dumbbell size={21} /></span><b>gym tracker<span>.</span></b></div>
       <span className="profile-gate-eyebrow">BEM-VINDO DE VOLTA</span>
-      <h1>Quem vai treinar hoje?</h1>
-      <p className="profile-gate-intro">Escolha um perfil para abrir seus treinos e seu progresso.</p>
+      <h1>Bem-vindo ao Gym Tracker!</h1>
+      <p className="profile-gate-intro">Para começar, escolha seu perfil neste aparelho.</p>
       <div className="profile-gate-grid" aria-label="Perfis disponíveis">
         <button type="button" className="profile-gate-card visitor-card" onClick={onVisitor}>
           <span className="profile-gate-visitor-art"><UserRound size={43} strokeWidth={1.5} /></span>
