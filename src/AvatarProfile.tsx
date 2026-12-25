@@ -23,12 +23,28 @@ export function EquipmentArt({ slot, id }: { slot: EquipmentSlot; id: string }) 
   return image ? <><svg width="0" height="0" className="avatar-color-defs" aria-hidden="true"><defs><filter id={filterId} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".064 .2145 .02166 0 0 .09567 .32184 .03249 0 0 .23386 .78672 .07942 0 0 0 0 0 1 0" /></filter></defs></svg><svg className={`equipment-art equipment-image ${image.className}`} viewBox={equipmentViewBox(image.file)} style={blue ? { filter: `url(#${filterId})` } : undefined} aria-hidden="true">{slot === 'shirt' ? <AvatarGarmentImage file={image.file} /> : <image href={avatarAsset(image.file)} width="1254" height="1254" />}</svg></> : <span className="equipment-art equipment-empty" aria-hidden="true"><CircleDashed size={26} /></span>;
 }
 
+function AvatarPeek({ member, onClose }: { member: TeamMember; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    node.showModal();
+    return () => { if (node.open) node.close(); };
+  }, []);
+  return <dialog ref={dialog} className="avatar-peek" aria-labelledby="avatar-peek-title" onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === dialog.current) onClose(); }}>
+    <div className="avatar-peek-heading"><div><h2 id="avatar-peek-title">{planLabels[member.person]}</h2><span className="avatar-level-badge">{member.known ? `Nível ${levelProgress(member.xp).level}` : 'Nível —'}</span></div><button className="icon-button" onClick={onClose} aria-label="Fechar"><X size={20} /></button></div>
+    <div className="avatar-peek-art"><AvatarBackdrop background={member.avatar.background} /><AvatarArt avatar={member.avatar} waistUp /></div>
+    {member.title && <div className="avatar-peek-title"><ProfileTitleBadge id={member.title} /></div>}
+  </dialog>;
+}
+
 export function AvatarTeam({ team, onOpenProfile, compact = false }: { team: TeamController; onOpenProfile?: () => void; compact?: boolean }) {
+  const [peek, setPeek] = useState<TeamMember | null>(null);
   return <section className={`avatar-team ${compact ? 'compact-team' : ''}`} aria-label="Sua equipe"><div className="avatar-section-heading"><div><h2>Sua equipe</h2>{!compact && <p>Uma série de cada vez. Juntos.</p>}</div><button className="icon-button" onClick={team.refresh} disabled={team.loading} aria-label="Atualizar níveis da equipe"><RefreshCw size={16} className={team.loading ? 'spin' : ''} /></button></div><div className="avatar-team-list" role="list">{team.members.map(member => {
     const label = `${planLabels[member.person]}, ${member.known ? `nível ${levelProgress(member.xp).level}` : 'nível ainda não sincronizado'}`;
     const content = <><span className={`team-portrait portrait-${member.person}`}><AvatarBackdrop background={member.avatar.background} /><AvatarArt avatar={member.avatar} waistUp /></span><strong>{planLabels[member.person]}</strong><span className="avatar-level-badge">{member.known ? `Nível ${levelProgress(member.xp).level}` : 'Nível —'}</span><ProfileTitleBadge id={member.title} /></>;
-    return <div key={member.person} role="listitem">{member.current && onOpenProfile ? <button className="team-person selected" data-person={member.person} onClick={onOpenProfile} aria-label={`Abrir meu perfil: ${label}`}>{content}</button> : <article className={`team-person ${member.current ? 'selected' : ''}`} data-person={member.person} data-readonly="true" aria-label={label}>{content}</article>}</div>;
-  })}</div>{team.offline && <p className="team-sync-note"><CloudOff size={12} />Exibindo os últimos dados disponíveis.</p>}</section>;
+    return <div key={member.person} role="listitem">{member.current && onOpenProfile ? <button className="team-person selected" data-person={member.person} onClick={onOpenProfile} aria-label={`Abrir meu perfil: ${label}`}>{content}</button> : <button className="team-person" data-person={member.person} onClick={() => setPeek(member)} aria-label={`Ampliar avatar de ${label}`}>{content}</button>}</div>;
+  })}</div>{team.offline && <p className="team-sync-note"><CloudOff size={12} />Exibindo os últimos dados disponíveis.</p>}{peek && <AvatarPeek member={peek} onClose={() => setPeek(null)} />}</section>;
 }
 
 const slotNames = { head: 'Cabeça', face: 'Rosto', facialHair: 'Bigode', shirt: 'Roupa', extra: 'Extra' };

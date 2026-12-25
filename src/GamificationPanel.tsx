@@ -6,7 +6,7 @@ import { planLabels } from './routinePlans';
 import type { AppState } from './types';
 import { MinimalBonfire } from './MinimalBonfire';
 import './gamification.css';
-import { AvatarArt } from './AvatarArt';
+import { AvatarArt, AvatarBackdrop } from './AvatarArt';
 import type { AvatarConfig } from './avatars';
 
 const number = (value: number) => value.toLocaleString('pt-BR');
@@ -24,7 +24,7 @@ export function GamificationDashboard({ state, avatar, now, onGoal, onProfile }:
   const level = levelProgress(xp);
   const goal = weeklyGoal(state, now);
   return <section className="game-dashboard" aria-label="XP e meta semanal">
-    <div className="game-level"><button className="level-emblem avatar-level-link" aria-label="Ver meu avatar e nível" onClick={onProfile}><AvatarArt avatar={avatar} waistUp /></button><div className="level-info"><div><strong>Nível {level.level}</strong><span>{number(xp)} XP</span></div><Meter value={level.current} max={500} label="XP até o próximo nível" /><small>{number(level.remaining)} XP para o próximo nível</small></div></div>
+    <div className="game-level"><button className="level-emblem avatar-level-link" aria-label="Ver meu avatar e nível" onClick={onProfile}><AvatarBackdrop background={avatar.background} /><AvatarArt avatar={avatar} waistUp /></button><div className="level-info"><div><strong>Nível {level.level}</strong><span>{number(xp)} XP</span></div><Meter value={level.current} max={500} label="XP até o próximo nível" /><small>{number(level.remaining)} XP para o próximo nível</small></div></div>
     <div className={`weekly-goal ${goal.reached ? 'goal-reached' : ''}`}><div className="goal-heading"><span>{goal.reached ? <Trophy size={18} /> : <Target size={18} />}<strong>{goal.reached ? 'Meta da semana alcançada!' : 'Sua meta semanal'}</strong></span><b>{goal.done}<span> / {goal.target} {goal.target === 1 ? 'dia' : 'dias'}</span></b></div><Meter value={goal.done} max={goal.target} label="Dias treinados nesta semana" /><WeeklyGoalControl state={state} onChange={onGoal} /><p>Domingo a sábado · cada dia treinado conta uma vez.</p></div>
   </section>;
 }
