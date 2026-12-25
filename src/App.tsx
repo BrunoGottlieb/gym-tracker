@@ -42,12 +42,15 @@ import { useTeamProfiles } from './useTeamProfiles';
 import { selectProfileTitle } from './profileTitles';
 import { deleteOutfit, equipSavedOutfit, saveCurrentOutfit } from './savedOutfits';
 import { useAvatarSandbox } from './useAvatarSandbox';
+import { ProfileGate } from './ProfileGate';
+import { verifyProfilePin } from './profileAccess';
 import { exerciseIllustrationUrl } from './motionCatalog';
 import { XP_PER_SET, equippedAura, exerciseXP, levelProgress, personalXP, sessionXP, workoutResult, type RewardAura, type WorkoutResult } from './gamification';
 import { GamificationDashboard, GamificationSettings, RestDayNote, SessionXP, WorkoutResults, XPFeedback, type XPFeedbackData } from './GamificationPanel';
 
 const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const newsStorageKey = 'gym-tracker.news-seen.v1';
+const profileSelectedKey = `gym-tracker.profile-selected.v1${APP_SANDBOX ? '.sandbox' : ''}`;
 const imageUrl = (image: number, id?: string) => exerciseIllustrationUrl(id, image);
 type View = 'weekly' | 'home' | 'workout' | 'history' | 'settings' | 'progress' | 'profile';
 type SetAdjustment = { exerciseId: string; change: 1 | -1 };
@@ -154,6 +157,14 @@ export default function App() {
   const [preview, setPreview] = useState<{ image: number; title: string; exerciseId?: string; motion?: string } | null>(null);
   const [swapTarget,setSwapTarget] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [firstLaunch, setFirstLaunch] = useState(() => {
+    if (APP_DEMO) return false;
+    try { return localStorage.getItem(profileSelectedKey) !== '1'; } catch { return true; }
+  });
+  const [profileGatePreview, setProfileGatePreview] = useState(false);
+  const [planPin, setPlanPin] = useState('');
+  const [planPinError, setPlanPinError] = useState('');
+  const [planPinBusy, setPlanPinBusy] = useState(false);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
@@ -230,6 +241,34 @@ export default function App() {
     const currentRevision = ++revision.current;
     queue.current = queue.current.catch(() => {}).then(() => saveState(next)).then(() => { if (currentRevision === revision.current) { setSaving(false); setError(''); } }).catch(() => { setSaving(false); setError('Não foi possível salvar. Mantenha o app aberto e exporte um backup para proteger seus registros.'); });
   }, []);
+
+  async function enterProfile(plan: RoutinePlan, pin: string) {
+    const valid = await verifyProfilePin(plan, pin);
+    if (!valid) return false;
+    if (stateRef.current && (stateRef.current.selectedPlan ?? 'original') !== plan) {
+      commit(current => selectRoutinePlan(current, plan));
+      setViewedWorkoutId(null);
+      navigate('home');
+      setNotice(`Ficha selecionada: ${planLabels[plan]}.`);
+    }
+    try { localStorage.setItem(profileSelectedKey, '1'); } catch { /* This device can still continue for this session. */ }
+    setFirstLaunch(false);
+    setProfileGatePreview(false);
+    return true;
+  }
+
+  async function confirmPlanSwitch(plan: RoutinePlan) {
+    if (planPin.length !== 4 || planPinBusy) return;
+    setPlanPinBusy(true); setPlanPinError('');
+    try {
+      if (await verifyProfilePin(plan, planPin)) {
+        commit(current => selectRoutinePlan(current, plan));
+        setViewedWorkoutId(null); navigate('home'); setDialog(null);
+        setNotice(`Ficha selecionada: ${planLabels[plan]}.`);
+      } else { setPlanPinError('PIN incorreto. Confira os quatro números e tente de novo.'); setPlanPin(''); }
+    } catch (caught) { setPlanPinError(caught instanceof Error ? caught.message : 'Não foi possível validar o PIN.'); }
+    finally { setPlanPinBusy(false); }
+  }
 
   const remaining = state ? timerSeconds(state.timer, now) : 90;
   useEffect(() => {
@@ -417,6 +456,8 @@ export default function App() {
     {!full && <button className="rest-expand" onClick={() => setDialog({ type: 'timer' })} aria-label="Configurar descanso"><MoreHorizontal size={18} /></button>}
   </section>;
 
+  if (!APP_DEMO && (firstLaunch || profileGatePreview)) return <ProfileGate state={state} members={team.members} sandbox={APP_SANDBOX} onChoose={enterProfile} onVisitor={() => { location.assign(`${import.meta.env.BASE_URL}demo/`); }} />;
+
   return <div className="app-shell" data-aura-theme={activeAura.id}>
     <header className="app-header"><div className="brand-group"><button className="brand" onClick={() => navigate('home')} aria-label="Gym Tracker, início"><Dumbbell size={29} strokeWidth={2.5} /><span>gym tracker<span className="brand-dot">.</span></span></button><StreakBadge cloud={cloudStreak} onClick={() => setDialog({ type: 'streak' })} /></div><div className="header-actions"><span className={`save-status ${error ? 'save-error' : ''}`} title={error || (APP_DEMO ? 'Testes salvos neste navegador' : APP_SANDBOX ? 'Dados de teste isolados neste PC' : 'Dados armazenados neste aparelho')}>{saving ? <LoaderCircle size={14} className="spin" /> : online ? <ShieldCheck size={14} /> : <CloudOff size={14} />}<span>{error ? 'Falha ao salvar' : saving ? 'Salvando…' : APP_DEMO ? 'Teste local' : APP_SANDBOX ? 'Sandbox local' : online ? 'Salvo no aparelho' : 'Modo offline'}</span></span><button className="header-avatar" onClick={() => openProfile()} aria-label={`Abrir perfil de ${planLabels[person]}, nível ${avatarLevel}`}><AvatarArt avatar={avatarSandbox.avatar ?? profileAvatar(state)} portrait /><b>{avatarLevel}</b></button><button className={`icon-button ${view === 'settings' ? 'selected' : ''}`} onClick={() => navigate('settings')} aria-label="Abrir ajustes"><Settings size={21} /></button></div></header>
     {error && <div className="alert error" role="alert"><span>{error}</span><button onClick={() => setError('')} aria-label="Fechar aviso"><X size={17} /></button></div>}
@@ -508,7 +549,7 @@ export default function App() {
       {view === 'profile' && <AvatarProfile state={state} team={team} onChange={customizeAvatar} onRouletteSpin={spinRoulette} onSelectTitle={id => commit(s => selectProfileTitle(s, id))} onSaveOutfit={name => changeSavedOutfit(s => saveCurrentOutfit(s, name))} onEquipOutfit={id => { const equipped = changeSavedOutfit(s => equipSavedOutfit(s, id)); if (equipped) avatarSandbox.reset(); return equipped; }} onDeleteOutfit={id => changeSavedOutfit(s => deleteOutfit(s, id))} sandbox={avatarSandbox.enabled} sandboxAvailable={avatarSandbox.available} onSandbox={avatarSandbox.toggle} onResetSandbox={avatarSandbox.reset} />}
       {view === 'settings' && <>
         <div className="page-heading"><div><span className="eyebrow">DO SEU JEITO</span><h1>Ajustes<span className="accent">.</span></h1><p className="subtitle">O essencial para deixar o treino com a sua cara.</p></div></div>
-        <section className="settings-section routine-plan-section"><h2><LayoutGrid size={19} />Escolher ficha de treino</h2><p className="subtle">Cada celular guarda sua própria escolha, cargas e histórico. Ao trocar de ficha neste aparelho, suas edições ficam guardadas para quando voltar.</p><div className="routine-plan-options">{(['original', 'sheet', 'ivan'] as const).map(plan => <button key={plan} className={`routine-plan-option ${(state.selectedPlan ?? 'original') === plan ? 'selected' : ''}`} aria-pressed={(state.selectedPlan ?? 'original') === plan} disabled={!!active || (state.selectedPlan ?? 'original') === plan} onClick={() => setDialog({ type: 'plan', plan })}><span><strong>{planLabels[plan]}</strong><small>{APP_DEMO ? 'Ficha fictícia para experimentar.' : plan === 'original' ? 'Sua configuração atual, preservada.' : plan === 'sheet' ? 'Ficha da foto · treinos A, B, C, D e E.' : 'Push, Pull, Legs, Upper e Lower · descanso quinta e domingo.'}</small></span>{(state.selectedPlan ?? 'original') === plan ? <CircleCheck size={21} /> : <ArrowRight size={20} />}</button>)}</div>{active && <p className="subtle">Finalize ou descarte o treino em andamento antes de trocar de ficha.</p>}{!APP_DEMO && <><p className="subtle">Na ficha Ivan, as séries seguem a lista enviada; descanso de 90 s e tempo da prancha são metas editáveis.</p><p className="subtle">Na ficha Nick, séries, metas e combinações seguem a foto. Os dias da semana são sugestões editáveis.</p></>}</section>
+        <section className="settings-section routine-plan-section"><h2><LayoutGrid size={19} />Escolher ficha de treino</h2><p className="subtle">Cada perfil pede seu PIN quando for aberto neste aparelho. As cargas e o histórico continuam guardados aqui.</p><div className="routine-plan-options">{(['original', 'sheet', 'ivan'] as const).map(plan => <button key={plan} className={`routine-plan-option ${(state.selectedPlan ?? 'original') === plan ? 'selected' : ''}`} aria-pressed={(state.selectedPlan ?? 'original') === plan} disabled={!!active || (state.selectedPlan ?? 'original') === plan} onClick={() => { setPlanPin(''); setPlanPinError(''); setDialog({ type: 'plan', plan }); }}><span><strong>{planLabels[plan]}</strong><small>{APP_DEMO ? 'Ficha fictícia para experimentar.' : plan === 'original' ? 'Sua configuração atual, preservada.' : plan === 'sheet' ? 'Ficha da foto · treinos A, B, C, D e E.' : 'Push, Pull, Legs, Upper e Lower · descanso quinta e domingo.'}</small></span>{(state.selectedPlan ?? 'original') === plan ? <CircleCheck size={21} /> : <ArrowRight size={20} />}</button>)}</div>{active && <p className="subtle">Finalize ou descarte o treino em andamento antes de trocar de ficha.</p>}{!APP_DEMO && <><p className="subtle">Na ficha Ivan, as séries seguem a lista enviada; descanso de 90 s e tempo da prancha são metas editáveis.</p><p className="subtle">Na ficha Nick, séries, metas e combinações seguem a foto. Os dias da semana são sugestões editáveis.</p></>}{APP_SANDBOX && <button className="secondary full-width profile-gate-preview-button" disabled={!!active} onClick={() => setProfileGatePreview(true)}><UserRound size={17} />Prévia da tela de entrada</button>}</section>
         <section className="settings-section"><h2><Timer size={19} />Descanso</h2><label className="toggle-row"><span><strong>Iniciar ao concluir uma série</strong><small>O cronômetro começa com um toque na série.</small></span><input type="checkbox" role="switch" checked={state.preferences.autoRest} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, autoRest: e.target.checked } }))} /></label><label className="toggle-row"><span><strong>Aviso sonoro</strong><small>Um toque curto quando o descanso terminar.</small></span><input type="checkbox" role="switch" checked={state.preferences.sound} onChange={e => commit(s => ({ ...s, preferences: { ...s.preferences, sound: e.target.checked } }))} /></label><p className="subtle">O som depende das permissões do navegador. A contagem é retomada ao reabrir o app.</p></section>
         <section className="settings-section"><h2><Dumbbell size={19} />Meus treinos</h2><p className="subtle">Edite nomes, dias, exercícios, séries e metas.</p>{state.workouts.map(w => <div className="settings-workout" key={w.id}><span className="settings-letter">{w.id.length === 1 ? w.id.toUpperCase() : <Dumbbell size={15} />}</span><span><strong>{w.name}</strong><small>{w.day === null ? 'Qualquer dia' : days[w.day]} · {w.exercises.length} exercícios</small></span><button className="icon-button" aria-label={`Editar ${w.name}`} disabled={active?.workoutId === w.id} title={active?.workoutId === w.id ? 'Finalize ou descarte o treino antes de editar.' : 'Editar treino'} onClick={() => setDialog({ type: 'edit', workout: w })}><Pencil size={17} /></button></div>)}{active && <p className="subtle">Finalize ou descarte o treino em andamento para editar sua estrutura.</p>}</section>
         <GamificationSettings sandbox={avatarSandbox.enabled} previewAura={avatarSandbox.aura?.id} state={state} onGoal={setWeeklyGoal} onAura={equipReward} onHaptics={haptics => commit(s => ({ ...s, preferences: { ...s.preferences, haptics } }))} />
@@ -526,7 +567,7 @@ export default function App() {
     <input ref={importRef} type="file" accept=".json,application/json" hidden aria-label="Selecionar arquivo de backup" onChange={e => { const file = e.target.files?.[0]; if (file) void importBackup(file); e.target.value = ''; }} />
     {dialog?.type === 'muscle' && <Modal title={`${muscleLabels[dialog.muscle]} na sua semana`} onClose={() => setDialog(null)}><div className="muscle-exercise-list">{weeklyPlan.filter(workout => workout.exercises.some(exercise => getMuscle(exercise) === dialog.muscle)).map(workout => <section key={workout.id}><h3>{workout.day === null ? 'Qualquer dia' : days[workout.day]} · {workout.name}</h3>{workout.exercises.filter(exercise => getMuscle(exercise) === dialog.muscle).map(exercise => <button key={exercise.id} onClick={() => openWorkout(workout)} aria-label={`Ver ${exercise.name} em ${workout.day === null ? "qualquer dia" : days[workout.day]}`}><img src={imageUrl(exercise.image, exercise.id)} alt="" /><span><strong>{exercise.name}</strong><small>{exercise.sets} séries · {exercise.target}{exercise.kind === 'seconds' ? ' s' : ' repetições'}</small></span><ChevronRight size={16} /></button>)}</section>)}{!weeklyPlan.some(workout => workout.exercises.some(exercise => getMuscle(exercise) === dialog.muscle)) && <p className="subtle">Nenhum exercício deste grupo na ficha atual.</p>}</div><p className="subtle">Grupo muscular principal de cada exercício.</p></Modal>}
     {dialog?.type === 'streak' && <Modal title="Nosso acampamento." className="camp-modal" onClose={() => setDialog(null)}><TeamCamp cloud={cloudStreak} team={team} state={state} /></Modal>}
-    {dialog?.type === 'plan' && <Modal title={`Usar ${planLabels[dialog.plan]}?`} onClose={() => setDialog(null)}><p className="subtle">A escolha vale apenas para este aparelho. A configuração da ficha atual ficará guardada para quando você voltar. Suas cargas e seu histórico serão mantidos neste aparelho; eles não são enviados para outro celular.</p><div className="modal-actions"><button className="secondary" onClick={() => setDialog(null)}>Cancelar</button><button className="primary" disabled={!!active} onClick={() => { const plan = dialog.plan; commit(current => selectRoutinePlan(current, plan)); setViewedWorkoutId(null); navigate('home'); setNotice(`Ficha selecionada: ${planLabels[plan]}.`); }}>Usar esta ficha</button></div></Modal>}
+    {dialog?.type === 'plan' && <Modal title={`Entrar no perfil ${planLabels[dialog.plan]}`} onClose={() => { setDialog(null); setPlanPin(''); setPlanPinError(''); }}><p className="subtle">Digite o PIN de quatro números para abrir este perfil.</p><form className="profile-switch-form" onSubmit={event => { event.preventDefault(); void confirmPlanSwitch(dialog.plan); }}><label className="form-field">PIN<input autoFocus inputMode="numeric" type="password" pattern="[0-9]{4}" maxLength={4} value={planPin} onChange={event => { setPlanPin(event.target.value.replace(/\D/g, '').slice(0, 4)); setPlanPinError(''); }} placeholder="••••" /></label>{planPinError && <p className="error-text" role="alert">{planPinError}</p>}<div className="modal-actions"><button type="button" className="secondary" onClick={() => { setDialog(null); setPlanPin(''); setPlanPinError(''); }}>Cancelar</button><button className="primary" disabled={!!active || planPin.length !== 4 || planPinBusy}>{planPinBusy ? 'Verificando…' : 'Continuar'}</button></div></form>{APP_SANDBOX && <p className="subtle">Prévia sandbox: qualquer PIN de quatro números funciona.</p>}</Modal>}
     {dialog?.type === 'timer' && <Modal title="Um respiro entre as séries" onClose={() => setDialog(null)}>{restPanel(true)}
       <SquatGame key={`${person}:${squatRest.round}`} person={person} available={squatRest.available} endAt={isRunning ? state.timer.endAt : null}
         onOpenRanking={openSquatRanking} onScore={squatLeaderboard.recordScore} />
