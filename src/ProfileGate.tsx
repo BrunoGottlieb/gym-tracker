@@ -6,6 +6,8 @@ import { planLabels } from './routinePlans';
 import type { AppState, RoutinePlan } from './types';
 import type { TeamMember } from './useTeamProfiles';
 import './profileGate.css';
+import { PinEntry } from './PinEntry';
+import { equippedAura } from './gamification';
 
 const people: RoutinePlan[] = ['original', 'sheet', 'ivan'];
 
@@ -29,6 +31,7 @@ export function ProfileGate({ state, members, sandbox, onChoose, onVisitor }: {
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Não foi possível validar o PIN.'); }
     finally { setBusy(false); }
   }
+  if (chosen) return <div className="app-shell" data-aura-theme={equippedAura(state).id}><PinEntry name={planLabels[chosen]} value={pin} onChange={value => { setPin(value); setError(''); }} onSubmit={() => void submit({ preventDefault() {} } as FormEvent)} onBack={() => { setChosen(null); setPin(''); setError(''); }} busy={busy} error={error} sandbox={sandbox} /></div>;
   return <main className="profile-gate">
     <div className="profile-gate-glow" aria-hidden="true" />
     <section className="profile-gate-panel">
