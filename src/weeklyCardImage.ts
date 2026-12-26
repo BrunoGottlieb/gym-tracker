@@ -16,7 +16,7 @@ async function bitmap(src: string) {
   return image;
 }
 
-async function avatarBitmap(element: HTMLElement) {
+export async function avatarBitmap(element: HTMLElement) {
   const composition = element.querySelector('.avatar-composition');
   if (!composition) throw new Error('Avatar indisponível');
   const layers = [...composition.children].map(original => ({ original, style: getComputedStyle(original) }))
