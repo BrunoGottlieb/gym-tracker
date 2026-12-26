@@ -1,5 +1,6 @@
 /** Existing two-frame demonstrations, shared by every profile and workout. */
 export const animatedExercises: Record<string, number> = {
+  'reverse-cable-curl': 76, 'standing-reverse-cable-wrist-curl': 77, 'decline-machine-chest-press': 78,
   'horizontal-leg-press': 65, 'straight-arm-pulldown': 9,
   'incline-curl': 28, 'romanian-deadlift': 15,
   'machine-ab-crunch': 69, 'ab-wheel-rollout': 70,

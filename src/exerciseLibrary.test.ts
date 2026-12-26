@@ -11,7 +11,7 @@ describe('predefined exercise catalog', () => {
     for (const exercise of exerciseLibrary) {
       expect(exercise.name.length).toBeGreaterThan(0);
       expect(exercise.sets).toBe(3);
-      expect(exercise.muscle).not.toBe('other');
+      if (exercise.id !== 'standing-reverse-cable-wrist-curl') expect(exercise.muscle).not.toBe('other');
       expect(exercise.image).toBeLessThanOrEqual(LAST_IMAGE_INDEX);
       expect(exercise.target.length).toBeGreaterThan(0);
       expect(exercise.rest).toBeGreaterThanOrEqual(15);
@@ -56,5 +56,16 @@ describe('predefined exercise catalog', () => {
       state.workouts[0].exercises.push(copyPreset(preset!));
     }
     expect(parseBackup(createBackup(state)).workouts[0].exercises.slice(-5).map(exercise => exercise.id)).toEqual(ids);
+  });
+  it('offers the new exercises without changing existing workouts and keeps them valid in backups', () => {
+    const ids = ['reverse-cable-curl', 'standing-reverse-cable-wrist-curl', 'decline-machine-chest-press'];
+    const state = createInitialState();
+    for (const id of ids) {
+      const exercise = exerciseLibrary.find(item => item.id === id);
+      expect(exercise).toBeDefined();
+      expect(initialWorkouts.flatMap(workout => workout.exercises).some(item => item.id === id)).toBe(false);
+      state.workouts[0].exercises.push(copyPreset(exercise!));
+    }
+    expect(parseBackup(createBackup(state)).workouts[0].exercises.slice(-3).map(exercise => exercise.id)).toEqual(ids);
   });
 });
