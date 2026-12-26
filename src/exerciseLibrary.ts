@@ -7,6 +7,11 @@ export interface ExercisePreset extends Exercise { aliases?: string[] }
 const preset = (id: string, name: string, image: number, muscle: MuscleGroup, aliases: string[] = [], target = '8–12', kind: Exercise['kind'] = 'reps'): ExercisePreset =>
   ({ id, name, image, muscle, aliases, target, kind, sets: 3, rest: 90 });
 const additions: ExercisePreset[] = [
+  preset('barbell-shoulder-press', 'Desenvolvimento com barra', 71, 'shoulders', ['Desenvolvimento militar com barra']),
+  preset('rope-front-raise', 'Elevação frontal com corda na polia', 72, 'shoulders'),
+  preset('machine-lateral-raise', 'Elevação lateral na máquina', 73, 'shoulders'),
+  preset('decline-reverse-crunch', 'Abdominal infra no banco declinado', 74, 'abs', [], '10–15'),
+  preset('standing-cable-oblique', 'Abdominal oblíquo em pé na polia', 75, 'abs', ['Inclinação lateral na polia'], '10–15 cada lado'),
   { ...machineAbCrunch, aliases: ['Crunch na máquina', 'Abdominal sentado na máquina'] },
   { ...abWheelRollout, aliases: ['Roda abdominal', 'Ab wheel', 'Rollout'] },
   preset('sumo-deadlift', 'Levantamento terra sumô', 62, 'legs'),

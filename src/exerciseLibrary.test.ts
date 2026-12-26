@@ -46,4 +46,15 @@ describe('predefined exercise catalog', () => {
     expect(createSession(state.workouts[0], state.weights).exercises[0].weight).toBe(15);
     expect(parseBackup(createBackup(state))).toEqual(state);
   });
+  it('offers the new shoulder and abdominal exercises without placing them in an existing routine', () => {
+    const ids = ['barbell-shoulder-press', 'rope-front-raise', 'machine-lateral-raise', 'decline-reverse-crunch', 'standing-cable-oblique'];
+    const state = createInitialState();
+    for (const id of ids) {
+      const preset = exerciseLibrary.find(exercise => exercise.id === id);
+      expect(preset).toBeDefined();
+      expect(initialWorkouts.flatMap(workout => workout.exercises).some(exercise => exercise.id === id)).toBe(false);
+      state.workouts[0].exercises.push(copyPreset(preset!));
+    }
+    expect(parseBackup(createBackup(state)).workouts[0].exercises.slice(-5).map(exercise => exercise.id)).toEqual(ids);
+  });
 });

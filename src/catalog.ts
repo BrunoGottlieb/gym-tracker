@@ -1,6 +1,6 @@
 import type { Exercise, MuscleGroup } from './types';
 
-export const LAST_IMAGE_INDEX = 70;
+export const LAST_IMAGE_INDEX = 75;
 export const canonicalExerciseId = (id: string): string => id === 'supported-row' ? 'chest-supported-row' : id;
 export const muscleLabels: Record<MuscleGroup, string> = {
   chest: 'Peito', back: 'Costas', biceps: 'Bíceps', triceps: 'Tríceps',
@@ -11,9 +11,9 @@ const groups: Record<MuscleGroup, string[]> = {
   back: ['tuck-front-lever', 'assisted-pullup', 'pullup', 'cable-row', 'chest-supported-row', 'straight-arm-pulldown', 'front-lever', 'lat-pulldown', 'supported-row'],
   biceps: ['preacher-curl', 'hammer-curl', 'rope-curl', 'incline-curl', 'cable-curl'],
   triceps: ['rope-pushdown', 'overhead-extension', 'bar-pushdown', 'parallel-bar-dips'],
-  shoulders: ['face-pull', 'shoulder-press', 'lateral-raise', 'reverse-fly'],
+  shoulders: ['face-pull', 'shoulder-press', 'lateral-raise', 'reverse-fly', 'barbell-shoulder-press', 'rope-front-raise', 'machine-lateral-raise'],
   legs: ['horizontal-leg-press', 'lever-squat', 'leg-press', 'leg-extension', 'leg-curl', 'romanian-deadlift', 'calf-raise'],
-  abs: ['machine-ab-crunch', 'ab-wheel-rollout', 'hanging-knee-raise', 'decline-situp', 'military-situp', 'l-sit'], other: [],
+  abs: ['machine-ab-crunch', 'ab-wheel-rollout', 'hanging-knee-raise', 'decline-situp', 'military-situp', 'l-sit', 'decline-reverse-crunch', 'standing-cable-oblique'], other: [],
 };
 export function getMuscle(exercise: { id?: string; exerciseId?: string; muscle?: MuscleGroup }): MuscleGroup {
   if (exercise.muscle) return exercise.muscle;
@@ -21,6 +21,8 @@ export function getMuscle(exercise: { id?: string; exerciseId?: string; muscle?:
   return (Object.keys(groups) as MuscleGroup[]).find(group => id && groups[group].includes(id)) ?? 'other';
 }
 export const imageNames: Record<number, string> = {
+  71: 'Desenvolvimento com barra', 72: 'Elevação frontal com corda', 73: 'Elevação lateral na máquina',
+  74: 'Abdominal infra no banco declinado', 75: 'Abdominal oblíquo na polia',
   69: 'Abdominal na máquina', 70: 'Abdominal com rodinha',
   67: 'Face-pull', 68: 'Barra fixa assistida',
   0: 'Supino reto', 1: 'Supino na máquina (anterior)', 2: 'Peck deck', 3: 'Tríceps corda',

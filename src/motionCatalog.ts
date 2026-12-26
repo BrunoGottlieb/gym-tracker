@@ -25,6 +25,8 @@ export const animatedExercises: Record<string, number> = {
   'triangle-pulldown': 26, 'unilateral-row': 27, 'infra-crunch': 17,
   'sumo-deadlift': 62, 'standing-calf-raise': 16,
   'cable-reverse-fly': 20, 'dumbbell-overhead-triceps': 4, 'bench-dips': 36, 'ez-bar-curl': 57,
+  'barbell-shoulder-press': 71, 'rope-front-raise': 72, 'machine-lateral-raise': 73,
+  'decline-reverse-crunch': 74, 'standing-cable-oblique': 75,
 };
 // Earlier catalog names depict the same movement. Preserve their distinct saved
 // identities, loads and selected image numbers while reusing the demonstration.
