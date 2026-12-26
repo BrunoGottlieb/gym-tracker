@@ -7,7 +7,7 @@ import { LEVEL_XP, levelProgress } from './gamification';
 import { planLabels } from './routinePlans';
 import type { AppState } from './types';
 import type { TeamController, TeamMember } from './useTeamProfiles';
-import { APP_DEMO } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX } from './appSandbox';
 import './avatar.css';
 import { RouletteGame } from './RouletteGame';
 import type { RoulettePick, RouletteResult, RouletteStake } from './roulette';
@@ -64,7 +64,7 @@ function BackgroundChoices({ selected, wallet, sandbox, onSelect }: {
       return <button key={item.id} type="button" className={active ? 'equipped' : ''} aria-pressed={active} aria-label={item.name} onClick={() => onSelect(item.id)}>
         <span className="avatar-background-sample">{src && <img src={src} alt="" draggable={false} />}</span>
         <strong>{item.name}</strong>
-        <small>{item.price === 0 ? 'Grátis' : owned ? <><Check size={10} /> Seu</> : sandbox ? 'Prévia de teste' : <><Coins size={11} /> {item.price} moedas</>}</small>
+        <small>{item.price === 0 ? 'Grátis' : (sandbox || (APP_SANDBOX && !APP_DEMO)) ? <><Coins size={11} /> {item.price} moedas{owned ? ' · Seu' : ''}</> : owned ? <><Check size={10} /> Seu</> : <><Coins size={11} /> {item.price} moedas</>}</small>
         {active && <Check size={13} className="avatar-selected-check" aria-hidden="true" />}
       </button>;
     })}</div>

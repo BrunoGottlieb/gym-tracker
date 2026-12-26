@@ -185,6 +185,8 @@ export const avatarEquipment = {
     { id: 'castelo-medieval', name: 'Castelo Medieval', level: 1, price: 135, color: '#A99171' },
     { id: 'cidade-futurista', name: 'Cidade Futurista', level: 1, price: 145, color: '#6557A6' },
     { id: 'santuario-flutuante', name: 'Santuário Flutuante', level: 1, price: 145, color: '#BC9FD3' },
+    { id: 'praca-de-calistenia', name: 'Praça de Calistenia', level: 1, price: 110, color: '#A87380' },
+    { id: 'espaco-sideral', name: 'Espaço Sideral', level: 1, price: 140, color: '#44307C' },
   ],
 } as const;
 export type EquipmentSlot = keyof typeof avatarEquipment;
