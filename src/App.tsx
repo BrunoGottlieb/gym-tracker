@@ -610,7 +610,7 @@ export default function App() {
     </Modal>}
     {swapTarget && state.active && <Modal title="Trocar só neste treino" onClose={()=>setSwapTarget(null)} wide><p className="subtle">A ficha original será mantida. Escolha o substituto; sua carga salva será preenchida.</p><ExercisePicker exercises={state.active.exercises.map(snapshotExercise)} replacing={state.active.exercises.findIndex(e=>e.exerciseId===swapTarget)} onClose={()=>setSwapTarget(null)} onSelect={preset=>{commit(s=>swapSessionExercise(s,swapTarget,copyPreset(preset)));setSwapTarget(null);setNotice('Exercício trocado só para hoje.');}} /></Modal>}
     <StreakCelebration aura={activeAura.color} theme={state.preferences.celebrationTheme} cloud={cloudStreak} person={state.selectedPlan ?? 'original'} blocked={!!dialog || !!preview || showNews || yearRecapOpen} previewRequest={streakPreview} selfCompletion={selfCompletion} />
-    {yearRecapOpen && <YearRecap state={state} onClose={() => setYearRecapOpen(false)} />}
+    {yearRecapOpen && <YearRecap state={state} cloud={cloudStreak} onClose={() => setYearRecapOpen(false)} />}
     {showNews && <AppNews pages={newsPreview ? newsPages : unreadNews} onSeen={markNewsSeen} onClose={() => { setNewsPreview(false); setNewsClosed(true); }} />}
     {preview && <ImagePreview image={preview.image} title={preview.title} motion={preview.motion ?? sharedExerciseMotionId(preview.exerciseId, preview.image)} onClose={() => setPreview(null)} note={preview.exerciseId ? state.exerciseNotes?.[canonicalExerciseId(preview.exerciseId)] : undefined} onNote={preview.exerciseId ? note => commit(s => ({ ...s, exerciseNotes: { ...s.exerciseNotes, [canonicalExerciseId(preview.exerciseId!)]: note } })) : undefined} />}
   </div>;
