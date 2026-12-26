@@ -43,6 +43,7 @@ import { selectProfileTitle } from './profileTitles';
 import { deleteOutfit, equipSavedOutfit, saveCurrentOutfit } from './savedOutfits';
 import { useAvatarSandbox } from './useAvatarSandbox';
 import { ProfileGate } from './ProfileGate';
+import { YearRecap } from './YearRecap';
 import { PinEntry } from './PinEntry';
 import { verifyProfilePin } from './profileAccess';
 import { exerciseIllustrationUrl } from './motionCatalog';
@@ -163,6 +164,7 @@ export default function App() {
     try { return localStorage.getItem(profileSelectedKey) !== '1'; } catch { return true; }
   });
   const [profileGatePreview, setProfileGatePreview] = useState(false);
+  const [yearRecapOpen, setYearRecapOpen] = useState(false);
   const [planPin, setPlanPin] = useState('');
   const [planPinError, setPlanPinError] = useState('');
   const [planPinBusy, setPlanPinBusy] = useState(false);
@@ -469,7 +471,7 @@ export default function App() {
       {!dialog && !showSquatRanking && <SquatRecordNotice leaderboard={squatLeaderboard} onOpen={openSquatRanking} />}
       {active && !(view === 'workout' && viewingActive) && <button className="resume-banner ongoing-workout-banner" onClick={returnToActive} aria-label={`Retornar ao treino em andamento: ${active.workoutName}`}><span className="resume-icon"><Play size={18} fill="currentColor" /></span><span><strong>Treino em andamento</strong><span>{active.workoutName} · {progress.done}/{progress.total} séries</span><span className="resume-action">Retornar ao treino</span></span><ArrowRight size={20} /></button>}
       {view === 'home' && <>
-        <div className="page-heading"><div><span className="eyebrow">NO TEU RITMO</span><h1>Vamos treinar<span className="accent">?</span></h1><p className="subtitle capitalize">{date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div><span className="heading-decoration" aria-hidden="true"><Dumbbell size={42} strokeWidth={1.3} /></span></div>
+        <div className="page-heading"><div><span className="eyebrow">NO TEU RITMO</span><h1>Vamos treinar<span className="accent">?</span></h1><p className="subtitle capitalize">{date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div><button className="recap-entry" onClick={() => setYearRecapOpen(true)}><span>✦</span><strong>Retrospectiva</strong><small>{date.getFullYear()}</small></button></div>
         <section className="week-summary" aria-label="Resumo da semana"><div className="week-heading"><div><h2>Tua semana</h2><p className="week-total">{weeklyRecords.length} treino{weeklyRecords.length !== 1 ? 's' : ''} registrado{weeklyRecords.length !== 1 ? 's' : ''}</p></div><button className="week-calendar" aria-label="Calendário" onClick={() => navigate('history')}><CalendarDays size={20} /></button></div>
         <div className="week-strip" aria-label="Sua semana">{Array.from({ length: 7 }, (_, i) => { const current = new Date(date); const offset = day; current.setDate(date.getDate() - offset + i); const weekday = current.getDay(), key = localDateKey(current); const today = key === localDateKey(date); const holiday = holidayName(key); const records = sessionsOnDate(state.history, key); const label = `${days[weekday]}, ${current.getDate()}${today ? ', hoje' : ''}${holiday ? ', ' + holiday : ''}${records.length ? ': ' + records.map(s => s.workoutName).join('; ') : ', sem treino registrado'}`; return <button key={i} data-date={key} className={`week-day ${today ? 'today' : ''} ${records.length ? 'trained' : ''} ${holiday ? 'holiday' : ''}`} aria-label={label} title={label} onClick={() => setDialog({ type: 'day', date: key })}><span>{['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'][weekday]}</span><strong>{current.getDate()}</strong>{records.length ? <DayMarkers sessions={records} /> : <span className="week-marker"><span /></span>}</button>; })}</div>
         </section>
@@ -607,7 +609,8 @@ export default function App() {
       }} />
     </Modal>}
     {swapTarget && state.active && <Modal title="Trocar só neste treino" onClose={()=>setSwapTarget(null)} wide><p className="subtle">A ficha original será mantida. Escolha o substituto; sua carga salva será preenchida.</p><ExercisePicker exercises={state.active.exercises.map(snapshotExercise)} replacing={state.active.exercises.findIndex(e=>e.exerciseId===swapTarget)} onClose={()=>setSwapTarget(null)} onSelect={preset=>{commit(s=>swapSessionExercise(s,swapTarget,copyPreset(preset)));setSwapTarget(null);setNotice('Exercício trocado só para hoje.');}} /></Modal>}
-    <StreakCelebration aura={activeAura.color} theme={state.preferences.celebrationTheme} cloud={cloudStreak} person={state.selectedPlan ?? 'original'} blocked={!!dialog || !!preview || showNews} previewRequest={streakPreview} selfCompletion={selfCompletion} />
+    <StreakCelebration aura={activeAura.color} theme={state.preferences.celebrationTheme} cloud={cloudStreak} person={state.selectedPlan ?? 'original'} blocked={!!dialog || !!preview || showNews || yearRecapOpen} previewRequest={streakPreview} selfCompletion={selfCompletion} />
+    {yearRecapOpen && <YearRecap state={state} onClose={() => setYearRecapOpen(false)} />}
     {showNews && <AppNews pages={newsPreview ? newsPages : unreadNews} onSeen={markNewsSeen} onClose={() => { setNewsPreview(false); setNewsClosed(true); }} />}
     {preview && <ImagePreview image={preview.image} title={preview.title} motion={preview.motion ?? sharedExerciseMotionId(preview.exerciseId, preview.image)} onClose={() => setPreview(null)} note={preview.exerciseId ? state.exerciseNotes?.[canonicalExerciseId(preview.exerciseId)] : undefined} onNote={preview.exerciseId ? note => commit(s => ({ ...s, exerciseNotes: { ...s.exerciseNotes, [canonicalExerciseId(preview.exerciseId!)]: note } })) : undefined} />}
   </div>;
