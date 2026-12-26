@@ -23,6 +23,7 @@ export const animatedExercises: Record<string, number> = {
   'oblique-crunch': 50, 'side-plank': 51, 'weighted-crunch': 52,
   'legs-up-crunch': 53, 'cable-crunch': 55,
   'triangle-pulldown': 26, 'unilateral-row': 27, 'infra-crunch': 17,
+  'sumo-deadlift': 62, 'standing-calf-raise': 16,
 };
 // Earlier catalog names depict the same movement. Preserve their distinct saved
 // identities, loads and selected image numbers while reusing the demonstration.
@@ -41,8 +42,7 @@ export function exerciseMotionId(_plan: string | undefined, _workout: string, id
 }
 // These variants await their own illustrations. Remove an ID when its artwork is ready.
 const pendingIllustrations = new Set([
-  'sumo-deadlift',
-  'standing-calf-raise', 'cable-reverse-fly', 'dumbbell-overhead-triceps',
+  'cable-reverse-fly', 'dumbbell-overhead-triceps',
   'bench-dips', 'ez-bar-curl',
 ]);
 export function exerciseIllustrationUrl(id: string | undefined, image: number) {
@@ -53,7 +53,7 @@ export function exerciseIllustrationUrl(id: string | undefined, image: number) {
 }
 const croppedCovers = new Set(['linear-hack-squat', 'bench-press', 'assisted-pullup', 'lever-squat', 'incline-dumbbell', 'preacher-curl', 'tuck-front-lever', 'dumbbell-shoulder-press']);
 export function workoutCoverUrl(_plan: string | undefined, _workout: string, image: number) {
-  const animation = Object.keys(animatedExercises).find(id => !['triangle-pulldown', 'unilateral-row', 'infra-crunch'].includes(id) && animatedExercises[id] === image)
+  const animation = Object.keys(animatedExercises).find(id => !['triangle-pulldown', 'unilateral-row', 'infra-crunch', 'sumo-deadlift', 'standing-calf-raise'].includes(id) && animatedExercises[id] === image)
     ?? Object.values(aliases).find(entry => entry.image === image)?.animation;
   return `${import.meta.env.BASE_URL}images/${animation ? croppedCovers.has(animation) ? `motion/covers/${animation}` : `motion/${animation}-1` : `exercise-${image}`}.webp`;
 }
