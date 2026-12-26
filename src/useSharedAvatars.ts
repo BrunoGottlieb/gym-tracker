@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { APP_SANDBOX, cloudFetch } from './appSandbox';
+import { APP_DEMO, APP_SANDBOX, cloudFetch } from './appSandbox';
+import { readSandboxAvatars } from './sandboxCloudRead';
 import { profileAvatar, validTeamProfile, type AvatarConfig, type TeamProfile } from './avatars';
 import { personalXP } from './gamification';
 import { equippedProfileTitle, isProfileTitleId, type ProfileTitleId } from './profileTitles';
@@ -66,12 +67,10 @@ export function useSharedAvatars(state: AppState | null) {
   }, []);
   useEffect(() => { if (ready) void database.sync.put({ id: cacheKey, value: profiles }).catch(() => {}); }, [profiles, ready]);
   const refresh = useCallback(async () => {
-    if (APP_SANDBOX || fetching.current || !navigator.onLine) return;
+    if ((APP_SANDBOX && APP_DEMO) || fetching.current || !navigator.onLine) return;
     fetching.current = true;
     try {
-      const response = await cloudFetch(api, { headers: { Authorization: `Bearer ${STREAK_GROUP_KEY}` }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw Error('Avatar unavailable');
-      const data = await response.json();
+      const data = APP_SANDBOX ? await readSandboxAvatars() : await (async () => { const response = await cloudFetch(api, { headers: { Authorization: `Bearer ${STREAK_GROUP_KEY}` }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000) }); if (!response.ok) throw Error('Avatar unavailable'); return response.json(); })();
       if (data.version !== 1 || !Array.isArray(data.profiles) || !data.profiles.every(validSharedAvatar)) throw Error('Invalid avatar response');
       remoteProfiles.current = data.profiles;
       setProfiles(previous => mergeSnapshots(previous, data.profiles));
@@ -117,7 +116,7 @@ export function useSharedAvatars(state: AppState | null) {
     return () => clearTimeout(timer);
   }, [signature, ready, person, publish]);
   useEffect(() => {
-    if (!ready || !state || APP_SANDBOX) return;
+    if (!ready || !state || APP_DEMO) return;
     void refresh();
     const update = () => { if (!document.hidden) { void refresh(); void publish(); } };
     window.addEventListener('online', update); document.addEventListener('visibilitychange', update);

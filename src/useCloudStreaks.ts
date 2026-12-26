@@ -5,6 +5,7 @@ import { database } from './storage';
 import { STREAK_GROUP_KEY } from './streakConfig';
 import { pendingCompletionEvents, completionEvents, defaultTrainingDays, eventSignature, isSnapshot, scheduledTrainingDays, sharedStreak, streakDate, type CloudSnapshot, type CompletionEvent } from './streaks';
 import type { AppState } from './types';
+import { readSandboxTeamDates } from './sandboxCloudRead';
 
 export const STREAK_API = 'https://gym-tracker-streaks-brunogottlieb.darthgottlieb.chatgpt.site/api/streaks';
 interface SyncSettings { code: string; cache: CloudSnapshot | null; acknowledgements: Record<string, string>; profileSignature: string; lastSync: number | null }
@@ -116,6 +117,10 @@ export function useCloudStreaks(state: AppState | null) {
     } catch { return null; } finally { clearTimeout(timeout); }
   }, [persist]);
   const localEvents = useMemo(() => state ? completionEvents(state) : [], [state?.history]);
+  const readSandboxSnapshot = useCallback(async () => {
+    const cache = await readSandboxTeamDates();
+    await persist({ ...settingsRef.current, cache, lastSync: Date.now() });
+  }, [persist]);
   const pending = localEvents.filter(event => settings.acknowledgements[event.id] !== eventSignature(event)).length;
   const today = streakDate();
   const group = useMemo(() => {
@@ -123,6 +128,6 @@ export function useCloudStreaks(state: AppState | null) {
     if (state) schedules[state.selectedPlan ?? 'original'] = scheduledTrainingDays(state.workouts);
     return sharedStreak([...(APP_DEMO ? demoTeamDays(today) : settings.cache?.dates ?? []), ...localEvents.filter(event => event.completed)], schedules, today);
   }, [settings.cache, localEvents, state?.selectedPlan, state?.workouts, today]);
-  return { enabled: !!settings.code, code: settings.code, snapshot: settings.cache, lastSync: settings.lastSync, status: APP_SANDBOX ? 'sandbox' as const : status, error, pending: APP_SANDBOX ? 0 : pending, localEvents: localEvents as CompletionEvent[], synchronize, checkToday, group, loaded };
+  return { enabled: !!settings.code, code: settings.code, snapshot: settings.cache, lastSync: settings.lastSync, status: APP_SANDBOX ? 'sandbox' as const : status, error, pending: APP_SANDBOX ? 0 : pending, localEvents: localEvents as CompletionEvent[], synchronize, checkToday, group, loaded, readSandboxSnapshot };
 }
 export type CloudStreakController = ReturnType<typeof useCloudStreaks>;
